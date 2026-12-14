@@ -188,7 +188,7 @@
       '<div class="grupo-p"><span>Enlace del próximo C</span><div id="p-enl">' + [1, 2, 3].map(function (o) { return '<button type="button" class="pieza c" data-e="' + o + '" aria-pressed="' + (ej.enl === o) + '" aria-label="' + ['', 'Enlace sencillo', 'Enlace doble', 'Enlace triple'][o] + '">' + ['', '–', '=', '≡'][o] + '</button>'; }).join('') + '</div></div>' +
       '<div class="grupo-p"><span>Ramas</span><div>' + b('r1', 'c', '–CH<sub>3</sub> <small>metil</small>', 'Rama de un carbono: metil') + b('r2', 'c', '–C<sub>2</sub>H<sub>5</sub> <small>etil</small>', 'Rama de dos carbonos: etil') + '</div></div>' +
       '<div class="grupo-p"><span>Grupos</span><div>' + b('O1', 'o', '–OH', 'Oxígeno con enlace sencillo') + b('O2', 'o', '=O', 'Oxígeno con doble enlace') +
-      (G.curso >= 2 ? b('N1', 'n', '–NH<sub>2</sub>', 'Nitrógeno con enlace sencillo') + b('N3', 'n', '≡N', 'Nitrógeno con triple enlace') : '') + '</div></div>';
+      (G.curso >= 2 ? b('Op', 'o', '–O–', 'Puente de oxígeno con el carbono que sigue: éteres y ésteres') + b('N1', 'n', '–NH<sub>2</sub>', 'Nitrógeno con enlace sencillo') + b('Np', 'n', '–NH–', 'Puente de nitrógeno con el carbono que sigue: aminas y amidas') + b('N3', 'n', '≡N', 'Nitrógeno con triple enlace') : '') + '</div></div>';
     if (G.curso >= 2) h += '<div class="grupo-p"><span>Halógenos</span><div>' + ['F', 'Cl', 'Br', 'I'].map(function (e) { return b(e, 'x', '–' + e, { F: 'Flúor', Cl: 'Cloro', Br: 'Bromo', I: 'Yodo' }[e]); }).join('') + '</div></div>' +
       '<div class="grupo-p"><span>Anillo</span><div>' + b('anillo', 'c', '<svg width="24" height="26" viewBox="0 0 24 26" aria-hidden="true"><path d="M12 2l9 5.5v11L12 24l-9-5.500v-11z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="13" r="4.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>', 'Empezar por un anillo de benceno') + '</div></div>';
     h += '<div class="utiles">' + b('quitar', 'util', 'Quitar', 'Quitar el átomo elegido y lo que cuelga de él') + b('vaciar', 'util', 'Vaciar', 'Empezar de nuevo') + b('deshacer', 'deshacer', '↶', 'Deshacer') + '</div>';
@@ -204,6 +204,8 @@
     else if (p === 'O1') ok = B.grupo('O', 1);
     else if (p === 'O2') ok = B.grupo('O', 2);
     else if (p === 'N1') ok = B.grupo('N', 1);
+    else if (p === 'Op') ok = B.puente('O');
+    else if (p === 'Np') ok = B.puente('N');
     else if (p === 'N3') ok = B.grupo('N', 3);
     else if (p === 'quitar') { ok = B.quitar(); if (!ok) { aviso(B.anillo ? 'Los carbonos del anillo no se quitan: usa «Vaciar» para empezar de nuevo.' : 'Ese es el primer carbono: elige otro átomo o usa «Vaciar».'); return; } }
     else if (p === 'vaciar') B.vaciar(false);

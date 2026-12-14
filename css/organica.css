@@ -275,3 +275,11 @@ dialog .opcion sub { font-size: .7em; }
   .a4, .a4.fuera { display: flex !important; zoom: 1; width: auto; min-height: 272mm; padding: 0; box-shadow: none; border-radius: 0; break-after: page; }
   .a4:last-child { break-after: auto; }
 }
+
+/* Bachillerato tiene más piezas: algo más estrechas para que quepan en dos filas */
+@media (min-width: 761px) {
+  .bach .paleta { column-gap: 10px; }
+  .bach .grupo-p > div { gap: 5px; }
+  .bach .pieza { min-width: 40px; padding: 0 9px; font-size: 18.5px; }
+  .bach .pieza.util { font-size: 15.5px; }
+}

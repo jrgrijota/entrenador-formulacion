@@ -85,6 +85,12 @@
     for (var q = 0; q < k; q++) { var j = this.agregar(p, 'C', 1, q ? 'cadena' : 'grupo'); if (j < 0) { this.deshacer(); return false; } nu.push(j); p = j; }
     this.nuevo = nu; return true;
   };
+  // Puente –O– o –NH–: el heteroátomo y el carbono que sigue, de una vez
+  CP.puente = function (e) {
+    this.guardar(); var j = this.agregar(this.sel, e, 1, 'grupo'); if (j < 0) { this.hist.pop(); return false; }
+    var k = this.agregar(j, 'C', 1, 'cadena'); if (k < 0) { this.deshacer(); return false; }
+    this.nuevo = [j, k]; this.sel = k; return true;
+  };
   CP.grupo = function (e, o) { this.guardar(); var j = this.agregar(this.sel, e, o, 'grupo'); if (j < 0) { this.hist.pop(); return false; } this.nuevo = [j]; return true; };
   CP.ciclar = function (bi) {
     var b = this.m.b[bi]; if (!b || b[2] === 1.5) return false;

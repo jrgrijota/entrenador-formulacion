@@ -72,7 +72,7 @@ await caso('6b-esq', '?ej=' + encodeURIComponent('ácido 2-hidroxipropanoico') +
   await p.keyboard.type('acido 2-hidroxipropanoico'); await comprobar(p); await foto('tilde'); console.log('6b ·', await banda(p));
 });
 await caso('6c-ester', '?ej=' + encodeURIComponent('etanoato de etilo') + '&sentido=formular&curso=1bach', ESC, async (p, foto) => {
-  await pz(p, 'C'); await pz(p, 'O2'); await pz(p, 'O1'); await at(p, 3); await pz(p, 'C'); await pz(p, 'C');
+  await pz(p, 'C'); await pz(p, 'O2'); await pz(p, 'Op'); await pz(p, 'C');
   await foto('construida'); await comprobar(p); console.log('6c ·', await banda(p));
 });
 // 7. Ver la solución y pista
