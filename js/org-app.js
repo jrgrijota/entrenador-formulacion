@@ -274,7 +274,7 @@
   entrada.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); var b = $('b-principal'); if (b) b.click(); } });
   resp.addEventListener('click', function () { if (!entrada.readOnly) entrada.focus(); });
   document.addEventListener('keydown', function (e) {
-    if (modo === 'clase' || $('ajustes').open || document.activeElement === entrada) return;
+    if (modo === 'clase' || modo === 'hoja' || $('ajustes').open || document.activeElement === entrada) return;
     if (ej && ej.sentido === 'formular' && !ej.resuelto && (e.key === 'Backspace' || ((e.ctrlKey || e.metaKey) && e.key === 'z'))) { e.preventDefault(); if (ej.cons.deshacer()) alTocarCons(); return; }
     if (e.key !== 'Enter') return;
     if (document.activeElement && /BUTTON|INPUT|A/.test(document.activeElement.tagName)) return;
@@ -578,6 +578,8 @@
     modo = m;
     document.querySelectorAll('.pestanas button').forEach(function (b) { var on = b.dataset.m === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     $('vista-practica').hidden = m === 'clase';
+    document.body.classList.toggle('en-hoja', m === 'hoja');
+    $('hoja-vista').hidden = m !== 'hoja';
     $('vista-clase').hidden = m !== 'clase';
     document.body.classList.toggle('en-clase', m === 'clase');
     $('banda').style.display = '';
@@ -588,6 +590,7 @@
   function reiniciarModo() {
     if (modo === 'practicar') { ej = elegir(true); pintarEjercicio(); }
     else if (modo === 'reto') { $('banda').style.display = ''; empezarReto(); }
+    else if (modo === 'hoja') { if (window.ORG_HOJA) window.ORG_HOJA.pintar(); }
     else empezarClase(false);
   }
   document.querySelectorAll('.pestanas button').forEach(function (b) { b.onclick = function () { cambiarModo(b.dataset.m); }; });
@@ -628,7 +631,8 @@
 
   // ---------- Arranque ----------
   pintarLado();
-  var m0 = /^(reto|clase)$/.test(q.get('modo') || '') ? q.get('modo') : 'practicar';
-  cambiarModo(m0 === 'clase' && movil() ? 'practicar' : m0);
-  window.__org = { get ej() { return ej; }, G: G };
+  window.__org = { get ej() { return ej; }, get modo() { return modo; }, G: G, q: q, info: info, pool: pool, FAM: FAM, FAMILIAS: FAMILIAS, CURSO_TXT: CURSO_TXT, CURSO_ID: CURSO_ID, deCurso: deCurso, guardar: guardar, esc: esc };
+  var m0 = /^(reto|clase|hoja)$/.test(q.get('modo') || '') ? q.get('modo') : 'practicar';
+  window.__org.arrancar = function () { cambiarModo((m0 === 'clase' || m0 === 'hoja') && movil() ? 'practicar' : m0); };
+  if (m0 !== 'hoja') window.__org.arrancar();
 })();

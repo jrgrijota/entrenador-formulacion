@@ -102,6 +102,20 @@ await caso('9c-movil-larga', '?ej=' + encodeURIComponent('2,2,4-trimetilpentano'
   await p.click('#acciones button:has-text("Pista")'); await pz(p, 'C'); await comprobar(p); await p.click('#acciones button:has-text("Ver la solución")'); await foto('', true);
 });
 await caso('9d-movil-clase', '?modo=clase', MOV, async (p, foto) => { await foto('', true); });
+// 9e. Hoja imprimible: misma hoja con el mismo código, y PDF de 4 páginas A4
+await caso('11-hoja', '?modo=hoja&codigo=K7M2&curso=2bach&n=30', ESC, async (p, foto) => {
+  await foto('');
+  const lista = () => p.evaluate(() => JSON.stringify(window.ORG_HOJA.generar().huecos.map(h => h.A.I.n + '/' + h.B.I.n)));
+  const a = await lista(); await p.reload(); await p.waitForTimeout(300);
+  if (a !== await lista()) errores.push('11-hoja: el código no reproduce la hoja');
+  if (new Set(JSON.parse(a).join('/').split('/')).size !== 60) errores.push('11-hoja: hay moléculas repetidas');
+  const pdf = await p.pdf({ preferCSSPageSize: true });
+  const n = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+  if (n !== 4) errores.push('11-hoja: el PDF tiene ' + n + ' páginas y deberían ser 4');
+  await p.click('#h-seg [data-v="S"]'); await foto('soluciones');
+  await p.click('#h-ab'); await p.click('#h-dado'); await foto('sin-ab');
+  await p.click('.pestanas [data-m="practicar"]'); await foto('vuelta');
+});
 // 10. La parte de inorgánica sigue igual y lleva el selector
 await caso('10-inorganica', 'http://localhost:8765/index.html', ESC, async (p, foto) => { await p.click('#btn-rama'); await foto(''); });
 console.log(errores.length ? 'ERRORES:\n' + errores.join('\n') : 'Sin errores');

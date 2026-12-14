@@ -180,3 +180,98 @@ dialog .opcion sub { font-size: .7em; }
   .estructura .vista-q { right: auto; left: 14px; }
   .estructura:has(.vista-q) .rotulo { display: none; }
 }
+
+/* ---------- Hoja imprimible ---------- */
+.solo-hoja { display: none; }
+.en-hoja .solo-hoja { display: block; }
+.en-hoja .centro, .en-hoja .lado .carril, .en-hoja .lado .racha, .en-hoja .lado .nota-lado, .en-hoja .lado .puntos { display: none; }
+.en-hoja .lado .curso-sel { margin-bottom: 0; }
+.hoja-vista { display: flex; flex-direction: column; min-width: 0; min-height: 0; gap: 10px; }
+.hoja-vista[hidden] { display: none; }
+.hoja-barra { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.seg { display: flex; background: var(--hundido); border: 1px solid var(--line); border-radius: 12px; padding: 3px; }
+.seg[hidden] { display: none; }
+.seg button { border: 0; background: transparent; color: var(--muted); font-size: 16px; padding: 6px 16px; border-radius: 9px; }
+.seg button.on { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.hoja-info { color: var(--muted); font-size: 15.5px; }
+.hoja-barra .der { margin-left: auto; display: flex; gap: 10px; }
+.hoja-barra .btn { font-size: 17px; padding: 9px 18px; }
+.btn.osc { background: var(--hundido); color: var(--text); border: 1px solid var(--line); }
+.hoja-aviso { margin: 0; background: #4a3a12; border: 1px solid #b98a1f; color: #ffe6a8; border-radius: 12px; padding: 8px 14px; font-size: 15.5px; }
+.paginas { flex: 1; min-height: 0; overflow: auto; display: flex; gap: 26px; justify-content: center; align-items: flex-start; padding: 30px 6px 40px; }
+.ctrl { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 16px; padding: 7px 0; border: 0; border-top: 1px solid rgba(255,255,255,.06); width: 100%; background: none; color: var(--text); font-family: inherit; text-align: left; }
+.ctrl:first-of-type { border-top: 0; }
+.ctrl:disabled { opacity: .45; }
+.ctrl .cuenta { display: flex; align-items: center; gap: 6px; }
+.ctrl .cuenta b { font-size: 20px; font-weight: 600; min-width: 28px; text-align: center; }
+.ctrl .cuenta button { width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--hundido); color: var(--text); font-size: 18px; }
+.ctrl .cuenta button:disabled { opacity: .4; }
+.interr { width: 42px; height: 24px; border-radius: 999px; background: var(--accent); position: relative; flex: none; transition: background .15s; }
+.interr::after { content: ''; position: absolute; left: 21px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left .15s; }
+.interr.off { background: #3a3e7c; }
+.interr.off::after { left: 3px; }
+.semilla { display: flex; align-items: center; gap: 8px; }
+.semilla input { font: 600 22px ui-monospace, Menlo, Consolas, monospace; letter-spacing: 2px; background: var(--hundido); border: 1px solid var(--line); border-radius: 10px; padding: 4px 12px; color: var(--title); width: 104px; text-transform: uppercase; }
+.dado { width: 38px; height: 38px; border-radius: 11px; border: 1px solid var(--line); background: var(--hundido); color: var(--text); display: grid; place-items: center; }
+.dado:active svg { transform: rotate(90deg); }
+.nota-hoja { font-size: 14.5px; color: var(--muted); line-height: 1.35; margin: 8px 0 0; }
+.nota-hoja b { color: var(--text); font-weight: 500; }
+
+/* La página: medidas reales de un A4, encogida en pantalla */
+.a4 { width: 210mm; min-height: 297mm; flex: none; zoom: .58; background: #fff; color: #111; border-radius: 3px; box-shadow: 0 6px 0 #b6b2c8, 0 22px 50px rgba(0,0,0,.4); padding: 14mm 15mm 10mm; font: 10.5pt/1.25 system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; display: flex; flex-direction: column; position: relative; }
+.a4.fuera { display: none; }
+.a4 .rot { position: absolute; top: -34px; left: 0; font-family: Fredoka, sans-serif; color: var(--muted); font-size: 25px; white-space: nowrap; }
+.a4 .cabh { display: flex; justify-content: space-between; align-items: flex-start; gap: 6mm; border-bottom: .5mm solid #111; padding-bottom: 2mm; }
+.a4 .cabh h4 { margin: 0; font-family: Fredoka, system-ui, sans-serif; font-weight: 600; font-size: 16pt; }
+.a4 .cabh small { display: block; font-size: 9pt; color: #444; margin-top: .6mm; }
+.a4 .modelo-l { font-family: Fredoka, system-ui, sans-serif; font-size: 20pt; font-weight: 600; border: .7mm solid #111; border-radius: 2.5mm; width: 12mm; height: 12mm; display: grid; place-items: center; flex: none; }
+.a4 .datos { display: flex; gap: 5mm; font-size: 10pt; margin: 5mm 0 3mm; }
+.a4 .datos span { flex: 1; border-bottom: .3mm solid #888; padding-bottom: 1mm; }
+.a4 .datos span:first-child { flex: 2.4; }
+.a4 .datos.uno { margin: 3mm 0 2mm; font-size: 9pt; color: #333; }
+.a4 .datos.uno span { border: 0; padding: 0; }
+.a4 .datos.uno .marca-ambar { flex: none; }
+.a4 h5 { margin: 3.5mm 0 1.5mm; font-size: 10pt; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; }
+.a4 h5 small { font-weight: 400; text-transform: none; letter-spacing: 0; color: #444; font-size: 8.5pt; }
+.a4 ol { margin: 0; padding: 0; list-style: none; }
+.a4 .k { color: #555; font-size: 9pt; }
+.a4 .l { border-bottom: .3mm dotted #666; }
+.a4 .lista-f li { display: grid; grid-template-columns: 7mm 68mm 1fr; align-items: end; height: 8.6mm; break-inside: avoid; }
+.a4 .lista-f .n { overflow-wrap: anywhere; line-height: 1.1; }
+.a4 .lista-f .l { height: 5mm; }
+.a4 .rej-n { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8mm; }
+.a4 .ej-n { display: grid; grid-template-columns: 7mm 1fr; grid-template-rows: 20mm 6.5mm; break-inside: avoid; }
+.a4 .ej-n .k { padding-top: 1mm; }
+.a4 .ej-n .dib { display: flex; align-items: center; justify-content: flex-start; min-width: 0; overflow: hidden; }
+.a4 .ej-n .dib svg { max-width: 100%; max-height: 19mm; width: auto; height: auto; }
+.a4 .ej-n .l { grid-column: 2; height: 4.5mm; }
+.a4 svg { filter: brightness(0); }
+.a4 svg text { font-family: Fredoka, system-ui, sans-serif; }
+.a4.denso .lista-f li { height: 7.2mm; }
+.a4.denso .rej-n { grid-template-columns: 1fr 1fr 1fr; gap: 0 6mm; }
+.a4.denso .ej-n { grid-template-rows: 16.5mm 5.5mm; }
+.a4.denso .ej-n .dib svg { max-height: 16mm; }
+.a4.denso .datos { margin: 3.5mm 0 1.5mm; }
+.a4.denso h5 { margin: 2.5mm 0 1mm; }
+.a4.sol .lista-f li { grid-template-columns: 7mm 62mm 1fr; align-items: baseline; height: auto; min-height: 6.6mm; }
+.a4.sol .lista-f .n { color: #444; font-size: 9.5pt; }
+.a4 .s { font-weight: 600; }
+.a4 .s small { font-weight: 400; color: #555; font-size: 8.5pt; }
+.a4 .s.semi { font-size: 11pt; letter-spacing: .1px; white-space: nowrap; }
+.a4 .s.semi span { color: inherit !important; }
+.a4 .lista-s li { display: grid; grid-template-columns: 7mm 1fr; align-items: baseline; min-height: 6.6mm; break-inside: avoid; }
+.a4 .pieh { margin-top: auto; display: flex; justify-content: space-between; font-size: 8pt; color: #666; border-top: .3mm solid #ccc; padding-top: 1.5mm; }
+.a4 .pieh b { color: #111; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 9pt; letter-spacing: .6px; }
+.a4 .marca-ambar { display: inline-block; font-size: 8pt; font-weight: 400; border: .25mm solid #777; border-radius: 1mm; padding: 0 1mm; margin-left: 1mm; color: #444; }
+.a4 sub { font-size: .72em; vertical-align: -.25em; line-height: 0; }
+@media (max-width: 1180px) { .a4 { zoom: .5; } .hoja-info { display: none; } }
+
+@page { size: A4; margin: 12mm 15mm 9mm; }
+@media print {
+  html, body { background: #fff !important; height: auto !important; overflow: visible !important; }
+  body::before, body::after { display: none !important; }
+  body > *:not(#vista-practica), #vista-practica > *:not(#hoja-vista), .hoja-barra, .hoja-aviso, .a4 .rot { display: none !important; }
+  #vista-practica, .hoja-vista, .paginas { display: block !important; padding: 0 !important; margin: 0 !important; height: auto !important; overflow: visible !important; }
+  .a4, .a4.fuera { display: flex !important; zoom: 1; width: auto; min-height: 272mm; padding: 0; box-shadow: none; border-radius: 0; break-after: page; }
+  .a4:last-child { break-after: auto; }
+}

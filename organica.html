@@ -30,7 +30,7 @@
     </div>
   </div>
   <nav class="pestanas" aria-label="Modo">
-    <button type="button" data-m="practicar" class="on" aria-pressed="true">Practicar</button><button type="button" data-m="reto" aria-pressed="false">Reto</button><button type="button" data-m="clase" class="solo-grande" aria-pressed="false">Clase</button>
+    <button type="button" data-m="practicar" class="on" aria-pressed="true">Practicar</button><button type="button" data-m="reto" aria-pressed="false">Reto</button><button type="button" data-m="clase" class="solo-grande" aria-pressed="false">Clase</button><button type="button" data-m="hoja" class="solo-grande" aria-pressed="false">Hoja</button>
   </nav>
   <span class="chip racha-chip" id="racha-chip" title="Aciertos seguidos"><span aria-hidden="true">⚡</span> <span id="racha-chip-n">0</span></span>
   <button type="button" class="icono-btn" id="btn-ajustes" aria-label="Ajustes" title="Ajustes">
@@ -50,6 +50,20 @@
         <button type="button" role="radio" data-s="formular">Formular</button><button type="button" role="radio" data-s="nombrar">Nombrar</button><button type="button" role="radio" data-s="ambos">Los dos</button>
       </div>
     </section>
+    <section class="caja solo-hoja" aria-label="Hoja para imprimir">
+      <h2 class="h3">Hoja para imprimir</h2>
+      <div class="ctrl"><span>Ejercicios</span><span class="cuenta"><button type="button" id="h-menos" aria-label="Menos ejercicios">−</button><b id="h-n">20</b><button type="button" id="h-mas" aria-label="Más ejercicios">+</button></span></div>
+      <div class="ctrl"><span>Formular / nombrar</span><span class="cuenta"><b id="h-reparto">10 + 10</b></span></div>
+      <button type="button" class="ctrl interr-fila" id="h-ab" role="switch"><span>Modelos A y B</span><span class="interr" aria-hidden="true"></span></button>
+      <button type="button" class="ctrl interr-fila" id="h-sol" role="switch"><span>Soluciones aparte</span><span class="interr" aria-hidden="true"></span></button>
+      <button type="button" class="ctrl interr-fila" id="h-otras" role="switch"><span>Otras formas válidas</span><span class="interr" aria-hidden="true"></span></button>
+    </section>
+    <section class="caja solo-hoja" aria-label="Código de la hoja">
+      <h2 class="h3">Código de la hoja</h2>
+      <div class="semilla"><input id="h-codigo" maxlength="4" spellcheck="false" autocomplete="off" aria-label="Código de la hoja"><button type="button" class="dado" id="h-dado" aria-label="Otra hoja" title="Otra hoja"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="16" cy="16" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg></button></div>
+      <p class="nota-hoja">El mismo código da siempre la misma hoja, con el curso y las familias que tienes marcados: sirve para reimprimirla o pasársela a un compañero. A y B llevan las mismas familias en el mismo orden, con moléculas distintas.</p>
+      <p class="nota-hoja"><b>Para un examen, tira el dado:</b> una hoja de práctica ya la ha podido ver tu clase.</p>
+    </section>
     <section class="caja">
       <h2 class="h3">Familias · lo que dominas</h2>
       <div id="familias"></div>
@@ -64,6 +78,15 @@
     <p class="nota-lado">Lo que falles volverá a salir dentro de unos ejercicios. Tu progreso se guarda solo en este navegador.</p>
   </aside>
 
+  <section class="hoja-vista" id="hoja-vista" hidden>
+    <div class="hoja-barra">
+      <div class="seg" id="h-seg" role="radiogroup" aria-label="Qué se ve"></div>
+      <span class="hoja-info" id="h-info"></span>
+      <div class="der"><button type="button" class="btn osc" id="h-enlace">Copiar enlace</button><button type="button" class="btn pri" id="h-imprimir">Imprimir o guardar PDF</button></div>
+    </div>
+    <p class="hoja-aviso" id="h-aviso" hidden></p>
+    <div class="paginas" id="h-paginas"></div>
+  </section>
   <section class="centro">
     <article class="tarjeta" id="tarjeta">
       <div class="etiquetas"><span class="pildora" id="p-sentido">FORMULA</span><span class="pildora fam" id="p-fam"></span><span class="contador" id="contador"></span></div>
@@ -151,6 +174,7 @@
 <script src="js/org-datos.js"></script>
 <script src="js/org-dibujo.js"></script>
 <script src="js/org-app.js"></script>
+<script src="js/org-hoja.js"></script>
 <script src="js/rama.js"></script>
 <script src="js/sello.js" data-contenedor="body" data-esquina="bl"></script>
 </body>

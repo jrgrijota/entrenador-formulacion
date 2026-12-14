@@ -244,6 +244,8 @@
       return 'C<sub>6</sub>H' + (nh > 1 ? '<sub>' + nh + '</sub>' : '') + ord.map(function (t) { var simple1 = !/[–=≡(]/.test(t.replace(/<[^>]+>/g, '')); return (ord.length === 1 && cuenta[t] === 1 ? '–' + t : (simple1 && cuenta[t] === 1 ? t : '(' + t + ')')) + (cuenta[t] > 1 ? '<sub>' + cuenta[t] + '</sub>' : ''); }).join('');
     }
     var F = B.fila(), out = '';
+    // Un halógeno suelto al final de la fila se escribe pegado a su carbono: CH3–CHCl2
+    while (F.length > 2 && /^(F|Cl|Br|I)$/.test(m.a[F[F.length - 1]].e) && m.nb[F[F.length - 1]].length === 1) F = F.slice(0, -1);
     F.forEach(function (i, k) {
       var excl = [F[k - 1], F[k + 1]].filter(function (x) { return x != null; });
       var nu = nucleo(i, excl, k === 0 && F.length > 1), s = nu.s;
@@ -256,7 +258,10 @@
         if (!grupos[c]) { grupos[c] = 0; ord.push(c); } grupos[c]++;
       });
       ord.forEach(function (c) { s += c + (grupos[c] > 1 ? '<sub>' + grupos[c] + '</sub>' : ''); });
-      out += s + (k < F.length - 1 ? SIMB[Q.orden(m, i, F[k + 1])] : '');
+      // –COOH, –COO– y –CONH2 se escriben seguidos aunque el O o el N estén en la fila; el metanoato empieza por HCOO
+      var sigHet = k < F.length - 1 && nu.acilo && m.a[i].e === 'C' && /^(O|N)$/.test(m.a[F[k + 1]].e);
+      if (sigHet && k === 0 && m.h[i] === 1) s = s.replace(/^CH/, 'HC');
+      out += s + (k < F.length - 1 ? (sigHet ? '' : SIMB[Q.orden(m, i, F[k + 1])]) : '');
     });
     return out;
   }
@@ -453,6 +458,13 @@
       var t = nd.t;
       if (!het && /O|N/.test(t)) t = t.replace(/^(H?C)(.*)$/, function (_, c, r) { return c + '\u0001' + r; });
       var partes = t.split('\u0001');
+      // Un grupo terminal que queda a la izquierda de todo se escribe al revés: HOOC–, OHC–, N≡C–
+      var AL_REVES = { COOH: 'HOO', CHO: 'OH', 'C≡N': 'N≡', CONH2: 'H2NO' };
+      if (!anillo && AL_REVES[nd.t] && ady[k].length && ady[k].every(function (y) { return N[y.j].x > nd.x + 4; })) {
+        var hc = /N/.test(nd.t) && !/O/.test(nd.t) ? ti.N : ti.O;
+        s += '<text x="' + nd.x.toFixed(1) + '" y="' + (nd.y + fs * .34).toFixed(1) + '" text-anchor="middle" font-size="' + fs + '" font-weight="600" fill="' + col + '"><tspan fill="' + hc + '">' + svgSub(AL_REVES[nd.t], fs) + '</tspan>C</text>';
+        return;
+      }
       s += '<text x="' + nd.x.toFixed(1) + '" y="' + (nd.y + fs * .34).toFixed(1) + '" text-anchor="middle" font-size="' + fs + '" font-weight="600" fill="' + col + '">' + svgSub(partes[0], fs) + (partes[1] ? '<tspan fill="' + (/N/.test(partes[1]) && !/O/.test(partes[1]) ? ti.N : ti.O) + '">' + svgSub(partes[1], fs) + '</tspan>' : '') + '</text>';
     });
     etiquetasAnillo.forEach(function (t) {

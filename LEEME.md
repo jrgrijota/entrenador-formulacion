@@ -38,8 +38,9 @@ Pieza aparte, con el mismo aspecto y un selector en la cabecera para pasar de un
 - **Ver por qué:** dos montajes (lo tuyo en rojo, la cadena principal en dorado y numerada), tres pasos y tres vistas: semidesarrollada, esquemática y 3D que se puede girar.
 - **No salen** moléculas en las que la regla de cadena de 2013 y la antigua dan nombres distintos.
 - **Modos:** Practicar, Reto y Clase, como en la parte de inorgánica.
+- **Hoja:** hoja A4 para imprimir o guardar en PDF, en blanco y negro, con el curso y las familias marcados. De 10 a 30 ejercicios (mitad formular, mitad nombrar), modelos A y B con las mismas familias en el mismo orden y moléculas distintas, soluciones aparte (con otras formas válidas y la norma antigua) y un código de 4 letras que reproduce la hoja.
 
-Enlaces: `?curso=4eso|1bach|2bach&familias=alcoholes,cetonas&sentido=formular|nombrar|ambos&antigua=1&h=0&ramas=0`, `?modo=reto|clase`, `?ej=3-metilbutan-2-ol` (nombre exacto del banco), `&vista=esq`, `&trampa=1`.
+Enlaces: `?curso=4eso|1bach|2bach&familias=alcoholes,cetonas&sentido=formular|nombrar|ambos&antigua=1&h=0&ramas=0`, `?modo=reto|clase`, `?modo=hoja&codigo=K7M2&n=20&ab=0&sol=0&otras=0`, `?ej=3-metilbutan-2-ol` (nombre exacto del banco), `&vista=esq`, `&trampa=1`.
 
 Familias: `alcanos`, `alquenos`, `alquinos`, `alcoholes`, `aldehidos`, `cetonas`, `acidos`, `halogenuros`, `eteres`, `esteres`, `aminas`, `amidas`, `nitrilos`, `bencenos`, `dos`.
 
@@ -48,7 +49,7 @@ Archivos:
 - `js/org-quimica.js`: moléculas como grafos; pone nombre a una molécula, lee un nombre y lo convierte en molécula, compara y corrige.
 - `js/org-datos.js`: el banco, generado con `herramientas/gen-organica.js` (lista revisada a mano; cada nombre se lee y se vuelve a nombrar) y `herramientas/geo3d.py` (forma 3D con RDKit).
 - `js/org-dibujo.js`: constructor, estructuras semidesarrollada y esquemática y visor 3D.
-- `js/org-app.js`: interfaz. `js/rama.js`: selector Inorgánica / Orgánica.
+- `js/org-app.js`: interfaz. `js/org-hoja.js`: hoja imprimible. `js/rama.js`: selector Inorgánica / Orgánica.
 - `herramientas/probar-organica.js`: pruebas del motor (`node herramientas/probar-organica.js`).
 - `herramientas/capturas-organica.mjs`: prueba en escritorio y móvil con capturas.
 
