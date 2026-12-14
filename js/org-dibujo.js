@@ -49,8 +49,7 @@
     if (this.m.a[i].ar) return { cont: u, lista: [u] };
     if (this.ciclo && i < this.ciclo) { // carbono de un ciclo: caben dos cosas, la primera recta y la segunda abierta
       var g = function (gr) { var c = Math.cos(gr * Math.PI / 180), s2 = Math.sin(gr * Math.PI / 180); return [u[0] * c - u[1] * s2, u[0] * s2 + u[1] * c]; };
-      var ocup = Q.prep(this.m).nb[i].length > 2;
-      return { cont: u, lista: ocup ? [g(58), g(-58), u] : [u, g(58), g(-58)] };
+      return { cont: u, lista: [g(31), g(-31)] };
     }
     var arriba = [u[1], -u[0]], abajo = [-u[1], u[0]];
     if (arriba[1] > .5 || (Math.abs(arriba[1]) < .5 && arriba[0] < 0)) { var t = arriba; arriba = abajo; abajo = t; }
@@ -70,7 +69,7 @@
   // Dónde caería una pieza nueva unida al átomo i
   CP.hueco = function (i, tipo, e, o) {
     var S = this.sitios(i), m = Q.prep(this.m), ord;
-    if (S.lista) ord = S.lista;
+    if (S.lista) ord = o === 2 && !m.a[i].ar ? [S.cont] : S.lista; // un =O en un ciclo sale recto: ya no cabe nada más
     else if (tipo === 'cadena') ord = [S.cont, S.atras, S.arriba, S.abajo];
     else if (o === 1 && (e === 'O' || e === 'N') && m.nb[i].some(function (x) { return x.o === 2 && m.a[x.j].e === 'O'; })) ord = [S.cont, S.atras, S.abajo, S.arriba];
     else if (m.nb[i].length <= 1 && !(e === 'O' && o === 2)) ord = [S.cont, S.arriba, S.abajo, S.atras];
@@ -81,7 +80,7 @@
   CP.agregar = function (i, e, o, tipo, forzar) {
     var d = forzar || this.hueco(i, tipo, e, o);
     if (!d) return -1;
-    var s = paso(d), j = Q.atomo(this.m, e);
+    var s = this.anillo && i < (this.ciclo || 6) ? 98 : paso(d), j = Q.atomo(this.m, e);
     this.pos.push([this.pos[i][0] + d[0] * s, this.pos[i][1] + d[1] * s]); this.dir.push(d); this.par.push(i);
     Q.enlace(this.m, i, j, o);
     return j;
@@ -173,6 +172,9 @@
     });
     if (this.anillo && !this.ciclo) lin += '<circle cx="0" cy="0" r="44" fill="none" stroke="#3b3850" stroke-width="3.5" stroke-dasharray="1 0"/>';
     var exc = Q.excesos(m);
+    // En un anillo el hueco «+C» ocupa el sitio de un H: ese H no se dibuja para que no se monten
+    var enAnillo = function (i) { return m.a[i].ar || (self.ciclo && i < self.ciclo); };
+    var dHueco = !o.fijo && this.sel >= 0 && this.sel < m.a.length && enAnillo(this.sel) ? this.hueco(this.sel, 'cadena', 'C', 1) : null;
     m.a.forEach(function (a, i) {
       var p = P[i], r = radio(i), e = a.e, c = COL[e];
       caja(p[0], p[1], r + 12);
@@ -181,6 +183,7 @@
         var S = self.sitios(i), ord = S.lista || [S.arriba, S.abajo, S.atras, S.cont], n = m.h[i];
         ord.forEach(function (d) {
           if (n <= 0 || !self.libre(i, d, true)) return;
+          if (i === self.sel && dHueco && Math.abs(d[0] - dHueco[0]) + Math.abs(d[1] - dHueco[1]) < .01) { n--; return; }
           var dh = a.ar ? 50 : Math.abs(d[0]) > .9 ? 56 : 52, hx = p[0] + d[0] * dh, hy = p[1] + d[1] * dh;
           for (var k = 0; k < P.length; k++) if (k !== i && Math.hypot(P[k][0] - hx, P[k][1] - hy) < 34) return;
           n--;
