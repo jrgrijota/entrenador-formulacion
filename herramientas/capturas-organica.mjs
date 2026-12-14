@@ -109,7 +109,7 @@ await caso('8a-reto-fin', '?modo=reto&sentido=nombrar', ESC, async (p, foto) => 
   await foto('');
 });
 await caso('8b-clase', '?modo=clase&curso=1bach', ESC, async (p, foto) => { await foto('tapado'); await p.click('#c-destapar'); await foto('destapado'); await p.click('#c-siguiente'); await foto('siguiente'); });
-await caso('8c-ajustes', '', ESC, async (p, foto) => { await p.click('#btn-ajustes'); await foto(''); await p.click('#aj-h'); await p.keyboard.press('Escape'); await foto('sin-h'); await p.click('#btn-rama'); await foto('selector'); });
+await caso('8c-ajustes', '', ESC, async (p, foto) => { await p.click('#btn-ajustes'); await foto(''); await p.click('#aj-h'); await p.keyboard.press('Escape'); await foto('sin-h'); });
 // 9. Móvil
 await caso('9-movil-formular', '?ej=3-metilbutan-2-ol&sentido=formular', MOV, async (p, foto) => {
   await foto('inicio', true);
@@ -138,7 +138,5 @@ await caso('11-hoja', '?modo=hoja&codigo=K7M2&familias=todas&esq=1&n=30', ESC, a
   await p.click('#h-ab'); await p.click('#h-dado'); await foto('sin-ab');
   await p.click('.pestanas [data-m="practicar"]'); await foto('vuelta');
 });
-// 10. La parte de inorgánica sigue igual y lleva el selector
-await caso('10-inorganica', 'http://localhost:8765/index.html', ESC, async (p, foto) => { await p.click('#btn-rama'); await foto(''); });
 console.log(errores.length ? 'ERRORES:\n' + errores.join('\n') : 'Sin errores');
 await b.close();

@@ -29,7 +29,7 @@ Familias: `oxidos`, `peroxidos`, `hidrurosM`, `hidrogenoNM`, `sales`, `noMetales
 
 ## Orgánica (`organica.html`)
 
-Pieza aparte, con el mismo aspecto y un selector en la cabecera para pasar de una a otra. Nomenclatura según las recomendaciones de la IUPAC de 2013.
+Simulación independiente de la de inorgánica (`organica.html`): comparte el aspecto, pero cada una se abre y se usa por separado. Nomenclatura según las recomendaciones de la IUPAC de 2013.
 
 - **Familias:** alcanos, alquenos, alquinos, alcoholes, aldehídos, cetonas, ácidos, halogenuros, éteres, ésteres, aminas, amidas, nitrilos, ciclos (del ciclopropano al ciclohexano, con ramas, –OH, =O o un doble enlace), bencenos y compuestos con dos grupos funcionales. No hay cursos: cada familia tiene su casilla, con atajos «Básicas» y «Todas», y se pueden quitar las ramificaciones. 677 moléculas revisadas.
 - **Formular:** un constructor de piezas («Modelo para contar enlaces»). Los H se ponen solos, las ramas son carbonos de verdad, hay piezas de puente (–O–, –NH–) y de ciclo (de 3 a 6 carbonos y benceno) y la fórmula semidesarrollada se escribe en vivo. Un átomo con enlaces de más se marca en rojo al momento, sin esperar a comprobar y sin quitar racha.
@@ -37,7 +37,7 @@ Pieza aparte, con el mismo aspecto y un selector en la cabecera para pasar de un
 - **Corrección:** se comparan moléculas, no textos. Verde (también los nombres tradicionales que la IUPAC admite: acetona, tolueno…), ámbar (norma antigua: «3-metil-2-butanol», «butanona»; el profe puede pasarlo a verde en Ajustes) y rojo con diagnóstico cuando es seguro (cadena principal, numeración, orden alfabético, otra molécula).
 - **Ver por qué:** dos montajes (lo tuyo en rojo, la cadena principal en dorado y numerada), tres pasos y tres vistas: semidesarrollada, esquemática y 3D que se puede girar.
 - **No salen** moléculas en las que la regla de cadena de 2013 y la antigua dan nombres distintos.
-- **Modos:** Practicar, Reto y Clase, como en la parte de inorgánica.
+- **Modos:** Practicar, Reto y Clase.
 - **Hoja:** hoja A4 para imprimir o guardar en PDF, en blanco y negro, con las familias marcadas. De 10 a 30 ejercicios (mitad formular, mitad nombrar), modelos A y B con las mismas familias en el mismo orden y moléculas distintas, soluciones aparte (con otras formas válidas y la norma antigua) y un código de 4 letras que reproduce la hoja.
 
 Enlaces: `?familias=alcoholes,cetonas` (o `familias=todas`) `&sentido=formular|nombrar|ambos&esq=1&antigua=1&h=0&ramas=0`, `?modo=reto|clase`, `?modo=hoja&codigo=K7M2&n=20&ab=0&sol=0&otras=0`, `?ej=3-metilbutan-2-ol` (nombre exacto del banco), `&vista=esq`, `&trampa=1`.
@@ -49,7 +49,7 @@ Archivos:
 - `js/org-quimica.js`: moléculas como grafos; pone nombre a una molécula, lee un nombre y lo convierte en molécula, compara y corrige.
 - `js/org-datos.js`: el banco, generado con `herramientas/gen-organica.js` (lista revisada a mano; cada nombre se lee y se vuelve a nombrar) y `herramientas/geo3d.py` (forma 3D con RDKit).
 - `js/org-dibujo.js`: constructor, estructuras semidesarrollada y esquemática y visor 3D.
-- `js/org-app.js`: interfaz. `js/org-hoja.js`: hoja imprimible. `js/rama.js`: selector Inorgánica / Orgánica.
+- `js/org-app.js`: interfaz. `js/org-hoja.js`: hoja imprimible.
 - `herramientas/probar-organica.js`: pruebas del motor (`node herramientas/probar-organica.js`).
 - `herramientas/capturas-organica.mjs`: prueba en escritorio y móvil con capturas.
 

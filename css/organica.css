@@ -297,3 +297,7 @@ dialog .opcion sub { font-size: .7em; }
   .bach .constructor.con-anillo .lienzo { max-height: 226px; }
   .bach .constructor.con-anillo + .paleta, .bach .con-anillo ~ .paleta { margin-top: 4px; }
 }
+
+/* Marca: nombre largo en pantallas anchas, corto en el móvil */
+@media (max-width: 760px) { .marca b.corta-movil { display: none; } }
+@media (min-width: 761px) { .marca b.solo-movil { display: none; } }

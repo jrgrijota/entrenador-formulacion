@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Entrenador de formulación · Orgánica</title>
+<title>Entrenador de formulación orgánica</title>
 <meta name="claude:search" content="Entrenador para practicar la formulación y nomenclatura de química orgánica de 4.º de ESO y Bachillerato con las recomendaciones de la IUPAC. Para formular se construye la molécula con piezas y la fórmula semidesarrollada se escribe sola; para nombrar se corrige comparando moléculas y se ve la cadena principal iluminada y numerada, también en 3D. Tiene modo reto y modo clase para el proyector.">
 <meta name="description" content="Practica la formulación y nomenclatura de química orgánica (IUPAC): hidrocarburos, alcoholes, aldehídos, cetonas, ácidos, ésteres, aminas, amidas y más. Construye la molécula con piezas. Sin cuentas ni anuncios.">
 <meta name="theme-color" content="#191b4a">
@@ -14,21 +14,13 @@
 </head>
 <body>
 <header>
-  <a class="marca" href="organica.html" aria-label="Entrenador de formulación, inicio">
+  <a class="marca" href="organica.html" aria-label="Entrenador de formulación orgánica, inicio">
     <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
       <path d="M4 6h21a4 4 0 0 1 4 4v8H22a3 3 0 0 0-6 0H4V6z" fill="#ff9b54" stroke="#0d0f2e" stroke-width="2" stroke-linejoin="round"/>
       <path d="M4 22h12a3 3 0 0 1 6 0h14v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-8z" fill="#58b9ff" stroke="#0d0f2e" stroke-width="2" stroke-linejoin="round"/>
     </svg>
-    <b class="corta-movil">Entrenador de formulación</b><b class="solo-movil">Formulación</b>
+    <b class="corta-movil">Entrenador de formulación orgánica</b><b class="solo-movil">Formulación orgánica</b>
   </a>
-  <div class="selector-rama">
-    <button type="button" id="btn-rama" aria-haspopup="true" aria-expanded="false" aria-controls="menu-rama">Orgánica
-      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <div class="menu" id="menu-rama" hidden>
-      <a href="index.html">Inorgánica<small>óxidos, hidruros, sales…</small></a>
-      <a href="organica.html" class="on" aria-current="page">Orgánica ✓<small>hidrocarburos y grupos funcionales</small></a>
-    </div>
-  </div>
   <nav class="pestanas" aria-label="Modo">
     <button type="button" data-m="practicar" class="on" aria-pressed="true">Practicar</button><button type="button" data-m="reto" aria-pressed="false">Reto</button><button type="button" data-m="clase" class="solo-grande" aria-pressed="false">Clase</button><button type="button" data-m="hoja" class="solo-grande" aria-pressed="false">Hoja</button>
   </nav>
@@ -173,7 +165,6 @@
 <script src="js/org-dibujo.js"></script>
 <script src="js/org-app.js"></script>
 <script src="js/org-hoja.js"></script>
-<script src="js/rama.js"></script>
 <script src="js/sello.js" data-contenedor="body" data-esquina="bl"></script>
 </body>
 </html>

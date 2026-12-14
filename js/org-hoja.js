@@ -62,7 +62,7 @@
     return OD.estructura(x.I.mol, { vista: vista, fila: x.fila, fs: 22, u: 40, margen: 4, zoom: z || .62, aria: 'Estructura ' + (vista === 'esq' ? 'esquemática' : 'semidesarrollada') });
   }
   function cab(t, letra, sub) { return '<div class="cabh"><div><h4>' + t + '</h4><small>' + sub + '</small></div>' + (letra ? '<span class="modelo-l">' + letra + '</span>' : '') + '</div>'; }
-  function pie(letra) { return '<div class="pieh"><span>Entrenador de formulación · simulaciencia.es</span><span>Código <b>' + H.codigo + (letra ? '-' + letra : '') + '</b></span></div>'; }
+  function pie(letra) { return '<div class="pieh"><span>Entrenador de formulación orgánica · simulaciencia.es</span><span>Código <b>' + H.codigo + (letra ? '-' + letra : '') + '</b></span></div>'; }
   function subtitulo(S) {
     var n = S.fams.map(function (f) { return A.FAM[f].n.toLowerCase(); }), t = n.join(', ');
     if (t.length > 88) t = n.length + ' familias';
