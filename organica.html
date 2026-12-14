@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrenador de formulación · Orgánica</title>
+<meta name="claude:search" content="Entrenador para practicar la formulación y nomenclatura de química orgánica de 4.º de ESO y Bachillerato con las recomendaciones de la IUPAC. Para formular se construye la molécula con piezas y la fórmula semidesarrollada se escribe sola; para nombrar se corrige comparando moléculas y se ve la cadena principal iluminada y numerada, también en 3D. Tiene modo reto y modo clase para el proyector.">
+<meta name="description" content="Practica la formulación y nomenclatura de química orgánica (IUPAC): hidrocarburos, alcoholes, aldehídos, cetonas, ácidos, ésteres, aminas, amidas y más. Construye la molécula con piezas. Sin cuentas ni anuncios.">
+<meta name="theme-color" content="#191b4a">
+<link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/entrenador.css">
+<link rel="stylesheet" href="css/organica.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M4 6h21a4 4 0 0 1 4 4v8H22a3 3 0 0 0-6 0H4V6z' fill='%23ff9b54' stroke='%230d0f2e' stroke-width='2'/%3E%3Cpath d='M4 22h12a3 3 0 0 1 6 0h14v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-8z' fill='%2358b9ff' stroke='%230d0f2e' stroke-width='2'/%3E%3C/svg%3E">
+</head>
+<body>
+<header>
+  <a class="marca" href="organica.html" aria-label="Entrenador de formulación, inicio">
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M4 6h21a4 4 0 0 1 4 4v8H22a3 3 0 0 0-6 0H4V6z" fill="#ff9b54" stroke="#0d0f2e" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M4 22h12a3 3 0 0 1 6 0h14v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-8z" fill="#58b9ff" stroke="#0d0f2e" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+    <b class="corta-movil">Entrenador de formulación</b><b class="solo-movil">Formulación</b>
+  </a>
+  <div class="selector-rama">
+    <button type="button" id="btn-rama" aria-haspopup="true" aria-expanded="false" aria-controls="menu-rama">Orgánica
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="menu" id="menu-rama" hidden>
+      <a href="index.html">Inorgánica<small>óxidos, hidruros, sales…</small></a>
+      <a href="organica.html" class="on" aria-current="page">Orgánica ✓<small>hidrocarburos y grupos funcionales</small></a>
+    </div>
+  </div>
+  <nav class="pestanas" aria-label="Modo">
+    <button type="button" data-m="practicar" class="on" aria-pressed="true">Practicar</button><button type="button" data-m="reto" aria-pressed="false">Reto</button><button type="button" data-m="clase" class="solo-grande" aria-pressed="false">Clase</button>
+  </nav>
+  <span class="chip racha-chip" id="racha-chip" title="Aciertos seguidos"><span aria-hidden="true">⚡</span> <span id="racha-chip-n">0</span></span>
+  <button type="button" class="icono-btn" id="btn-ajustes" aria-label="Ajustes" title="Ajustes">
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+  </button>
+</header>
+
+<!-- ============ PRACTICAR Y RETO ============ -->
+<main class="cuerpo" id="vista-practica">
+  <aside class="lado" aria-label="Qué practicas">
+    <section class="caja">
+      <h2 class="h3">Qué practicas</h2>
+      <div class="curso-sel" role="radiogroup" aria-label="Curso" id="curso-sel">
+        <button type="button" role="radio" data-c="1">4.º ESO</button><button type="button" role="radio" data-c="2">1.º Bach</button><button type="button" role="radio" data-c="3">2.º Bach</button>
+      </div>
+      <div class="carril" role="radiogroup" aria-label="Sentido" id="carril">
+        <button type="button" role="radio" data-s="formular">Formular</button><button type="button" role="radio" data-s="nombrar">Nombrar</button><button type="button" role="radio" data-s="ambos">Los dos</button>
+      </div>
+    </section>
+    <section class="caja">
+      <h2 class="h3">Familias · lo que dominas</h2>
+      <div id="familias"></div>
+      <button type="button" class="opcion-lado" id="op-ramas" role="checkbox"><span class="check" aria-hidden="true">✓</span> Con ramificaciones</button>
+      <p class="mas-bach" id="mas-bach"></p>
+    </section>
+    <section class="caja racha" aria-live="polite">
+      <svg width="40" height="48" viewBox="0 0 40 48" aria-hidden="true"><path d="M22 2 6 28h12l-4 18 20-28H22l4-16z" fill="#ffd84a" stroke="#0d0f2e" stroke-width="2.5" stroke-linejoin="round"/></svg>
+      <span class="num" id="racha">0</span><span class="mas" id="racha-mas"></span>
+      <span class="txt">aciertos seguidos<br>Mejor racha: <span id="mejor">0</span></span>
+    </section>
+    <p class="nota-lado">Lo que falles volverá a salir dentro de unos ejercicios. Tu progreso se guarda solo en este navegador.</p>
+  </aside>
+
+  <section class="centro">
+    <article class="tarjeta" id="tarjeta">
+      <div class="etiquetas"><span class="pildora" id="p-sentido">FORMULA</span><span class="pildora fam" id="p-fam"></span><span class="contador" id="contador"></span></div>
+      <h1 class="enunciado" id="enunciado" aria-live="polite"></h1>
+
+      <!-- Formular: constructor por piezas -->
+      <div id="zona-formular">
+        <div class="constructor" id="cons">
+          <div class="rotulos"><span class="leyenda-h">Desarrollada · <i>H</i> <span id="ley-h">los H se ponen solos: cada C hace 4 enlaces</span></span><em class="modelo-c">Modelo para contar enlaces</em></div>
+          <div id="lienzo"></div>
+          <div class="semi-viva"><span class="que" id="semi-que">Se escribe sola:</span><span class="f" id="semi-f" aria-live="polite"></span></div>
+          <p class="reconoce" id="reconoce" hidden></p>
+        </div>
+        <div class="paleta" id="paleta" aria-label="Piezas"></div>
+        <p class="ayuda-cons" id="ayuda-cons">Toca un átomo para elegirlo y pulsa una pieza: se une a él. Toca un enlace para hacerlo doble o triple.</p>
+      </div>
+
+      <!-- Nombrar: estructura y nombre -->
+      <div id="zona-nombrar" hidden>
+        <div class="estructura" id="estructura"></div>
+        <div class="respuesta texto" id="respuesta">
+          <label class="sr" for="entrada">Nombre del compuesto</label>
+          <input id="entrada" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Escribe el nombre">
+        </div>
+        <div class="teclas-nom" id="teclas-nom" hidden aria-label="Teclas rápidas"></div>
+      </div>
+
+      <div class="banda" id="banda" role="status" aria-live="polite"></div>
+      <div class="acciones" id="acciones"></div>
+    </article>
+    <section class="porque" id="porque" hidden aria-label="Ver por qué"></section>
+  </section>
+</main>
+
+<!-- ============ CLASE ============ -->
+<main class="clase" id="vista-clase" hidden>
+  <div class="escenario">
+    <article class="pregunta-grande">
+      <div class="etiquetas"><span class="pildora" id="c-sentido">NOMBRA</span><span class="pildora fam" id="c-fam"></span><span class="contador" id="c-contador"></span></div>
+      <div class="formula-gigante" id="c-pregunta"></div>
+      <div class="nombres" id="c-nombres"></div>
+    </article>
+    <div class="columna-clase">
+      <button type="button" class="reloj" id="c-reloj" aria-label="Cuenta atrás de 30 segundos">
+        <svg width="92" height="92" viewBox="0 0 92 92" aria-hidden="true">
+          <circle cx="46" cy="46" r="38" fill="none" stroke="#171a42" stroke-width="10"/>
+          <circle id="c-arco" cx="46" cy="46" r="38" fill="none" stroke="#ffd84a" stroke-width="10" stroke-linecap="round" stroke-dasharray="238.8" stroke-dashoffset="0" transform="rotate(-90 46 46)"/>
+          <text id="c-seg" x="46" y="55" text-anchor="middle" font-family="Fredoka" font-size="26" font-weight="600" fill="#fff">0:30</text>
+        </svg>
+        <span class="t"><b id="c-reloj-tit">Cuenta atrás</b><span id="c-reloj-sub">Pulsa para empezar 30 s</span></span>
+      </button>
+      <div class="porque-clase" id="porque-clase"></div>
+    </div>
+  </div>
+  <div class="barra-clase">
+    <div class="equipos" id="equipos"></div>
+    <div class="num-equipos" aria-label="Número de equipos">
+      <button type="button" class="mini" id="eq-menos" aria-label="Un equipo menos">−</button><span id="eq-n">4</span><button type="button" class="mini" id="eq-mas" aria-label="Un equipo más">+</button>
+    </div>
+    <div class="controles-profe"><button type="button" class="btn sec" id="c-destapar">Destapar</button><button type="button" class="btn pri" id="c-siguiente">Siguiente →</button></div>
+  </div>
+</main>
+
+<!-- ============ AJUSTES ============ -->
+<dialog id="ajustes" aria-labelledby="aj-tit">
+  <form method="dialog">
+    <div class="cab-tabla"><b id="aj-tit">Ajustes</b><button class="icono-btn" value="cerrar" aria-label="Cerrar">✕</button></div>
+    <label class="opcion"><input type="checkbox" id="aj-h"> <span><b>Mostrar los H al construir</b><small>Cada carbono enseña los hidrógenos que le faltan para llegar a 4 enlaces. Quítalos si ya los cuentas sin verlos: la fórmula semidesarrollada los sigue escribiendo.</small></span></label>
+    <label class="opcion"><input type="checkbox" id="aj-antigua"> <span><b>La norma antigua cuenta como correcta</b><small>Por defecto, «3-metil-2-butanol» o «butanona» salen en ámbar: valen, pero no suman a la racha. Marca esta casilla si en tu clase se escribe así.</small></span></label>
+    <div class="opcion bloque">
+      <b>Enlace para tu clase</b>
+      <small>Abre el entrenador con el curso, las familias, el sentido y la norma que tienes ahora.</small>
+      <div class="fila-enlace"><input id="aj-enlace" readonly aria-label="Enlace"><button type="button" class="btn pri" id="aj-copiar">Copiar</button></div>
+    </div>
+    <div class="opcion bloque">
+      <b>Tu progreso</b>
+      <small>Se guarda solo en este navegador. No hay cuentas ni se envía nada.</small>
+      <div><button type="button" class="btn sec" id="aj-borrar">Borrar mi progreso</button></div>
+    </div>
+    <p class="pie-aj">Nomenclatura según las recomendaciones de la IUPAC de 2013. No salen moléculas en las que la regla de cadena actual y la antigua dan nombres distintos.</p>
+  </form>
+</dialog>
+
+<script src="js/org-quimica.js"></script>
+<script src="js/org-datos.js"></script>
+<script src="js/org-dibujo.js"></script>
+<script src="js/org-app.js"></script>
+<script src="js/rama.js"></script>
+<script src="js/sello.js" data-contenedor="body" data-esquina="bl"></script>
+</body>
+</html>

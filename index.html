@@ -18,8 +18,16 @@
       <path d="M4 6h21a4 4 0 0 1 4 4v8H22a3 3 0 0 0-6 0H4V6z" fill="#ff9b54" stroke="#0d0f2e" stroke-width="2" stroke-linejoin="round"/>
       <path d="M4 22h12a3 3 0 0 1 6 0h14v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-8z" fill="#58b9ff" stroke="#0d0f2e" stroke-width="2" stroke-linejoin="round"/>
     </svg>
-    <b>Entrenador de formulación</b>
+    <b class="corta-movil">Entrenador de formulación</b><b class="solo-movil">Formulación</b>
   </a>
+  <div class="selector-rama">
+    <button type="button" id="btn-rama" aria-haspopup="true" aria-expanded="false" aria-controls="menu-rama">Inorgánica
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="menu" id="menu-rama" hidden>
+      <a href="index.html" class="on" aria-current="page">Inorgánica ✓<small>óxidos, hidruros, sales…</small></a>
+      <a href="organica.html">Orgánica<small>hidrocarburos y grupos funcionales</small></a>
+    </div>
+  </div>
   <nav class="pestanas" aria-label="Modo">
     <button type="button" data-m="practicar" class="on" aria-pressed="true">Practicar</button><button type="button" data-m="reto" aria-pressed="false">Reto</button><button type="button" data-m="clase" class="solo-grande" aria-pressed="false">Clase</button>
   </nav>
@@ -133,6 +141,7 @@
 <script src="js/motor.js"></script>
 <script src="js/piezas.js"></script>
 <script src="js/app.js"></script>
+<script src="js/rama.js"></script>
 <script src="js/sello.js" data-contenedor="body" data-esquina="bl"></script>
 </body>
 </html>

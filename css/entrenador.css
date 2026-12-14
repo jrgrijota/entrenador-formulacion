@@ -208,6 +208,19 @@ dialog::backdrop { background: rgba(8,9,30,.6); }
 .fila-enlace .btn, .opcion .btn { font-size: 16px; padding: 8px 16px; }
 .pie-aj { color: var(--muted); font-size: 14.5px; margin: 10px 0 0; border-top: 1px solid var(--line); padding-top: 10px; }
 
+/* Selector Inorgánica / Orgánica junto a la marca */
+.selector-rama { position: relative; flex: none; }
+.selector-rama > button { display: flex; align-items: center; gap: 8px; border: 1.5px solid var(--accent); background: rgba(0,200,255,.1); color: var(--title); font-size: 17px; font-weight: 600; padding: 6px 14px 6px 12px; border-radius: 999px; }
+.selector-rama > button svg { opacity: .85; }
+.selector-rama .menu { position: absolute; top: 46px; left: 0; z-index: 9; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 6px; min-width: 230px; box-shadow: 0 6px 0 var(--sombra), 0 18px 40px rgba(0,0,0,.4); }
+.selector-rama .menu a { display: flex; flex-direction: column; padding: 8px 12px; border-radius: 11px; color: var(--text); text-decoration: none; font-size: 17px; font-weight: 500; }
+.selector-rama .menu a small { color: var(--muted); font-size: 14.5px; font-weight: 400; }
+.selector-rama .menu a.on { background: var(--hundido); }
+.selector-rama .menu a:hover { background: #2d3175; }
+
+@media (max-width: 760px) { .selector-rama > button { font-size: 15px; padding: 5px 10px; } .marca b.corta-movil { display: none; } }
+@media (min-width: 761px) { .marca b.solo-movil { display: none; } }
+
 /* ---------- Modo clase ---------- */
 .clase { position: relative; z-index: 1; height: calc(100% - 64px); display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: 0 26px 18px; gap: 14px; }
 .escenario { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 22px; min-height: 0; }
