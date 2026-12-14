@@ -283,3 +283,17 @@ dialog .opcion sub { font-size: .7em; }
   .bach .pieza { min-width: 40px; padding: 0 9px; font-size: 18.5px; }
   .bach .pieza.util { font-size: 15.5px; }
 }
+
+/* Familias sin cursos: atajos y lista más prieta */
+.atajos-fam { display: flex; gap: 6px; margin: -2px 0 6px; }
+.atajos-fam button { border: 1px solid var(--line); background: var(--hundido); color: var(--muted); font-size: 14.5px; border-radius: 999px; padding: 3px 12px; }
+.atajos-fam button:hover { color: var(--text); }
+.lado .familia { padding-top: 4px; padding-bottom: 4px; }
+.en-hoja .lado .caja:first-child { display: none; }
+.a4.sol .lista-f li.con-dib { align-items: center; }
+.a4.sol .lista-f li.con-dib svg { max-height: 16mm; width: auto; }
+/* Con un anillo el dibujo necesita más alto */
+@media (min-width: 761px) and (max-height: 800px) {
+  .bach .constructor.con-anillo .lienzo { max-height: 226px; }
+  .bach .constructor.con-anillo + .paleta, .bach .con-anillo ~ .paleta { margin-top: 4px; }
+}

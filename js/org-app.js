@@ -10,7 +10,7 @@
     { id: 'alcanos', n: 'Alcanos', c: 1 }, { id: 'alquenos', n: 'Alquenos', c: 1 }, { id: 'alquinos', n: 'Alquinos', c: 1 }, { id: 'alcoholes', n: 'Alcoholes', c: 1 },
     { id: 'aldehidos', n: 'Aldehídos', c: 1 }, { id: 'cetonas', n: 'Cetonas', c: 1 }, { id: 'acidos', n: 'Ácidos carboxílicos', c: 1 },
     { id: 'halogenuros', n: 'Halogenuros', c: 2 }, { id: 'eteres', n: 'Éteres', c: 2 }, { id: 'esteres', n: 'Ésteres', c: 2 }, { id: 'aminas', n: 'Aminas', c: 2 },
-    { id: 'amidas', n: 'Amidas', c: 2 }, { id: 'nitrilos', n: 'Nitrilos', c: 2 }, { id: 'bencenos', n: 'Bencenos', c: 2 }, { id: 'dos', n: 'Dos grupos funcionales', c: 3 }
+    { id: 'amidas', n: 'Amidas', c: 2 }, { id: 'nitrilos', n: 'Nitrilos', c: 2 }, { id: 'ciclos', n: 'Ciclos', c: 2 }, { id: 'bencenos', n: 'Bencenos', c: 2 }, { id: 'dos', n: 'Dos grupos funcionales', corto: 'Dos grupos', c: 3 }
   ];
   var FAM = {}; FAMILIAS.forEach(function (f) { FAM[f.id] = f; });
   var CURSOS = { '4eso': 1, '1bach': 2, '2bach': 3 }, CURSO_TXT = ['', '4.º ESO', '1.º Bach', '2.º Bach'], CURSO_ID = ['', '4eso', '1bach', '2bach'];
@@ -19,17 +19,21 @@
   var deCurso = function (c) { return FAMILIAS.filter(function (f) { return f.c <= c; }).map(function (f) { return f.id; }); };
 
   // ---------- Estado guardado ----------
-  var G = { racha: 0, mejor: 0, dom: {}, repaso: [], n: 1, sentido: 'formular', curso: 1, familias: deCurso(1), ramas: true, antigua: false, verH: true, mejorReto: null };
+  var G = { racha: 0, mejor: 0, dom: {}, repaso: [], n: 1, sentido: 'formular', familias: deCurso(1), ramas: true, esq: false, antigua: false, verH: true, mejorReto: null };
   try { var g0 = JSON.parse(localStorage.getItem(CLAVE)); if (g0) for (var k0 in g0) G[k0] = g0[k0]; } catch (e) { /* sin almacenamiento */ }
   var q = new URLSearchParams(location.search);
-  if (CURSOS[q.get('curso')]) { G.curso = CURSOS[q.get('curso')]; G.familias = deCurso(G.curso); }
-  if (q.get('familias')) { var fq = q.get('familias').split(',').filter(function (f) { return FAM[f]; }); if (fq.length) { G.familias = fq; fq.forEach(function (f) { if (FAM[f].c > G.curso) G.curso = FAM[f].c; }); } }
+  delete G.curso;
+  // «curso» es un parámetro antiguo: marca las familias de ese curso
+  if (CURSOS[q.get('curso')]) { G.familias = deCurso(CURSOS[q.get('curso')]); G.esq = CURSOS[q.get('curso')] >= 2; }
+  if (q.get('familias') === 'todas') G.familias = deCurso(3);
+  if (q.get('esq')) G.esq = q.get('esq') === '1';
+  if (q.get('familias') && q.get('familias') !== 'todas') { var fq = q.get('familias').split(',').filter(function (f) { return FAM[f]; }); if (fq.length) G.familias = fq; }
   if (/^(formular|nombrar|ambos)$/.test(q.get('sentido') || '')) G.sentido = q.get('sentido');
   if (q.get('antigua')) G.antigua = q.get('antigua') === '1';
   if (q.get('h')) G.verH = q.get('h') !== '0';
   if (q.get('ramas')) G.ramas = q.get('ramas') !== '0';
-  G.familias = G.familias.filter(function (f) { return FAM[f] && FAM[f].c <= G.curso; });
-  if (!G.familias.length) G.familias = deCurso(G.curso);
+  G.familias = G.familias.filter(function (f) { return FAM[f]; });
+  if (!G.familias.length) G.familias = deCurso(1);
   function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(G)); } catch (e) { /* nada */ } }
 
   var modo = 'practicar', ej = null, recientes = [], R = null, C = null, PQ = null;
@@ -48,7 +52,7 @@
 
   // ---------- Elegir ejercicio ----------
   function pool() {
-    var base = DATOS.filter(function (d) { return G.familias.indexOf(d[1]) >= 0 && d[2] <= G.curso; });
+    var base = DATOS.filter(function (d) { return G.familias.indexOf(d[1]) >= 0; });
     var l = base.filter(function (d) { return G.ramas || !d[3]; });
     return l.length ? l : base;
   }
@@ -73,8 +77,8 @@
     var I = info(d);
     var sentido = G.sentido === 'ambos' ? azar(['formular', 'nombrar']) : G.sentido;
     var x = { info: I, sentido: sentido, fallos: 0, seguidos: 0, resuelto: false, pista: 0, verSol: false, usuario: null };
-    // Cómo se dibuja la pregunta de Nombrar: en Bachillerato alterna con la esquemática; a veces la cadena principal va «escondida» en una rama
-    x.vista = G.curso >= 2 && Math.random() < .45 ? 'esq' : 'semi';
+    // Cómo se dibuja la pregunta de Nombrar: si está marcado, alterna con la esquemática; a veces la cadena principal va «escondida» en una rama
+    x.vista = G.esq && Math.random() < .45 ? 'esq' : 'semi';
     var trampa = Math.random() < .45;
     if (forzado) { if (q.get('vista')) x.vista = q.get('vista') === 'esq' ? 'esq' : 'semi'; trampa = q.get('trampa') === '1'; }
     x.fila = OD.filaDe(I.mol, I.nm, trampa);
@@ -88,7 +92,6 @@
   function pintarLado() {
     var box = $('familias'); box.innerHTML = '';
     FAMILIAS.forEach(function (f) {
-      if (f.c > G.curso) return;
       var on = G.familias.indexOf(f.id) >= 0, dom = G.dom[f.id] || [];
       var ult = dom.slice(-5), aciertos = ult.filter(Boolean).length;
       var b = document.createElement('button');
@@ -97,7 +100,7 @@
       b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', on);
       b.setAttribute('aria-label', f.n + ': ' + aciertos + ' de los últimos 5 a la primera');
       var cuadros = ''; for (var i = 0; i < 5; i++) cuadros += '<i' + (i < aciertos ? ' class="si"' : '') + '></i>';
-      b.innerHTML = '<span class="check" aria-hidden="true">✓</span><span class="nombre">' + f.n + '</span><span class="dominio" aria-hidden="true">' + cuadros + '</span>';
+      b.innerHTML = '<span class="check" aria-hidden="true">✓</span><span class="nombre">' + (f.corto || f.n) + '</span><span class="dominio" aria-hidden="true">' + cuadros + '</span>';
       b.onclick = function () {
         var i = G.familias.indexOf(f.id);
         if (i >= 0) { if (G.familias.length === 1) return; G.familias.splice(i, 1); } else G.familias.push(f.id);
@@ -106,15 +109,22 @@
       box.appendChild(b);
     });
     document.querySelectorAll('#carril button').forEach(function (b) { b.setAttribute('aria-checked', b.dataset.s === G.sentido); });
-    document.querySelectorAll('#curso-sel button').forEach(function (b) { var on = +b.dataset.c === G.curso; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
-    document.body.classList.toggle('bach', G.curso >= 2);
+    document.body.classList.toggle('bach', paletaAmplia());
     var r = $('op-ramas'); r.classList.toggle('off', !G.ramas); r.setAttribute('aria-checked', G.ramas);
-    $('mas-bach').textContent = G.curso === 1 ? 'En 1.º Bach se suman halogenuros, éteres, ésteres, aminas, amidas, nitrilos y bencenos.' : G.curso === 2 ? 'En 2.º Bach se suman los compuestos con dos grupos funcionales.' : '';
-    $('mas-bach').hidden = G.curso === 3;
+    var oe = $('op-esq'); oe.classList.toggle('off', !G.esq); oe.setAttribute('aria-checked', G.esq);
     $('racha').textContent = G.racha; $('racha-chip-n').textContent = G.racha; $('mejor').textContent = G.mejor;
   }
   document.querySelectorAll('#carril button').forEach(function (b) { b.onclick = function () { G.sentido = b.dataset.s; guardar(); pintarLado(); reiniciarModo(); }; });
-  document.querySelectorAll('#curso-sel button').forEach(function (b) { b.onclick = function () { G.curso = +b.dataset.c; G.familias = deCurso(G.curso); guardar(); pintarLado(); reiniciarModo(); }; });
+  $('op-esq').onclick = function () { G.esq = !G.esq; guardar(); pintarLado(); reiniciarModo(); };
+  $('f-basicas').onclick = function () { G.familias = deCurso(1); guardar(); pintarLado(); reiniciarModo(); };
+  $('f-todas').onclick = function () { G.familias = deCurso(3); guardar(); pintarLado(); reiniciarModo(); };
+  // Qué piezas hacen falta: las de las familias marcadas y las del ejercicio que hay en pantalla
+  function piezas() {
+    var fs = G.familias.slice(); if (ej && ej.info) fs.push(ej.info.fam);
+    var hay = function () { for (var i = 0; i < arguments.length; i++) if (fs.indexOf(arguments[i]) >= 0) return true; return false; };
+    return { O: hay('eteres', 'esteres', 'dos'), N: hay('aminas', 'amidas', 'dos'), N3: hay('nitrilos', 'dos'), X: hay('halogenuros', 'dos', 'ciclos', 'bencenos'), benc: hay('bencenos'), cic: hay('ciclos') };
+  }
+  function paletaAmplia() { var p = piezas(); return p.O || p.N || p.N3 || p.X || p.benc || p.cic; }
   $('op-ramas').onclick = function () { G.ramas = !G.ramas; guardar(); pintarLado(); reiniciarModo(); };
   function marcarRacha(acierto) {
     if (acierto) { G.racha++; if (G.racha > G.mejor) G.mejor = G.racha; } else G.racha = 0;
@@ -184,13 +194,19 @@
   // ---------- Constructor ----------
   function pintarPaleta() {
     var b = function (p, cl, html, tit) { return '<button type="button" class="pieza ' + cl + '" data-p="' + p + '"' + (tit ? ' title="' + tit + '" aria-label="' + tit + '"' : '') + '>' + html + '</button>'; };
+    var pz = piezas();
+    document.body.classList.toggle('bach', paletaAmplia());
     var h = '<div class="grupo-p"><span>Cadena</span><div>' + b('C', 'c', '+C', 'Añadir un carbono al átomo elegido') + '</div></div>' +
       '<div class="grupo-p"><span>Enlace del próximo C</span><div id="p-enl">' + [1, 2, 3].map(function (o) { return '<button type="button" class="pieza c" data-e="' + o + '" aria-pressed="' + (ej.enl === o) + '" aria-label="' + ['', 'Enlace sencillo', 'Enlace doble', 'Enlace triple'][o] + '">' + ['', '–', '=', '≡'][o] + '</button>'; }).join('') + '</div></div>' +
       '<div class="grupo-p"><span>Ramas</span><div>' + b('r1', 'c', '–CH<sub>3</sub> <small>metil</small>', 'Rama de un carbono: metil') + b('r2', 'c', '–C<sub>2</sub>H<sub>5</sub> <small>etil</small>', 'Rama de dos carbonos: etil') + '</div></div>' +
       '<div class="grupo-p"><span>Grupos</span><div>' + b('O1', 'o', '–OH', 'Oxígeno con enlace sencillo') + b('O2', 'o', '=O', 'Oxígeno con doble enlace') +
-      (G.curso >= 2 ? b('Op', 'o', '–O–', 'Puente de oxígeno con el carbono que sigue: éteres y ésteres') + b('N1', 'n', '–NH<sub>2</sub>', 'Nitrógeno con enlace sencillo') + b('Np', 'n', '–NH–', 'Puente de nitrógeno con el carbono que sigue: aminas y amidas') + b('N3', 'n', '≡N', 'Nitrógeno con triple enlace') : '') + '</div></div>';
-    if (G.curso >= 2) h += '<div class="grupo-p"><span>Halógenos</span><div>' + ['F', 'Cl', 'Br', 'I'].map(function (e) { return b(e, 'x', '–' + e, { F: 'Flúor', Cl: 'Cloro', Br: 'Bromo', I: 'Yodo' }[e]); }).join('') + '</div></div>' +
-      '<div class="grupo-p"><span>Anillo</span><div>' + b('anillo', 'c', '<svg width="24" height="26" viewBox="0 0 24 26" aria-hidden="true"><path d="M12 2l9 5.5v11L12 24l-9-5.500v-11z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="13" r="4.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>', 'Empezar por un anillo de benceno') + '</div></div>';
+      (pz.O ? b('Op', 'o', '–O–', 'Puente de oxígeno con el carbono que sigue: éteres y ésteres') : '') + (pz.N ? b('N1', 'n', '–NH<sub>2</sub>', 'Nitrógeno con enlace sencillo') + b('Np', 'n', '–NH–', 'Puente de nitrógeno con el carbono que sigue: aminas y amidas') : '') + (pz.N3 ? b('N3', 'n', '≡N', 'Nitrógeno con triple enlace') : '') + '</div></div>';
+    if (pz.X) h += '<div class="grupo-p"><span>Halógenos</span><div>' + ['F', 'Cl', 'Br', 'I'].map(function (e) { return b(e, 'x', '–' + e, { F: 'Flúor', Cl: 'Cloro', Br: 'Bromo', I: 'Yodo' }[e]); }).join('') + '</div></div>';
+    var POL = { 3: 'M12 4l9.5 16.5h-19z', 4: 'M4 5h16v16H4z', 5: 'M12 3l9.5 7-3.6 11.2H6.1L2.500 10z', 6: 'M12 2l9 5.5v11L12 24l-9-5.500v-11z' };
+    var ico = function (n, benc) { return '<svg width="24" height="26" viewBox="0 0 24 26" aria-hidden="true"><path d="' + POL[n] + '" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>' + (benc ? '<circle cx="12" cy="13" r="4.6" fill="none" stroke="currentColor" stroke-width="1.8"/>' : '') + '</svg>'; };
+    if (pz.cic || pz.benc) h += '<div class="grupo-p"><span>' + (pz.cic ? 'Empezar por un ciclo' : 'Anillo') + '</span><div>' +
+      (pz.cic ? [3, 4, 5, 6].map(function (n) { return b('c' + n, 'c', ico(n), 'Empezar por un ciclo de ' + n + ' carbonos: ciclo' + Q.RAIZ[n] + 'ano'); }).join('') : '') +
+      (pz.benc ? b('anillo', 'c', ico(6, true), 'Empezar por un anillo de benceno') : '') + '</div></div>';
     h += '<div class="utiles">' + b('quitar', 'util', 'Quitar', 'Quitar el átomo elegido y lo que cuelga de él') + b('vaciar', 'util', 'Vaciar', 'Empezar de nuevo') + b('deshacer', 'deshacer', '↶', 'Deshacer') + '</div>';
     $('paleta').innerHTML = h;
   }
@@ -210,7 +226,11 @@
     else if (p === 'quitar') { ok = B.quitar(); if (!ok) { aviso(B.anillo ? 'Los carbonos del anillo no se quitan: usa «Vaciar» para empezar de nuevo.' : 'Ese es el primer carbono: elige otro átomo o usa «Vaciar».'); return; } }
     else if (p === 'vaciar') B.vaciar(false);
     else if (p === 'deshacer') B.deshacer();
-    else if (p === 'anillo') { if (B.m.a.length > 1 && !B.anillo) { B.vaciar(true); aviso('Se ha cambiado lo que había por un anillo de benceno. Con ↶ vuelves atrás.', true); pintarCons(true); return; } B.vaciar(!B.anillo); }
+    else if (p === 'anillo' || /^c[3-6]$/.test(p)) {
+      var tipo = p === 'anillo' ? true : +p.charAt(1), mismo = B.anillo && (B.ciclo || true) === tipo && B.m.a.length === (B.ciclo || 6), habia = B.m.a.length > 1;
+      if (mismo) B.vaciar(false); else B.vaciar(tipo);
+      if (habia && !mismo) { aviso('Se ha cambiado lo que había por ' + (tipo === true ? 'un anillo de benceno' : 'un ciclo de ' + tipo + ' carbonos') + '. Con ↶ vuelves atrás.', true); pintarCons(true); return; }
+    }
     else ok = B.grupo(p, 1);
     if (!ok) { aviso('En ese átomo no cabe nada más: elige otro.'); return; }
     alTocarCons();
@@ -246,6 +266,7 @@
   function pintarCons(vivo) {
     var B = ej.cons, m = Q.prep(B.m), fijo = ej.resuelto;
     $('lienzo').innerHTML = B.svg({ H: G.verH, fijo: fijo, minW: movil() ? 350 : 760, minH: movil() ? 150 : 196, aria: 'Constructor: ' + plural(m.a.filter(function (a) { return a.e === 'C'; }).length, 'carbono', 'carbonos') });
+    $('cons').classList.toggle('con-anillo', !!B.anillo);
     var sv = $('lienzo').firstChild;
     if (movil()) { var vb = sv.viewBox.baseVal; sv.style.width = vb.width > 620 ? Math.round(vb.width * .6) + 'px' : '100%'; sv.style.maxWidth = vb.width > 620 ? 'none' : '100%'; }
     var ex = Q.excesos(m), txt = OD.semiHTML(B), plano = txt.replace(/<[^>]+>/g, '');
@@ -352,6 +373,13 @@
   function textoPistas(x) {
     var nm = x.info.nm, ev = nm.ev, P = [];
     if (x.sentido === 'formular') {
+      if (nm.ciclo) {
+        P.push('«ciclo' + Q.RAIZ[nm.ciclo] + '» es un anillo de <b>' + nm.ciclo + ' carbonos</b>. Empieza por la pieza del ciclo de ' + nm.ciclo + '.');
+        if (nm.tipoCiclo === 'eno') P.push('«en»: toca un enlace del anillo para hacerlo doble. Sus dos carbonos son el 1 y el 2.');
+        else if (nm.tipoCiclo !== 'ano') P.push((nm.tipoCiclo === 'ol' ? '«ol»: un –OH' : '«ona»: un =O') + ' en un carbono del anillo, que pasa a ser el 1.');
+        if (ev.pref.length) P.push('Los números dicen en qué carbonos del anillo va cada rama' + (ev.pref.length > 1 ? ', contando seguido desde el 1.' : '.'));
+        return P;
+      }
       if (nm.anillo) { P.push('Empieza por el <b>anillo de benceno</b> (pieza «Anillo»)' + (nm.padreAnillo ? ' y cuelga de un carbono el grupo que da el nombre.' : '.')); if (ev.pref.length) P.push('Los números dicen en qué carbonos del anillo va cada grupo, contando desde el 1 hacia el lado más corto.'); return P; }
       P.push('«' + Q.RAIZ[ev.L] + '» dice que la cadena principal tiene <b>' + plural(ev.L, 'carbono', 'carbonos') + '</b>. Empieza por ahí.');
       var det = [];
@@ -381,7 +409,7 @@
       if (!ej.usuario && ej.cons.m.a.length > 1 && !Q.iguales(ej.cons.m, I.mol)) { var nu = Q.nombrar(ej.cons.m); ej.usuario = { tipo: 'mol', mol: Q.copia(ej.cons.m), nombre: nu.nombre || null }; }
       ej.cons.cargar(I.mol, I.nm.cadena);
       estadoRespuesta('sol', ''); pintarCons();
-      banda('sol', 'i', 'La solución', [linea('Así es <b>' + I.n + '</b>: la cadena principal va en fila y lo demás cuelga de ella.'), linea('Volverá a salir dentro de unos ejercicios.', 'nota')]);
+      banda('sol', 'i', 'La solución', [linea('Así es <b>' + I.n + '</b>: ' + (I.nm.anillo ? 'el anillo es la cadena principal y lo demás cuelga de él.' : 'la cadena principal va en fila y lo demás cuelga de ella.')), linea('Volverá a salir dentro de unos ejercicios.', 'nota')]);
     } else {
       entrada.value = I.n; estadoRespuesta('sol', '');
       banda('sol', 'i', 'La solución', [linea('Se llama <b>' + I.n + '</b>.'), linea('Volverá a salir dentro de unos ejercicios.', 'nota')]);
@@ -404,6 +432,7 @@
     return (pref || []).filter(function (p) { return /il$/.test(p.n); }).map(function (p) { return { at: p.at, txt: p.n }; });
   }
   function reglaTxt(nm) {
+    if (nm.ciclo) return nm.tipoCiclo === 'eno' ? 'En un ciclo, el anillo es la cadena principal y el doble enlace va entre el 1 y el 2.' : nm.padreAnillo ? 'El anillo es la cadena principal y el carbono del grupo es el 1.' : 'En un ciclo, el anillo es la cadena principal.';
     if (nm.anillo) return nm.padreAnillo ? 'El grupo unido al anillo da el nombre y su carbono es el 1.' : 'En el benceno, el anillo es la cadena principal.';
     var ev = nm.ev;
     if (nm.princ && ev.nPrinc) return 'La cadena principal es la más larga que lleva ' + Q.GRUPO_TXT[nm.princ] + '.';
@@ -485,7 +514,7 @@
     $('banda').className = 'banda final-wrap'; $('banda').style.display = 'block';
     $('banda').innerHTML = '<div class="final"><div class="grande">' + R.aciertos + '<small> / ' + R.total + '</small></div>' +
       '<p>en ' + mmss(t) + (record ? ' · <b>¡tu mejor reto!</b>' : ms ? ' · tu mejor: ' + ms.a + '/10 en ' + mmss(ms.t) : '') + '</p>' +
-      (lis ? '<p>Para repasar (saldrán en Practicar):</p><ul>' + lis + '</ul>' : '<p>Sin fallos. Prueba con otro curso u otras familias.</p>') + '</div>';
+      (lis ? '<p>Para repasar (saldrán en Practicar):</p><ul>' + lis + '</ul>' : '<p>Sin fallos. Prueba con otras familias.</p>') + '</div>';
     R.fallos.forEach(function (x) { aRepaso(x.info.n); }); guardar();
     acciones([['Volver a practicar', 'sec', function () { cambiarModo('practicar'); }], ['Otro reto →', 'pri', function () { $('banda').style.display = ''; empezarReto(); }, true, 'b-principal']]);
   }
@@ -502,7 +531,7 @@
   function pintarClase() {
     var x = C.ej, I = x.info, nm = I.nm, pg = $('c-pregunta'), f = x.sentido === 'formular';
     $('c-sentido').textContent = f ? 'FORMULA' : 'NOMBRA';
-    $('c-fam').hidden = false; $('c-fam').textContent = FAM[I.fam].n + ' · ' + CURSO_TXT[G.curso];
+    $('c-fam').hidden = false; $('c-fam').textContent = FAM[I.fam].n;
     $('c-contador').textContent = 'Pregunta ' + C.n + ' de ' + C.total;
     if (f) { pg.className = 'formula-gigante nombre'; pg.textContent = I.n; }
     else { pg.className = 'estructura-clase'; pg.innerHTML = dibujoPregunta(x, { fs: 34, u: 58, zoom: 1.5, margen: 12 }); }
@@ -597,11 +626,11 @@
   }
   document.querySelectorAll('.pestanas button').forEach(function (b) { b.onclick = function () { cambiarModo(b.dataset.m); }; });
 
+  function famParam() { return G.familias.length === FAMILIAS.length ? 'todas' : FAMILIAS.filter(function (f) { return G.familias.indexOf(f.id) >= 0; }).map(function (f) { return f.id; }).join(','); }
   // ---------- Ajustes ----------
   var dlg = $('ajustes');
   function enlaceClase() {
-    var todas = deCurso(G.curso).length === G.familias.length;
-    var u = location.origin + location.pathname + '?curso=' + CURSO_ID[G.curso] + (todas ? '' : '&familias=' + G.familias.join(',')) + '&sentido=' + G.sentido + (G.ramas ? '' : '&ramas=0') + (G.antigua ? '&antigua=1' : '') + (G.verH ? '' : '&h=0');
+    var u = location.origin + location.pathname + '?familias=' + famParam() + '&sentido=' + G.sentido + (G.ramas ? '' : '&ramas=0') + (G.esq ? '&esq=1' : '') + (G.antigua ? '&antigua=1' : '') + (G.verH ? '' : '&h=0');
     return location.protocol === 'file:' ? 'https://…/organica.html?' + u.split('?')[1] : u;
   }
   $('btn-ajustes').onclick = function () {
@@ -633,7 +662,7 @@
 
   // ---------- Arranque ----------
   pintarLado();
-  window.__org = { get ej() { return ej; }, get modo() { return modo; }, G: G, q: q, info: info, pool: pool, FAM: FAM, FAMILIAS: FAMILIAS, CURSO_TXT: CURSO_TXT, CURSO_ID: CURSO_ID, deCurso: deCurso, guardar: guardar, esc: esc };
+  window.__org = { get ej() { return ej; }, get modo() { return modo; }, G: G, q: q, info: info, pool: pool, FAM: FAM, FAMILIAS: FAMILIAS, famParam: famParam, deCurso: deCurso, guardar: guardar, esc: esc };
   var m0 = /^(reto|clase|hoja)$/.test(q.get('modo') || '') ? q.get('modo') : 'practicar';
   window.__org.arrancar = function () { cambiarModo((m0 === 'clase' || m0 === 'hoja') && movil() ? 'practicar' : m0); };
   if (m0 !== 'hoja') window.__org.arrancar();

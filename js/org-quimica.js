@@ -191,9 +191,11 @@
     var gr = grupos(m);
     if (gr.fuera) return { error: gr.fuera };
     if (an.ciclos) {
-      var ord = an.ciclos === 1 ? anilloBenceno(m) : null;
-      if (!ord) return { error: 'anillo' };
-      return nombrarBenceno(m, gr, ord);
+      if (an.ciclos !== 1) return { error: 'anillo' };
+      if (m.a.some(function (a) { return a.ar; })) { var ord = anilloBenceno(m); if (!ord) return { error: 'anillo' }; return nombrarBenceno(m, gr, ord); }
+      var cic = anilloSimple(m);
+      if (!cic) return { error: 'anillo' };
+      return nombrarCiclo(m, gr, cic);
     }
     if (m.a.some(function (a) { return a.ar; })) return { error: 'aromático suelto' };
     return nombrarCadena(m, gr);
@@ -395,6 +397,65 @@
     return n;
   }
 
+  // El único ciclo de la molécula, en orden: se quitan las hojas hasta que solo queda el anillo
+  function anilloSimple(m) {
+    prep(m);
+    var n = m.a.length, gr = m.nb.map(function (l) { return l.length; }), fuera = {}, cambia = true;
+    while (cambia) { cambia = false; for (var i = 0; i < n; i++) if (!fuera[i] && gr[i] <= 1) { fuera[i] = 1; cambia = true; m.nb[i].forEach(function (x) { if (!fuera[x.j]) gr[x.j]--; }); } }
+    var en = []; for (i = 0; i < n; i++) if (!fuera[i]) en.push(i);
+    if (en.length < 3 || en.length > 6 || en.some(function (a) { return m.a[a].e !== 'C'; })) return null;
+    var ord = [en[0]], prev = -1;
+    while (ord.length < en.length) {
+      var cur = ord[ord.length - 1], sig = m.nb[cur].filter(function (x) { return !fuera[x.j] && x.j !== prev && ord.indexOf(x.j) < 0; })[0];
+      if (!sig) return null; prev = cur; ord.push(sig.j);
+    }
+    return ord;
+  }
+  // Cicloalcanos, cicloalquenos, cicloalcanoles y cicloalcanonas con ramas sencillas
+  function nombrarCiclo(m, gr, ring) {
+    var n = ring.length, enA = {}; ring.forEach(function (a, i) { enA[a] = i + 1; });
+    var subs = [], malo = false, dobles = [], ohs = [], oxos = [];
+    ring.forEach(function (a, idx) {
+      var sig = ring[(idx + 1) % n], o = orden(m, a, sig);
+      if (o === 2) dobles.push(idx); else if (o !== 1) malo = true;
+      m.nb[a].forEach(function (x) {
+        if (enA[x.j]) return;
+        var j = x.j, e = m.a[j].e;
+        if (HAL[e]) subs.push({ n: HAL[e], at: a, idx: idx, sub: j });
+        else if (e === 'O' && x.o === 2) oxos.push({ idx: idx, at: a, o: j });
+        else if (e === 'O' && m.nb[j].length === 1) ohs.push({ idx: idx, at: a, o: j });
+        else if (e === 'C' && x.o === 1 && !gr.G.some(function (g) { return g.c === j; })) { var k = alquiloLineal(m, j, a); if (k && k <= 4) subs.push({ n: ALQ[k], at: a, idx: idx, sub: j, k: k }); else malo = true; }
+        else malo = true;
+      });
+    });
+    if (malo) return { error: 'sustituyente del anillo' };
+    if (dobles.length + ohs.length + oxos.length > 1) return { error: 'dos grupos en el anillo' };
+    var tipo = oxos.length ? 'ona' : ohs.length ? 'ol' : dobles.length ? 'eno' : 'ano', mejor = null;
+    for (var st = 0; st < n; st++) for (var dir = -1; dir <= 1; dir += 2) {
+      if (tipo === 'ona' && st !== oxos[0].idx) continue;
+      if (tipo === 'ol' && st !== ohs[0].idx) continue;
+      // El doble enlace va siempre entre el 1 y el 2
+      if (tipo === 'eno' && !((st === dobles[0] && dir === 1) || (st === (dobles[0] + 1) % n && dir === -1))) continue;
+      var num = {}; for (var k = 0; k < n; k++) num[ring[((st + dir * k) % n + n) % n]] = k + 1;
+      var pref = subs.map(function (s) { return { n: s.n, loc: num[s.at], at: s.sub }; });
+      var locs = pref.map(function (p) { return p.loc; }).sort(function (a, b) { return a - b; });
+      var alf2 = pref.slice().sort(function (a, b) { return alfa(a.n, b.n) || a.loc - b.loc; }).map(function (p) { return p.loc; });
+      var sc = [locs, alf2];
+      if (!mejor || cmp(sc, mejor.sc) < 0) mejor = { sc: sc, num: num, pref: pref, P: ring.slice().sort(function (a, b) { return num[a] - num[b]; }) };
+    }
+    var raiz = 'ciclo' + RAIZ[n], hayPref = mejor.pref.length > 0;
+    var conLoc = hayPref && (tipo !== 'ano' || mejor.pref.length > 1);
+    var pre = unirPrefijos(prefijoTxt(mejor.pref, conLoc));
+    var corto = { ano: raiz + 'ano', eno: raiz + 'eno', ol: raiz + 'anol', ona: raiz + 'anona' }[tipo];
+    var largo = { ano: raiz + 'ano', eno: raiz + '-1-eno', ol: raiz + 'an-1-ol', ona: raiz + 'an-1-ona' }[tipo];
+    // IUPAC 2013: si hace falta algún localizador, se escriben todos (2-metilciclohexan-1-ol)
+    var nombre = pre + (hayPref ? largo : corto), verdes = [nombre];
+    if (hayPref && largo !== corto) verdes.push(pre + corto);
+    var grande = subs.some(function (s) { return s.k > n; });
+    return { nombre: nombre, verdes: verdes, antiguas: [], cadena: mejor.P, anillo: true, ciclo: n, tipoCiclo: tipo, difiere: grande, padreAnillo: tipo === 'ol' || tipo === 'ona' ? tipo : null,
+      princ: tipo === 'ol' ? 'alcohol' : tipo === 'ona' ? 'cetona' : null,
+      ev: { pref: mejor.pref, pos: mejor.num, L: n, dob: tipo === 'eno' ? [1] : [], tri: [], locP: tipo === 'ol' || tipo === 'ona' ? [1] : [] }, grupos: gr.G, nucleo: corto, padre: corto };
+  }
   function nombrarBenceno(m, gr, ring) {
     var enAnillo = {}; ring.forEach(function (a) { enAnillo[a] = 1; });
     var G = gr.G, subs = [], invalido = false;
@@ -544,6 +605,12 @@
       break;
     }
     var r0 = resto();
+    var cic = /^ciclo(prop|but|pent|hex)(ano|anol|an-1-ol|anona|an-1-ona|eno|-1-eno)$/.exec(r0);
+    if (cic) {
+      if (esp === 'acido') return { error: 'Un ácido acaba en -oico.' };
+      return { anillo: true, ciclo: RAIZ.indexOf(cic[1]), sufCiclo: /ol$/.test(cic[2]) ? 'ol' : /ona$/.test(cic[2]) ? 'ona' : /eno$/.test(cic[2]) ? 'eno' : 'ano', padre: 'ciclo', pref: pref, nota: nota };
+    }
+    if (/^ciclo/.test(r0)) return { error: 'No reconozco ese ciclo: «' + r0 + '». Los ciclos van del ciclopropano al ciclohexano.' };
     var anillo = /^(benceno|fenol|anilina|benzaldehido|benzoico)$/.exec(r0);
     if (anillo) {
       if (esp === 'acido' && anillo[1] !== 'benzoico') return { error: 'Un ácido acaba en -oico.' };
@@ -592,6 +659,21 @@
   // Construye la molécula de una receta con localizadores ya fijados. Devuelve {mol, cadena} o {error}
   function construir(sp) {
     var m = nueva(), cad = [], err = null;
+    if (sp.ciclo) {
+      var nc = sp.ciclo, e2 = null;
+      for (var q = 0; q < nc; q++) cad.push(atomo(m, 'C'));
+      for (q = 0; q < nc; q++) enlace(m, cad[q], cad[(q + 1) % nc], sp.sufCiclo === 'eno' && q === 0 ? 2 : 1);
+      if (sp.sufCiclo === 'ol') grupoEn(m, cad[0], 'oh');
+      if (sp.sufCiclo === 'ona') { var ox = atomo(m, 'O'); enlace(m, cad[0], ox, 2); }
+      sp.pref.forEach(function (p) { p.L.forEach(function (l) {
+        if (e2) return;
+        if (l === 'n' || l < 1 || l > nc) { e2 = 'En el ' + 'ciclo' + RAIZ[nc] + 'ano los localizadores van del 1 al ' + nc + '.'; return; }
+        sustEn(m, cad[l - 1], p.s);
+      }); });
+      if (!e2 && excesos(m).length) e2 = 'Demasiados grupos en un mismo carbono del anillo.';
+      if (e2) return { error: e2 };
+      return { mol: m, cadena: cad };
+    }
     if (sp.anillo) {
       for (var a = 0; a < 6; a++) cad.push(atomo(m, 'C', 1));
       for (a = 0; a < 6; a++) enlace(m, cad[a], cad[(a + 1) % 6], 1.5);
@@ -687,7 +769,7 @@
     var sp = leer(txt);
     if (sp.error) return sp;
     var faltan = [], err = null;
-    var n = sp.anillo ? 6 : sp.n;
+    var n = sp.ciclo || (sp.anillo ? 6 : sp.n);
     function opcionesPara(tipo, k, desde, hasta, rep) {
       var r = [];
       (function rec(ini, acc) {
@@ -801,13 +883,14 @@
   function diagnosticoMismo(obj, sp, u, faltaLoc) {
     var nm = obj.nm;
     if (sp.anillo || nm.anillo) {
-      if (!sp.anillo || !nm.anillo) return null;
+      if (!sp.anillo || !nm.anillo || (sp.ciclo || 0) !== (nm.ciclo || 0)) return null;
+      if (nm.ciclo && sp.sufCiclo !== nm.tipoCiclo) return null;
       var lu = [], lc = nm.ev.pref.map(function (p) { return p.loc; }).sort(function (a, b) { return a - b; });
       sp.pref.forEach(function (p) { p.L.forEach(function (l) { lu.push(+l); }); });
-      if (sp.padre !== 'benceno') lu.push(1);
+      if (sp.ciclo ? (sp.sufCiclo === 'ol' || sp.sufCiclo === 'ona') : sp.padre !== 'benceno') lu.push(1);
       if (nm.padreAnillo) lc.push(1);
       lu.sort(function (a, b) { return a - b; }); lc.sort(function (a, b) { return a - b; });
-      if (!faltaLoc && lu.join() !== lc.join()) return { t: 'numeracion', tit: 'Revisa la numeración del anillo', linea: (nm.padreAnillo ? 'El carbono que lleva el grupo que da nombre (' + ({ fenol: '–OH', anilina: '–NH₂', benzaldehido: '–CHO', benzoico: '–COOH' }[nm.padreAnillo]) + ') es el 1. ' : '') + 'Se numera para que los localizadores sean lo más bajos posible: <b>' + lc.join(',') + '</b>' + (lu.length ? ', no ' + lu.join(',') : '') + '.' };
+      if (!faltaLoc && lu.join() !== lc.join()) return { t: 'numeracion', tit: 'Revisa la numeración del anillo', linea: (nm.padreAnillo ? 'El carbono que lleva el grupo que da nombre (' + ({ fenol: '–OH', anilina: '–NH₂', benzaldehido: '–CHO', benzoico: '–COOH', ol: '–OH', ona: '=O' }[nm.padreAnillo]) + ') es el 1. ' : nm.tipoCiclo === 'eno' ? 'El doble enlace va entre el 1 y el 2. ' : '') + 'Se numera para que los localizadores sean lo más bajos posible: <b>' + lc.join(',') + '</b>' + (lu.length ? ', no ' + lu.join(',') : '') + '.' };
       return ordenYAgrupar(sp, nm);
     }
     var ev = nm.ev, Lc = ev.L;
@@ -864,6 +947,15 @@
   /* ================= Pasos de «Ver por qué» ================= */
   function pasos(nm) {
     var P = [];
+    if (nm.ciclo) {
+      var tc = nm.tipoCiclo, np = nm.ev.pref.length;
+      P.push('La cadena principal es el anillo de <b>' + nm.ciclo + ' C</b> → <b>ciclo' + RAIZ[nm.ciclo] + '</b>' + (tc === 'ol' ? ', con –OH: <b>' + nm.padre + '</b>' : tc === 'ona' ? ', con =O: <b>' + nm.padre + '</b>' : tc === 'eno' ? ', con un doble enlace: <b>' + nm.padre + '</b>' : ''));
+      if (tc !== 'ano') P.push((tc === 'eno' ? 'El doble enlace va entre el 1 y el 2' : 'El carbono del ' + (tc === 'ol' ? '–OH' : '=O') + ' es el 1') + (np ? '; se sigue por donde las ramas quedan con el número más bajo → <b>' + nm.ev.pref.map(function (p) { return p.loc; }).sort().join(',') + '</b>' : ''));
+      else if (np > 1) P.push('Se numera el anillo para que las ramas tengan los números más bajos → <b>' + nm.ev.pref.map(function (p) { return p.loc; }).sort().join(',') + '</b>');
+      else P.push(np ? 'Con una sola rama no hacen falta números' : 'No hay ramas ni grupos: no hacen falta números');
+      P.push(np ? 'Las ramas van delante, por orden alfabético → <b>' + nm.nombre + '</b>' : 'El nombre es <b>' + nm.nombre + '</b>');
+      return P;
+    }
     if (nm.anillo) {
       var pa = nm.padreAnillo;
       P.push(pa ? 'El grupo ' + ({ fenol: '–OH', anilina: '–NH₂', benzaldehido: '–CHO', benzoico: '–COOH' }[pa]) + ' unido al anillo da el nombre → <b>' + nm.padre + '</b>' : 'La cadena principal es el anillo de benceno → <b>benceno</b>');
@@ -900,7 +992,7 @@
 
   var API = {
     VAL: VAL, HAL: HAL, RAIZ: RAIZ, nueva: nueva, atomo: atomo, enlace: enlace, copia: copia, prep: prep, orden: orden, formula: formula, excesos: excesos,
-    iso: iso, iguales: iguales, grupos: grupos, nombrar: nombrar, leer: leer, interpretar: interpretar, construir: construir,
+    iso: iso, iguales: iguales, grupos: grupos, nombrar: nombrar, anilloSimple: anilloSimple, leer: leer, interpretar: interpretar, construir: construir,
     corregirNombre: corregirNombre, corregirMolecula: corregirMolecula, pasos: pasos, sinTildes: sinTildes, normalizar: normalizar, GRUPO_CORTO: GRUPO_CORTO, GRUPO_TXT: GRUPO_TXT
   };
   raiz.QO = API;

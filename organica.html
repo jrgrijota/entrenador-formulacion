@@ -43,9 +43,6 @@
   <aside class="lado" aria-label="Qué practicas">
     <section class="caja">
       <h2 class="h3">Qué practicas</h2>
-      <div class="curso-sel" role="radiogroup" aria-label="Curso" id="curso-sel">
-        <button type="button" role="radio" data-c="1">4.º ESO</button><button type="button" role="radio" data-c="2">1.º Bach</button><button type="button" role="radio" data-c="3">2.º Bach</button>
-      </div>
       <div class="carril" role="radiogroup" aria-label="Sentido" id="carril">
         <button type="button" role="radio" data-s="formular">Formular</button><button type="button" role="radio" data-s="nombrar">Nombrar</button><button type="button" role="radio" data-s="ambos">Los dos</button>
       </div>
@@ -61,14 +58,15 @@
     <section class="caja solo-hoja" aria-label="Código de la hoja">
       <h2 class="h3">Código de la hoja</h2>
       <div class="semilla"><input id="h-codigo" maxlength="4" spellcheck="false" autocomplete="off" aria-label="Código de la hoja"><button type="button" class="dado" id="h-dado" aria-label="Otra hoja" title="Otra hoja"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="16" cy="16" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg></button></div>
-      <p class="nota-hoja">El mismo código da siempre la misma hoja, con el curso y las familias que tienes marcados: sirve para reimprimirla o pasársela a un compañero. A y B llevan las mismas familias en el mismo orden, con moléculas distintas.</p>
+      <p class="nota-hoja">El mismo código da siempre la misma hoja, con las familias que tienes marcadas: sirve para reimprimirla o pasársela a un compañero. A y B llevan las mismas familias en el mismo orden, con moléculas distintas.</p>
       <p class="nota-hoja"><b>Para un examen, tira el dado:</b> una hoja de práctica ya la ha podido ver tu clase.</p>
     </section>
     <section class="caja">
       <h2 class="h3">Familias · lo que dominas</h2>
+      <div class="atajos-fam"><button type="button" id="f-basicas">Básicas</button><button type="button" id="f-todas">Todas</button></div>
       <div id="familias"></div>
       <button type="button" class="opcion-lado" id="op-ramas" role="checkbox"><span class="check" aria-hidden="true">✓</span> Con ramificaciones</button>
-      <p class="mas-bach" id="mas-bach"></p>
+      <button type="button" class="opcion-lado" id="op-esq" role="checkbox"><span class="check" aria-hidden="true">✓</span> Fórmulas esquemáticas al nombrar</button>
     </section>
     <section class="caja racha" aria-live="polite">
       <svg width="40" height="48" viewBox="0 0 40 48" aria-hidden="true"><path d="M22 2 6 28h12l-4 18 20-28H22l4-16z" fill="#ffd84a" stroke="#0d0f2e" stroke-width="2.5" stroke-linejoin="round"/></svg>
@@ -158,7 +156,7 @@
     <label class="opcion"><input type="checkbox" id="aj-antigua"> <span><b>La norma antigua cuenta como correcta</b><small>Por defecto, «3-metil-2-butanol» o «butanona» salen en ámbar: valen, pero no suman a la racha. Marca esta casilla si en tu clase se escribe así.</small></span></label>
     <div class="opcion bloque">
       <b>Enlace para tu clase</b>
-      <small>Abre el entrenador con el curso, las familias, el sentido y la norma que tienes ahora.</small>
+      <small>Abre el entrenador con las familias, el sentido y la norma que tienes ahora.</small>
       <div class="fila-enlace"><input id="aj-enlace" readonly aria-label="Enlace"><button type="button" class="btn pri" id="aj-copiar">Copiar</button></div>
     </div>
     <div class="opcion bloque">

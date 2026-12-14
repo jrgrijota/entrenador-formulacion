@@ -31,18 +31,18 @@ Familias: `oxidos`, `peroxidos`, `hidrurosM`, `hidrogenoNM`, `sales`, `noMetales
 
 Pieza aparte, con el mismo aspecto y un selector en la cabecera para pasar de una a otra. Nomenclatura según las recomendaciones de la IUPAC de 2013.
 
-- **Cursos y familias:** 4.º ESO (alcanos, alquenos, alquinos, alcoholes, aldehídos, cetonas y ácidos), 1.º Bachillerato (además halogenuros, éteres, ésteres, aminas, amidas, nitrilos y bencenos) y 2.º Bachillerato (dos grupos funcionales). El profe puede marcar y desmarcar cada familia y quitar las ramificaciones. 601 moléculas revisadas.
-- **Formular:** un constructor de piezas («Modelo para contar enlaces»). Los H se ponen solos, las ramas son carbonos de verdad y la fórmula semidesarrollada se escribe en vivo. Un átomo con enlaces de más se marca en rojo al momento, sin esperar a comprobar y sin quitar racha.
-- **Nombrar:** estructura semidesarrollada (en Bachillerato alterna con la esquemática), a veces dibujada con la cadena principal doblada.
+- **Familias:** alcanos, alquenos, alquinos, alcoholes, aldehídos, cetonas, ácidos, halogenuros, éteres, ésteres, aminas, amidas, nitrilos, ciclos (del ciclopropano al ciclohexano, con ramas, –OH, =O o un doble enlace), bencenos y compuestos con dos grupos funcionales. No hay cursos: cada familia tiene su casilla, con atajos «Básicas» y «Todas», y se pueden quitar las ramificaciones. 677 moléculas revisadas.
+- **Formular:** un constructor de piezas («Modelo para contar enlaces»). Los H se ponen solos, las ramas son carbonos de verdad, hay piezas de puente (–O–, –NH–) y de ciclo (de 3 a 6 carbonos y benceno) y la fórmula semidesarrollada se escribe en vivo. Un átomo con enlaces de más se marca en rojo al momento, sin esperar a comprobar y sin quitar racha.
+- **Nombrar:** estructura semidesarrollada (con «Fórmulas esquemáticas al nombrar» alterna con la esquemática), a veces dibujada con la cadena principal doblada.
 - **Corrección:** se comparan moléculas, no textos. Verde (también los nombres tradicionales que la IUPAC admite: acetona, tolueno…), ámbar (norma antigua: «3-metil-2-butanol», «butanona»; el profe puede pasarlo a verde en Ajustes) y rojo con diagnóstico cuando es seguro (cadena principal, numeración, orden alfabético, otra molécula).
 - **Ver por qué:** dos montajes (lo tuyo en rojo, la cadena principal en dorado y numerada), tres pasos y tres vistas: semidesarrollada, esquemática y 3D que se puede girar.
 - **No salen** moléculas en las que la regla de cadena de 2013 y la antigua dan nombres distintos.
 - **Modos:** Practicar, Reto y Clase, como en la parte de inorgánica.
-- **Hoja:** hoja A4 para imprimir o guardar en PDF, en blanco y negro, con el curso y las familias marcados. De 10 a 30 ejercicios (mitad formular, mitad nombrar), modelos A y B con las mismas familias en el mismo orden y moléculas distintas, soluciones aparte (con otras formas válidas y la norma antigua) y un código de 4 letras que reproduce la hoja.
+- **Hoja:** hoja A4 para imprimir o guardar en PDF, en blanco y negro, con las familias marcadas. De 10 a 30 ejercicios (mitad formular, mitad nombrar), modelos A y B con las mismas familias en el mismo orden y moléculas distintas, soluciones aparte (con otras formas válidas y la norma antigua) y un código de 4 letras que reproduce la hoja.
 
-Enlaces: `?curso=4eso|1bach|2bach&familias=alcoholes,cetonas&sentido=formular|nombrar|ambos&antigua=1&h=0&ramas=0`, `?modo=reto|clase`, `?modo=hoja&codigo=K7M2&n=20&ab=0&sol=0&otras=0`, `?ej=3-metilbutan-2-ol` (nombre exacto del banco), `&vista=esq`, `&trampa=1`.
+Enlaces: `?familias=alcoholes,cetonas` (o `familias=todas`) `&sentido=formular|nombrar|ambos&esq=1&antigua=1&h=0&ramas=0`, `?modo=reto|clase`, `?modo=hoja&codigo=K7M2&n=20&ab=0&sol=0&otras=0`, `?ej=3-metilbutan-2-ol` (nombre exacto del banco), `&vista=esq`, `&trampa=1`.
 
-Familias: `alcanos`, `alquenos`, `alquinos`, `alcoholes`, `aldehidos`, `cetonas`, `acidos`, `halogenuros`, `eteres`, `esteres`, `aminas`, `amidas`, `nitrilos`, `bencenos`, `dos`.
+Familias: `alcanos`, `alquenos`, `alquinos`, `alcoholes`, `aldehidos`, `cetonas`, `acidos`, `halogenuros`, `eteres`, `esteres`, `aminas`, `amidas`, `nitrilos`, `ciclos`, `bencenos`, `dos`.
 
 Archivos:
 

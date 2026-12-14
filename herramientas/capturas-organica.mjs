@@ -75,6 +75,28 @@ await caso('6c-ester', '?ej=' + encodeURIComponent('etanoato de etilo') + '&sent
   await pz(p, 'C'); await pz(p, 'O2'); await pz(p, 'Op'); await pz(p, 'C');
   await foto('construida'); await comprobar(p); console.log('6c ·', await banda(p));
 });
+// 6d. Ciclos: construir, nombrar con error de numeración, vistas y solución
+await caso('6d-ciclo', '?ej=1,2-dimetilciclohexano&sentido=formular&familias=ciclos', ESC, async (p, foto) => {
+  await pz(p, 'c6'); await at(p, 0); await pz(p, 'r1'); await at(p, 2); await pz(p, 'r1'); await foto('mal');
+  await comprobar(p); console.log('6d ·', await banda(p));
+  await p.click('#acciones button:has-text("Ver la solución")'); await foto('solucion');
+});
+await caso('6e-ciclo-gem', '?ej=1,1-dimetilciclopentano&sentido=formular&familias=ciclos', ESC, async (p, foto) => {
+  await pz(p, 'c5'); await at(p, 0); await pz(p, 'r1'); await at(p, 0); await pz(p, 'r1'); await foto('');
+  await comprobar(p); console.log('6e ·', await banda(p));
+});
+await caso('6f-ciclo-ona', '?ej=3-metilciclohexan-1-ona&sentido=formular&familias=ciclos', ESC, async (p, foto) => {
+  await pz(p, 'c6'); await at(p, 0); await pz(p, 'O2'); await at(p, 2); await pz(p, 'r1'); await foto('');
+  await comprobar(p); console.log('6f ·', await banda(p));
+});
+await caso('6g-ciclo-nombrar', '?ej=2-metilciclohexan-1-ol&sentido=nombrar&familias=ciclos', ALTO, async (p, foto) => {
+  await p.keyboard.type('6-metilciclohexanol'); await comprobar(p); console.log('6g ·', await banda(p)); await foto('semi');
+  await p.click('#porque [data-v="esq"]'); await foto('esq'); await p.click('#porque [data-v="3d"]'); await foto('3d');
+});
+await caso('6h-ciclo-eno', '?ej=3-metilciclohex-1-eno&sentido=nombrar&familias=ciclos&vista=esq', ESC, async (p, foto) => {
+  await p.keyboard.type('3-metilciclohexeno'); await comprobar(p); console.log('6h ·', await banda(p)); await foto('');
+});
+await caso('6i-ciclopropano', '?ej=1,1-dimetilciclopropano&sentido=nombrar&familias=todas', ESC, async (p, foto) => { await foto(''); });
 // 7. Ver la solución y pista
 await caso('7-solucion', '?ej=pent-1-en-3-ino&sentido=formular', ESC, async (p, foto) => {
   await p.click('#acciones button:has-text("Pista")'); console.log('7 ·', await banda(p)); await foto('pista');
@@ -103,7 +125,7 @@ await caso('9c-movil-larga', '?ej=' + encodeURIComponent('2,2,4-trimetilpentano'
 });
 await caso('9d-movil-clase', '?modo=clase', MOV, async (p, foto) => { await foto('', true); });
 // 9e. Hoja imprimible: misma hoja con el mismo código, y PDF de 4 páginas A4
-await caso('11-hoja', '?modo=hoja&codigo=K7M2&curso=2bach&n=30', ESC, async (p, foto) => {
+await caso('11-hoja', '?modo=hoja&codigo=K7M2&familias=todas&esq=1&n=30', ESC, async (p, foto) => {
   await foto('');
   const lista = () => p.evaluate(() => JSON.stringify(window.ORG_HOJA.generar().huecos.map(h => h.A.I.n + '/' + h.B.I.n)));
   const a = await lista(); await p.reload(); await p.waitForTimeout(300);

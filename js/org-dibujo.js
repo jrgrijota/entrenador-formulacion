@@ -24,27 +24,34 @@
   var CP = Constructor.prototype;
   CP.vaciar = function (anillo, sinHist) {
     if (!sinHist) this.guardar();
-    this.m = Q.nueva(); this.pos = []; this.dir = []; this.par = []; this.anillo = !!anillo; this.nuevo = [];
+    // anillo: true = benceno; un número de 3 a 6 = ciclo saturado de ese tamaño
+    this.m = Q.nueva(); this.pos = []; this.dir = []; this.par = []; this.anillo = !!anillo; this.ciclo = typeof anillo === 'number' ? anillo : 0; this.nuevo = [];
     if (anillo) {
-      for (var k = 0; k < 6; k++) { var a = (-90 + 60 * k) * Math.PI / 180; Q.atomo(this.m, 'C', 1); this.pos.push([78 * Math.cos(a), 78 * Math.sin(a)]); this.dir.push([Math.cos(a), Math.sin(a)]); this.par.push(-1); }
-      for (k = 0; k < 6; k++) Q.enlace(this.m, k, (k + 1) % 6, 1.5);
+      var nA = this.ciclo || 6, RA = 78 / (2 * Math.sin(Math.PI / nA)), a0 = nA === 4 ? -135 : -90;
+      for (var k = 0; k < nA; k++) { var a = (a0 + 360 / nA * k) * Math.PI / 180; Q.atomo(this.m, 'C', this.ciclo ? 0 : 1); this.pos.push([RA * Math.cos(a), RA * Math.sin(a)]); this.dir.push([Math.cos(a), Math.sin(a)]); this.par.push(-1); }
+      for (k = 0; k < nA; k++) Q.enlace(this.m, k, (k + 1) % nA, this.ciclo ? 1 : 1.5);
     } else { Q.atomo(this.m, 'C'); this.pos.push([0, 0]); this.dir.push([1, 0]); this.par.push(-1); }
     this.sel = 0;
   };
   CP.guardar = function () {
-    this.hist.push(JSON.stringify({ a: this.m.a, b: this.m.b, pos: this.pos, dir: this.dir, par: this.par, sel: this.sel, anillo: this.anillo }));
+    this.hist.push(JSON.stringify({ a: this.m.a, b: this.m.b, pos: this.pos, dir: this.dir, par: this.par, sel: this.sel, anillo: this.anillo, ciclo: this.ciclo }));
     if (this.hist.length > 60) this.hist.shift();
   };
   CP.deshacer = function () {
     if (!this.hist.length) return false;
     var s = JSON.parse(this.hist.pop());
-    this.m = { a: s.a, b: s.b }; this.pos = s.pos; this.dir = s.dir; this.par = s.par; this.sel = s.sel; this.anillo = s.anillo; this.nuevo = [];
+    this.m = { a: s.a, b: s.b }; this.pos = s.pos; this.dir = s.dir; this.par = s.par; this.sel = s.sel; this.anillo = s.anillo; this.ciclo = s.ciclo || 0; this.nuevo = [];
     return true;
   };
   function paso(d) { return Math.abs(d[0]) > .9 ? 150 : Math.abs(d[1]) > .9 ? 104 : 112; }
   CP.sitios = function (i) {
     var u = this.dir[i];
     if (this.m.a[i].ar) return { cont: u, lista: [u] };
+    if (this.ciclo && i < this.ciclo) { // carbono de un ciclo: caben dos cosas, la primera recta y la segunda abierta
+      var g = function (gr) { var c = Math.cos(gr * Math.PI / 180), s2 = Math.sin(gr * Math.PI / 180); return [u[0] * c - u[1] * s2, u[0] * s2 + u[1] * c]; };
+      var ocup = Q.prep(this.m).nb[i].length > 2;
+      return { cont: u, lista: ocup ? [g(58), g(-58), u] : [u, g(58), g(-58)] };
+    }
     var arriba = [u[1], -u[0]], abajo = [-u[1], u[0]];
     if (arriba[1] > .5 || (Math.abs(arriba[1]) < .5 && arriba[0] < 0)) { var t = arriba; arriba = abajo; abajo = t; }
     return { cont: u, arriba: arriba, abajo: abajo, atras: [-u[0], -u[1]] };
@@ -118,8 +125,10 @@
   // Carga una molécula ya hecha (para «Ver la solución»): la cadena en fila y lo demás colgando
   CP.cargar = function (mol, fila) {
     Q.prep(mol);
-    var ring = mol.a.some(function (a) { return a.ar; });
-    this.vaciar(ring);
+    var arom = mol.a.some(function (a) { return a.ar; }), cs = arom ? null : Q.anilloSimple(mol), ring = arom || !!cs;
+    if (cs && (!fila || fila.length !== cs.length || fila.some(function (a) { return cs.indexOf(a) < 0; }))) fila = cs;
+    this.vaciar(arom ? true : cs ? cs.length : false);
+    if (cs) for (var q = 0; q < cs.length; q++) this.m.b[q][2] = Q.orden(mol, fila[q], fila[(q + 1) % cs.length]);
     var mapa = {}, self = this, cola = [];
     if (ring) { fila.forEach(function (a, k) { mapa[a] = k; cola.push(a); }); }
     else {
@@ -162,7 +171,7 @@
       lin += trazo(p[0] + ux * ra, p[1] + uy * ra, q[0] - ux * rb, q[1] - uy * rb, b[2], '#3b3850', 5);
       if (b[2] !== 1.5 && !o.fijo) toque += '<line class="t-enl" data-b="' + bi + '" x1="' + (p[0] + ux * (ra + 8)) + '" y1="' + (p[1] + uy * (ra + 8)) + '" x2="' + (q[0] - ux * (rb + 8)) + '" y2="' + (q[1] - uy * (rb + 8)) + '" stroke="transparent" stroke-width="26" stroke-linecap="round"><title>Cambiar el enlace: sencillo, doble o triple</title></line>';
     });
-    if (this.anillo) lin += '<circle cx="0" cy="0" r="44" fill="none" stroke="#3b3850" stroke-width="3.5" stroke-dasharray="1 0"/>';
+    if (this.anillo && !this.ciclo) lin += '<circle cx="0" cy="0" r="44" fill="none" stroke="#3b3850" stroke-width="3.5" stroke-dasharray="1 0"/>';
     var exc = Q.excesos(m);
     m.a.forEach(function (a, i) {
       var p = P[i], r = radio(i), e = a.e, c = COL[e];
@@ -245,9 +254,10 @@
     }
     if (B.anillo) {
       var nh = 0, subs = [];
-      m.a.forEach(function (a, i) { if (!a.ar) return; nh += Math.max(0, m.h[i]); m.nb[i].forEach(function (x) { if (!m.a[x.j].ar) subs.push(cadena(x.j, i)); }); });
+      var nR = B.ciclo || 6;
+      m.a.forEach(function (a, i) { if (i >= nR) return; nh += Math.max(0, m.h[i]); m.nb[i].forEach(function (x) { if (x.j >= nR) subs.push((x.o === 2 ? '=' : '') + cadena(x.j, i)); }); });
       var cuenta = {}, ord = []; subs.forEach(function (t) { if (!cuenta[t]) { cuenta[t] = 0; ord.push(t); } cuenta[t]++; });
-      return 'C<sub>6</sub>H' + (nh > 1 ? '<sub>' + nh + '</sub>' : '') + ord.map(function (t) { var simple1 = !/[–=≡(]/.test(t.replace(/<[^>]+>/g, '')); return (ord.length === 1 && cuenta[t] === 1 ? '–' + t : (simple1 && cuenta[t] === 1 ? t : '(' + t + ')')) + (cuenta[t] > 1 ? '<sub>' + cuenta[t] + '</sub>' : ''); }).join('');
+      return 'C<sub>' + nR + '</sub>H' + (nh > 1 ? '<sub>' + nh + '</sub>' : '') + ord.map(function (t) { var simple1 = !/[–=≡(]/.test(t.replace(/<[^>]+>/g, '')); return (ord.length === 1 && cuenta[t] === 1 && t.charAt(0) !== '=' ? '–' + t : (simple1 && cuenta[t] === 1 ? t : '(' + t + ')')) + (cuenta[t] > 1 ? '<sub>' + cuenta[t] + '</sub>' : ''); }).join('');
     }
     var F = B.fila(), out = '';
     // Un halógeno suelto al final de la fila se escribe pegado a su carbono: CH3–CHCl2
@@ -331,8 +341,10 @@
     o = o || {};
     var vista = o.vista === 'esq' ? 'esq' : 'semi', fs = o.fs || 26, osc = !!o.oscuro;
     var tinta = osc ? '#fff' : '#24203f', apagado = osc ? '#8f93c6' : '#24203f';
-    var ring = mol.a.some(function (a) { return a.ar; }) ? Q.nombrar(mol) : null;
-    var anillo = ring && ring.anillo ? ring.cadena : (mol.a.some(function (a) { return a.ar; }) ? anilloOrden(mol) : null);
+    var arom = mol.a.some(function (a) { return a.ar; }), cicl = arom ? null : Q.anilloSimple(mol);
+    var ring = arom || cicl ? Q.nombrar(mol) : null;
+    var anillo = ring && ring.anillo ? ring.cadena : (arom ? anilloOrden(mol) : cicl);
+    var enAn = {}; (anillo || []).forEach(function (a) { enAn[a] = 1; });
     var N = [], rep = [], E = [];   // nodos {x,y,t,w,e,ats}, representante de cada átomo, aristas
     var n = mol.a.length, i;
     var g = Q.grupos(mol), G = g.fuera ? [] : g.G;
@@ -358,21 +370,23 @@
     var u = vista === 'esq' ? (o.u || 44) : fs;
 
     if (anillo) {
-      var R = vista === 'esq' ? u : fs * 1.75;
-      anillo.forEach(function (a, k) { var ang = (-90 + 60 * k) * Math.PI / 180, nd = N[rep[a]]; nd.x = R * Math.cos(ang); nd.y = R * Math.sin(ang); nd.puesto = true; nd.ang = ang; nd.anillo = true; nd.t = ''; nd.w = 0; });
+      var nAn = anillo.length, lado = (vista === 'esq' ? u : fs * 1.75) * (nAn === 3 ? 1.45 : nAn === 4 ? 1.2 : 1), R = lado / (2 * Math.sin(Math.PI / nAn)), ang0 = nAn === 4 ? -135 : -90;
+      anillo.forEach(function (a, k) { var ang = (ang0 + 360 / nAn * k) * Math.PI / 180, nd = N[rep[a]]; nd.x = R * Math.cos(ang); nd.y = R * Math.sin(ang); nd.puesto = true; nd.ang = ang; nd.anillo = true; nd.t = ''; nd.w = 0; });
       anillo.forEach(function (a) {
         var nd = N[rep[a]];
-        mol.nb[a].forEach(function (x) {
-          if (mol.a[x.j].ar) return;
-          if (vista === 'esq') colgar(rep[x.j], rep[a], nd.ang, 0);
+        var fueraAn = mol.nb[a].filter(function (x) { return !enAn[x.j]; });
+        fueraAn.forEach(function (x, qi) {
+          // Dos cosas en el mismo carbono del ciclo se abren a los lados
+          var angS = nd.ang + (fueraAn.length > 1 ? (qi ? -1 : 1) * 32 * Math.PI / 180 : 0);
+          if (vista === 'esq') colgar(rep[x.j], rep[a], angS, 0);
           else {
-            var der = Math.cos(nd.ang) < -.3, txt = textoRama(mol, x.j, a, der);
+            var der = Math.cos(angS) < -.3, txt = textoRama(mol, x.j, a, der);
             var hijos = []; (function rec(j, de) { hijos.push(j); mol.nb[j].forEach(function (y) { if (y.j !== de) rec(y.j, j); }); })(x.j, a);
             hijos.forEach(function (j) { N[rep[j]].oculto = true; });
-            var d = R + fs * .85, tx = d * Math.cos(nd.ang), ty = d * Math.sin(nd.ang), w = ancho(txt, fs);
-            var anc = Math.cos(nd.ang) > .3 ? 'start' : Math.cos(nd.ang) < -.3 ? 'end' : 'middle';
-            if (anc === 'middle') ty += Math.sin(nd.ang) * fs * .35;
-            etiquetasAnillo.push({ x: tx, y: ty, t: txt, anc: anc, w: w, de: rep[a], e: mol.a[x.j].e, ats: hijos, ang: nd.ang });
+            var d = fs * .85, tx = nd.x + d * Math.cos(angS), ty = nd.y + d * Math.sin(angS), w = ancho(txt, fs);
+            var anc = Math.cos(angS) > .3 ? 'start' : Math.cos(angS) < -.3 ? 'end' : 'middle';
+            if (anc === 'middle') ty += Math.sin(angS) * fs * .35;
+            etiquetasAnillo.push({ x: tx, y: ty, t: txt, anc: anc, w: w, de: rep[a], e: mol.a[x.j].e, ats: hijos, ang: angS, doble: x.o === 2 });
           }
         });
       });
@@ -456,7 +470,7 @@
       var nx = -uy, ny = ux, offs = e.o === 2 ? [-3.2, 3.2] : e.o === 3 ? [-5.5, 0, 5.5] : [0];
       offs.forEach(function (f) { s += '<line x1="' + (a.x + ux * ra + nx * f).toFixed(1) + '" y1="' + (a.y + uy * ra + ny * f).toFixed(1) + '" x2="' + (b.x - ux * rb + nx * f).toFixed(1) + '" y2="' + (b.y - uy * rb + ny * f).toFixed(1) + '" stroke="' + col + '" stroke-width="' + gros + '" stroke-linecap="round"/>'; });
     });
-    if (anillo) s += '<circle cx="0" cy="0" r="' + ((vista === 'esq' ? u : fs * 1.75) * .58).toFixed(1) + '" fill="none" stroke="' + tinta + '" stroke-width="' + (gros - .6) + '"/>';
+    if (anillo && arom) s += '<circle cx="0" cy="0" r="' + ((vista === 'esq' ? u : fs * 1.75) * .58).toFixed(1) + '" fill="none" stroke="' + tinta + '" stroke-width="' + (gros - .6) + '"/>';
     var ti = osc ? TINTA_OSC : TINTA;
     N.forEach(function (nd, k) {
       if (nd.oculto || !nd.t) return;
@@ -474,8 +488,10 @@
       s += '<text x="' + nd.x.toFixed(1) + '" y="' + (nd.y + fs * .34).toFixed(1) + '" text-anchor="middle" font-size="' + fs + '" font-weight="600" fill="' + col + '">' + svgSub(partes[0], fs) + (partes[1] ? '<tspan fill="' + (/N/.test(partes[1]) && !/O/.test(partes[1]) ? ti.N : ti.O) + '">' + svgSub(partes[1], fs) + '</tspan>' : '') + '</text>';
     });
     etiquetasAnillo.forEach(function (t) {
-      var nd = N[t.de], d0 = (vista === 'esq' ? u : fs * 1.75), bx = (d0 + fs * .55) * Math.cos(t.ang), by = (d0 + fs * .55) * Math.sin(t.ang);
-      s += '<line x1="' + nd.x.toFixed(1) + '" y1="' + nd.y.toFixed(1) + '" x2="' + bx.toFixed(1) + '" y2="' + by.toFixed(1) + '" stroke="' + tinta + '" stroke-width="' + gros + '" stroke-linecap="round"/>';
+      var nd = N[t.de], bx = nd.x + fs * .55 * Math.cos(t.ang), by = nd.y + fs * .55 * Math.sin(t.ang), px = -Math.sin(t.ang), py = Math.cos(t.ang);
+      (t.doble ? [-3.2, 3.2] : [0]).forEach(function (f) {
+        s += '<line x1="' + (nd.x + px * f + (t.doble ? Math.cos(t.ang) * 5 : 0)).toFixed(1) + '" y1="' + (nd.y + py * f + (t.doble ? Math.sin(t.ang) * 5 : 0)).toFixed(1) + '" x2="' + (bx + px * f).toFixed(1) + '" y2="' + (by + py * f).toFixed(1) + '" stroke="' + tinta + '" stroke-width="' + gros + '" stroke-linecap="round"/>';
+      });
       var yy = t.y + fs * .34 + (t.anc === 'middle' ? Math.sin(t.ang) * fs * .3 : 0);
       s += '<text x="' + t.x.toFixed(1) + '" y="' + yy.toFixed(1) + '" text-anchor="' + t.anc + '" font-size="' + fs + '" font-weight="600" fill="' + (t.e !== 'C' ? ti[t.e] : tinta) + '">' + svgSub(t.t, fs) + '</text>';
     });
@@ -484,7 +500,7 @@
     if (cad && o.nums !== false) {
       cad.forEach(function (a, idx) {
         var nd = N[rep[a]], num = o.numeros ? o.numeros[idx] : idx + 1, bx, by;
-        if (anillo) { bx = nd.x * .66; by = nd.y * .66; if (vista === 'semi') { bx = nd.x * 1.0; by = nd.y * 1.0; bx = nd.x * .7; by = nd.y * .7; } }
+        if (anillo) { var fa = anillo.length < 5 ? .48 : vista === 'semi' ? .7 : .66; bx = nd.x * fa; by = nd.y * fa; }
         else {
           var cands = vista === 'esq' ? [[0, -20], [0, 20], [-18, -12], [18, -12], [-18, 12], [18, 12]] : [[0, -fs * 1.3], [0, fs * 1.25], [-nd.w / 2 - 8, -fs * 1.05], [nd.w / 2 + 8, -fs * 1.05], [-nd.w / 2 - 8, fs * 1.02], [nd.w / 2 + 8, fs * 1.02]];
           var mejor = cands[0], bd = -1;
@@ -578,7 +594,7 @@
       it.forEach(function (x) {
         if (x.t === 'b') {
           var a = pr(T[x.b[0]]), b = pr(T[x.b[1]]), L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L, wd = s * .15 * (a[2] + b[2]) / 2;
-          var enCadena = enC[x.b[0]] && enC[x.b[1]] && (Math.abs(enC[x.b[0]] - enC[x.b[1]]) === 1 || (o.anillo && Math.abs(enC[x.b[0]] - enC[x.b[1]]) === 5));
+          var enCadena = enC[x.b[0]] && enC[x.b[1]] && (Math.abs(enC[x.b[0]] - enC[x.b[1]]) === 1 || (o.anillo && Math.abs(enC[x.b[0]] - enC[x.b[1]]) === cad.length - 1));
           if (enCadena) { g.strokeStyle = o.color || '#ffd84a'; g.globalAlpha = .55; g.lineWidth = wd + s * .34; g.lineCap = 'round'; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); g.globalAlpha = 1; }
           var offs = x.b[2] === 2 ? [-s * .12, s * .12] : x.b[2] === 3 ? [-s * .2, 0, s * .2] : x.b[2] === 1.5 ? [-s * .07, s * .1] : [0];
           offs.forEach(function (f, q) {
