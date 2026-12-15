@@ -22,7 +22,7 @@
     <b class="corta-movil">Entrenador de formulación</b><b class="solo-movil">Formulación inorgánica</b>
   </a>
   <nav class="pestanas" aria-label="Modo">
-    <button type="button" data-m="practicar" class="on" aria-pressed="true">Practicar</button><button type="button" data-m="reto" aria-pressed="false">Reto</button><button type="button" data-m="clase" class="solo-grande" aria-pressed="false">Clase</button><button type="button" data-m="hoja" class="solo-grande nuevo" aria-pressed="false">Hoja</button>
+    <button type="button" data-m="practicar" class="on" aria-pressed="true">Practicar</button><button type="button" data-m="reto" aria-pressed="false">Reto</button><button type="button" data-m="clase" class="solo-grande" aria-pressed="false">Clase</button><button type="button" data-m="hoja" class="solo-grande nuevo" data-nuevo="nuevo" aria-pressed="false">Hoja</button>
   </nav>
   <div class="botones-sup">
     <span class="chip racha-chip" id="racha-chip" title="Aciertos seguidos"><span aria-hidden="true">⚡</span> <span id="racha-chip-n">0</span></span>
@@ -33,15 +33,15 @@
     </button>
     <section class="panel-ayuda" id="panel-ayuda" hidden aria-labelledby="ayuda-tit">
 <div class="cab-ayuda"><h2 id="ayuda-tit">Cómo funciona</h2><button type="button" class="icono-btn" aria-label="Cerrar">✕</button></div>
-      <p>Escribe la <b>fórmula</b> o el <b>nombre</b> y pulsa <b>Comprobar</b>. Los números de la fórmula bajan solos: escribe <b>Ca(OH)2</b>.</p>
+      <p data-i18n="ayuda-1">Escribe la <b>fórmula</b> o el <b>nombre</b> y pulsa <b>Comprobar</b>. Los números de la fórmula bajan solos: escribe <b>Ca(OH)2</b>.</p>
       <ul>
-        <li><span class="c-ok"></span><b>Verde:</b> correcto con la IUPAC de 2005.</li>
-        <li><span class="c-amb"></span><b>Ámbar:</b> vale, pero con la norma antigua (Cl<sub>2</sub>O<sub>7</sub> en vez de O<sub>7</sub>Cl<sub>2</sub>). En Ajustes puedes darla por buena.</li>
-        <li><span class="c-bad"></span><b>Rojo:</b> no es correcto. <b>Ver por qué</b> enseña las piezas de carga: encajan cuando las cargas se anulan.</li>
+        <li><span class="c-ok"></span><span data-i18n="ayuda-verde"><b>Verde:</b> correcto con la IUPAC de 2005.</span></li>
+        <li><span class="c-amb"></span><span data-i18n="ayuda-ambar"><b>Ámbar:</b> vale, pero con la norma antigua (Cl<sub>2</sub>O<sub>7</sub> en vez de O<sub>7</sub>Cl<sub>2</sub>). En Ajustes puedes darla por buena.</span></li>
+        <li><span class="c-bad"></span><span data-i18n="ayuda-rojo"><b>Rojo:</b> no es correcto. <b>Ver por qué</b> enseña las piezas de carga: encajan cuando las cargas se anulan.</span></li>
       </ul>
-      <p><b>Practicar</b> sin prisa · <b>Reto</b> de 10 con cronómetro · <b>Clase</b> para el proyector, por equipos · <b>Hoja</b> imprimible con soluciones.</p>
+      <p data-i18n="ayuda-modos"><b>Practicar</b> sin prisa · <b>Reto</b> de 10 con cronómetro · <b>Clase</b> para el proyector, por equipos · <b>Hoja</b> imprimible con soluciones.</p>
       <p>A la izquierda eliges las familias y, con la tabla periódica, los elementos que pueden salir. Lo que falles vuelve a salir más adelante.</p>
-      <p class="teclas-ayuda">Teclado: <b>Intro</b> comprueba y pasa al siguiente. 🔗 copia un enlace que abre el entrenador con tus familias y elementos.</p>
+      <p class="teclas-ayuda" data-i18n="ayuda-teclas">Teclado: <b>Intro</b> comprueba y pasa al siguiente. 🔗 copia un enlace que abre el entrenador con tus familias y elementos.</p>
     </section>
   </div>
 </header>
@@ -62,7 +62,7 @@
       <h2 class="h3">Código de la hoja</h2>
       <div class="semilla"><input id="h-codigo" maxlength="4" spellcheck="false" autocomplete="off" aria-label="Código de la hoja"><button type="button" class="dado" id="h-dado" aria-label="Otra hoja" title="Otra hoja"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="16" cy="16" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg></button></div>
       <p class="nota-hoja">El mismo código da siempre la misma hoja, con las familias y los elementos que tienes marcados: sirve para reimprimirla o pasársela a un compañero. A y B llevan las mismas familias en el mismo orden y, si se puede, el mismo anión, con compuestos distintos.</p>
-      <p class="nota-hoja"><b>Hoja para practicar; para un examen, tira el dado:</b> una hoja de práctica ya la ha podido ver tu clase.</p>
+      <p class="nota-hoja" data-i18n="hoja-dado"><b>Hoja para practicar; para un examen, tira el dado:</b> una hoja de práctica ya la ha podido ver tu clase.</p>
     </section>
     <section class="caja no-hoja">
       <h2 class="h3">Qué practicas</h2>
@@ -160,7 +160,7 @@
 <dialog id="ajustes" aria-labelledby="aj-tit">
   <form method="dialog">
     <div class="cab-tabla"><b id="aj-tit">Ajustes</b><button class="icono-btn" value="cerrar" aria-label="Cerrar">✕</button></div>
-    <label class="opcion"><input type="checkbox" id="aj-antigua"> <span><b>La norma antigua cuenta como correcta</b><small>Por defecto, Cl<sub>2</sub>O<sub>7</sub>, «fosfina», «bicarbonato de sodio» o «tetraoxosulfato(VI) de hidrógeno» salen en ámbar: valen, pero no suman a la racha. Marca esta casilla si en tu clase se usa esa forma.</small></span></label>
+    <label class="opcion"><input type="checkbox" id="aj-antigua"> <span><b>La norma antigua cuenta como correcta</b><small data-i18n="aj-antigua-txt">Por defecto, Cl<sub>2</sub>O<sub>7</sub>, «fosfina», «bicarbonato de sodio» o «tetraoxosulfato(VI) de hidrógeno» salen en ámbar: valen, pero no suman a la racha. Marca esta casilla si en tu clase se usa esa forma.</small></span></label>
     <div class="opcion bloque">
       <b>Elementos que pueden salir</b>
       <small>Elige con una tabla periódica qué elementos aparecen en los ejercicios, en todas las familias.</small>
@@ -183,7 +183,7 @@
 <!-- ============ ELEMENTOS QUE PUEDEN SALIR ============ -->
 <dialog class="panel-el" id="panel-el" aria-labelledby="el-h">
   <div class="cab"><h2 id="el-h">Elementos que pueden salir</h2><span class="migas">Ajustes</span><button type="button" class="icono-btn" id="el-cerrar" aria-label="Cerrar">✕</button></div>
-  <p class="sub">Toca un elemento para ponerlo o quitarlo. Un compuesto sale <b>solo si todos sus elementos están marcados</b>. Vale para todas las familias, binarios y ternarios.</p>
+  <p class="sub" data-i18n="el-sub">Toca un elemento para ponerlo o quitarlo. Un compuesto sale <b>solo si todos sus elementos están marcados</b>. Vale para todas las familias, binarios y ternarios.</p>
   <div class="presets" id="presets"><button type="button" class="preset" data-p="todos" id="preset-todos">Todos</button><button type="button" class="preset" data-p="eso">Los más usados en ESO</button><button type="button" class="preset" data-p="ninguno">Ninguno</button><span class="sep"></span><button type="button" class="preset" data-suma="alcalinos">+ alcalinos</button><button type="button" class="preset" data-suma="terreos">+ alcalinotérreos</button><button type="button" class="preset" data-suma="halogenos">+ halógenos</button><button type="button" class="preset" data-suma="transicion">+ metales de transición</button></div>
   <div class="panel-cuerpo">
     <div class="panel-izq">
@@ -207,8 +207,16 @@
 </dialog>
 
 <script src="js/datos.js"></script>
-<script src="js/motor.js"></script>
 <script src="js/datos-ternarios.js"></script>
+<script src="js/i18n-en.js"></script>
+<script src="js/i18n-ca.js"></script>
+<script src="js/i18n-va.js"></script>
+<script src="js/i18n-eu.js"></script>
+<script src="js/i18n-gl.js"></script>
+<script src="js/i18n-pt.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/lengua.js"></script>
+<script src="js/motor.js"></script>
 <script src="js/motor-ternarios.js"></script>
 <script src="js/piezas.js"></script>
 <script src="js/app.js"></script>

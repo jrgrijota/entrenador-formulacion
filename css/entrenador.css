@@ -311,7 +311,7 @@ body.en-clase .racha-chip { display: none !important; }
    Fase 2: ternarios, elementos que pueden salir y hoja imprimible
    ===================================================================== */
 :root { --cat: #ff9b54; --ani: #58b9ff; }
-.pestanas button.nuevo::after { content: 'nuevo'; font-size: 10.5px; font-weight: 600; letter-spacing: .4px; background: var(--oro); color: #3d2a00; border-radius: 999px; padding: 1px 6px; margin-left: 6px; vertical-align: 2px; }
+.pestanas button.nuevo::after { content: attr(data-nuevo); font-size: 10.5px; font-weight: 600; letter-spacing: .4px; background: var(--oro); color: #3d2a00; border-radius: 999px; padding: 1px 6px; margin-left: 6px; vertical-align: 2px; }
 .pestanas button.nuevo.on::after { background: #fff3b8; }
 
 /* Familias agrupadas */

@@ -1,7 +1,7 @@
 // Comprueba el motor: cada nombre generado debe volver a su fórmula y cada fórmula debe darse por buena.
 // Uso: node herramientas/probar-motor.js [-v]
 global.window = undefined;
-require('../js/datos.js'); require('../js/motor.js');
+require('../js/datos.js'); require('../js/datos-ternarios.js'); require('../js/lengua.js'); require('../js/motor.js');
 const M = globalThis.MOTOR, D = globalThis.DATOS;
 let fallos = 0; const v = process.argv.includes('-v');
 function mal(m) { fallos++; console.log('FALLO', m); }
