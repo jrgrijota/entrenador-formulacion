@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Entrenador de formulación · Compuestos binarios</title>
-<meta name="claude:search" content="Entrenador para practicar la formulación y nomenclatura de compuestos binarios de química de 3.º de ESO con la IUPAC de 2005. Se escribe la fórmula o el nombre, se corrige al momento y unas piezas de carga que encajan explican por qué. Tiene modo reto de diez preguntas y modo clase para el proyector con equipos.">
-<meta name="description" content="Practica la formulación y nomenclatura de compuestos binarios (IUPAC 2005): óxidos, peróxidos, hidruros, sales binarias y binarios de no metales. Sin cuentas ni anuncios.">
+<title>Entrenador de formulación inorgánica · Binarios y ternarios</title>
+<meta name="claude:search" content="Entrenador para practicar la formulación y nomenclatura inorgánica de 3.º y 4.º de ESO con la IUPAC de 2005: compuestos binarios, hidróxidos, oxoácidos, oxisales y sales ácidas. Se escribe la fórmula o el nombre, se corrige al momento y unas piezas de carga que encajan explican por qué. Tiene modo reto, modo clase para el proyector y hojas imprimibles con soluciones.">
+<meta name="description" content="Practica la formulación y nomenclatura inorgánica (IUPAC 2005): binarios, hidróxidos, oxoácidos, oxisales y sales ácidas. Elige los elementos con una tabla periódica e imprime hojas con soluciones. Sin cuentas ni anuncios.">
 <meta name="theme-color" content="#191b4a">
 <link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/entrenador.css">
@@ -21,7 +21,7 @@
     <b>Entrenador de formulación</b>
   </a>
   <nav class="pestanas" aria-label="Modo">
-    <button type="button" data-m="practicar" class="on" aria-pressed="true">Practicar</button><button type="button" data-m="reto" aria-pressed="false">Reto</button><button type="button" data-m="clase" class="solo-grande" aria-pressed="false">Clase</button>
+    <button type="button" data-m="practicar" class="on" aria-pressed="true">Practicar</button><button type="button" data-m="reto" aria-pressed="false">Reto</button><button type="button" data-m="clase" class="solo-grande" aria-pressed="false">Clase</button><button type="button" data-m="hoja" class="solo-grande nuevo" aria-pressed="false">Hoja</button>
   </nav>
   <span class="chip racha-chip" id="racha-chip" title="Aciertos seguidos"><span aria-hidden="true">⚡</span> <span id="racha-chip-n">0</span></span>
   <button type="button" class="icono-btn" id="btn-ajustes" aria-label="Ajustes" title="Ajustes">
@@ -32,9 +32,24 @@
 <!-- ============ PRACTICAR Y RETO ============ -->
 <main class="cuerpo" id="vista-practica">
   <aside class="lado" aria-label="Qué practicas">
-    <section class="caja">
+    <section class="caja solo-hoja" aria-label="Hoja para imprimir">
+      <h2 class="h3">Hoja para imprimir</h2>
+      <div class="curso" id="h-curso"></div>
+      <div class="ctrl"><span>Ejercicios</span><span class="cuenta"><button type="button" id="h-menos" aria-label="Menos ejercicios">−</button><b id="h-n">20</b><button type="button" id="h-mas" aria-label="Más ejercicios">+</button></span></div>
+      <div class="ctrl"><span>Formular / nombrar</span><span class="cuenta"><b id="h-reparto">10 + 10</b></span></div>
+      <button type="button" class="ctrl interr-fila" id="h-ab" role="switch"><span>Modelos A y B</span><span class="interr" aria-hidden="true"></span></button>
+      <button type="button" class="ctrl interr-fila" id="h-sol" role="switch"><span>Soluciones aparte</span><span class="interr" aria-hidden="true"></span></button>
+      <button type="button" class="ctrl interr-fila" id="h-otras" role="switch"><span>Otras formas válidas</span><span class="interr" aria-hidden="true"></span></button>
+    </section>
+    <section class="caja solo-hoja" aria-label="Código de la hoja">
+      <h2 class="h3">Código de la hoja</h2>
+      <div class="semilla"><input id="h-codigo" maxlength="4" spellcheck="false" autocomplete="off" aria-label="Código de la hoja"><button type="button" class="dado" id="h-dado" aria-label="Otra hoja" title="Otra hoja"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="16" cy="16" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg></button></div>
+      <p class="nota-hoja">El mismo código da siempre la misma hoja, con las familias y los elementos que tienes marcados: sirve para reimprimirla o pasársela a un compañero. A y B llevan las mismas familias en el mismo orden y, si se puede, el mismo anión, con compuestos distintos.</p>
+      <p class="nota-hoja"><b>Hoja para practicar; para un examen, tira el dado:</b> una hoja de práctica ya la ha podido ver tu clase.</p>
+    </section>
+    <section class="caja no-hoja">
       <h2 class="h3">Qué practicas</h2>
-      <div class="curso">3.º ESO <span>compuestos binarios</span></div>
+      <div class="curso" id="curso"></div>
       <div class="carril" role="radiogroup" aria-label="Sentido" id="carril">
         <button type="button" role="radio" data-s="formular">Formular</button><button type="button" role="radio" data-s="nombrar">Nombrar</button><button type="button" role="radio" data-s="ambos">Los dos</button>
       </div>
@@ -42,6 +57,11 @@
     <section class="caja">
       <h2 class="h3">Familias · lo que dominas</h2>
       <div id="familias"></div>
+    </section>
+    <section class="caja caja-el">
+      <h2 class="h3" id="el-tit">Elementos que pueden salir</h2>
+      <div class="mini-tabla" id="mini-tabla" aria-hidden="true"></div>
+      <div class="fila-el"><span id="el-cuenta"></span><button type="button" class="btn pri chico" id="el-cambiar">Cambiar</button></div>
     </section>
     <section class="caja racha" aria-live="polite">
       <svg width="40" height="48" viewBox="0 0 40 48" aria-hidden="true"><path d="M22 2 6 28h12l-4 18 20-28H22l4-16z" fill="#ffd84a" stroke="#0d0f2e" stroke-width="2.5" stroke-linejoin="round"/></svg>
@@ -51,6 +71,15 @@
     <p class="nota-lado">Lo que falles volverá a salir dentro de unos ejercicios. Tu progreso se guarda solo en este navegador.</p>
   </aside>
 
+  <section class="hoja-vista" id="hoja-vista" hidden>
+    <div class="hoja-barra">
+      <div class="seg" id="h-seg" role="radiogroup" aria-label="Qué se ve"></div>
+      <span class="hoja-info" id="h-info"></span>
+      <div class="der"><button type="button" class="btn osc" id="h-enlace">Copiar enlace</button><button type="button" class="btn pri" id="h-imprimir">Imprimir o guardar PDF</button></div>
+    </div>
+    <p class="hoja-aviso" id="h-aviso" hidden></p>
+    <div class="paginas" id="h-paginas"></div>
+  </section>
   <section class="centro">
     <article class="tarjeta" id="tarjeta">
       <div class="etiquetas"><span class="pildora" id="p-sentido">FORMULA</span><span class="pildora fam" id="p-fam"></span><span class="contador" id="contador"></span></div>
@@ -65,7 +94,7 @@
       <div class="teclado" id="teclado" hidden>
         <div class="teclas-el" id="teclas-el"></div>
         <div class="teclas-num" id="teclas-num"></div>
-        <p class="nota-teclado">Los números se escriben solos en pequeño. «Tabla» abre la tabla periódica entera.</p>
+        <p class="nota-teclado">Los números se escriben solos en pequeño. «OH» y los paréntesis, para los grupos. «Tabla» abre la tabla periódica entera.</p>
       </div>
       <div class="acciones" id="acciones"></div>
     </article>
@@ -114,10 +143,15 @@
 <dialog id="ajustes" aria-labelledby="aj-tit">
   <form method="dialog">
     <div class="cab-tabla"><b id="aj-tit">Ajustes</b><button class="icono-btn" value="cerrar" aria-label="Cerrar">✕</button></div>
-    <label class="opcion"><input type="checkbox" id="aj-antigua"> <span><b>La norma antigua cuenta como correcta</b><small>Por defecto, Cl<sub>2</sub>O<sub>7</sub>, «heptaóxido de dicloro» o «fosfina» salen en ámbar: valen, pero no suman a la racha. Marca esta casilla si en tu clase se usa esa forma.</small></span></label>
+    <label class="opcion"><input type="checkbox" id="aj-antigua"> <span><b>La norma antigua cuenta como correcta</b><small>Por defecto, Cl<sub>2</sub>O<sub>7</sub>, «fosfina», «bicarbonato de sodio» o «tetraoxosulfato(VI) de hidrógeno» salen en ámbar: valen, pero no suman a la racha. Marca esta casilla si en tu clase se usa esa forma.</small></span></label>
+    <div class="opcion bloque">
+      <b>Elementos que pueden salir</b>
+      <small>Elige con una tabla periódica qué elementos aparecen en los ejercicios, en todas las familias.</small>
+      <div><button type="button" class="btn sec" id="aj-elementos">Elegir elementos</button></div>
+    </div>
     <div class="opcion bloque">
       <b>Enlace para tu clase</b>
-      <small>Abre el entrenador con las familias, el sentido y la norma que tienes ahora.</small>
+      <small>Abre el entrenador con las familias, los elementos, el sentido y la norma que tienes ahora.</small>
       <div class="fila-enlace"><input id="aj-enlace" readonly aria-label="Enlace"><button type="button" class="btn pri" id="aj-copiar">Copiar</button></div>
     </div>
     <div class="opcion bloque">
@@ -125,14 +159,43 @@
       <small>Se guarda solo en este navegador. No hay cuentas ni se envía nada.</small>
       <div><button type="button" class="btn sec" id="aj-borrar">Borrar mi progreso</button></div>
     </div>
-    <p class="pie-aj">Nomenclatura según las recomendaciones de la IUPAC de 2005. Fase 1: compuestos binarios.</p>
+    <p class="pie-aj">Nomenclatura según las recomendaciones de la IUPAC de 2005. Compuestos binarios (3.º ESO) y ternarios (4.º ESO).</p>
   </form>
+</dialog>
+
+<!-- ============ ELEMENTOS QUE PUEDEN SALIR ============ -->
+<dialog class="panel-el" id="panel-el" aria-labelledby="el-h">
+  <div class="cab"><h2 id="el-h">Elementos que pueden salir</h2><span class="migas">Ajustes</span><button type="button" class="icono-btn" id="el-cerrar" aria-label="Cerrar">✕</button></div>
+  <p class="sub">Toca un elemento para ponerlo o quitarlo. Un compuesto sale <b>solo si todos sus elementos están marcados</b>. Vale para todas las familias, binarios y ternarios.</p>
+  <div class="presets" id="presets"><button type="button" class="preset" data-p="todos" id="preset-todos">Todos</button><button type="button" class="preset" data-p="eso">Los más usados en ESO</button><button type="button" class="preset" data-p="ninguno">Ninguno</button><span class="sep"></span><button type="button" class="preset" data-suma="alcalinos">+ alcalinos</button><button type="button" class="preset" data-suma="terreos">+ alcalinotérreos</button><button type="button" class="preset" data-suma="halogenos">+ halógenos</button><button type="button" class="preset" data-suma="transicion">+ metales de transición</button></div>
+  <div class="panel-cuerpo">
+    <div class="panel-izq">
+      <div class="tp-marco"><div class="tp" id="tp"></div></div>
+      <div class="leyenda">
+        <span><i style="background:var(--cat)"></i>Metal marcado</span>
+        <span><i style="background:var(--ani)"></i>No metal marcado</span>
+        <span><i style="box-shadow:inset 0 0 0 2px #c77a46"></i>Puede salir, sin marcar</span>
+        <span><i style="background:#dfe2ff"></i>H y O, siempre</span>
+        <span><i style="background:#262a62"></i>No sale en ningún compuesto</span>
+      </div>
+      <div class="aniones" id="aniones"><b>Aniones que salen con tu selección</b><div id="aniones-l"></div></div>
+    </div>
+    <aside class="resumen">
+      <h3>Con tu selección salen</h3>
+      <div id="resumen-filas"></div>
+      <div class="total" id="resumen-total"></div>
+    </aside>
+  </div>
+  <div class="pie-panel"><p>La selección viaja en el enlace para tu clase y en la hoja imprimible.</p><button type="button" class="btn osc" id="el-cancelar">Cancelar</button><button type="button" class="btn pri" id="el-aplicar">Aplicar</button></div>
 </dialog>
 
 <script src="js/datos.js"></script>
 <script src="js/motor.js"></script>
+<script src="js/datos-ternarios.js"></script>
+<script src="js/motor-ternarios.js"></script>
 <script src="js/piezas.js"></script>
 <script src="js/app.js"></script>
+<script src="js/hoja.js"></script>
 <script src="js/sello.js" data-contenedor="body" data-esquina="bl"></script>
 </body>
 </html>

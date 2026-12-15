@@ -1,16 +1,27 @@
-// Interfaz del Entrenador de formulación: Practicar, Reto y Clase.
+// Interfaz del Entrenador de formulación: Practicar, Reto, Clase y Hoja.
 (function () {
   'use strict';
-  var D = window.DATOS, M = window.MOTOR, P = window.PIEZAS, E = D.ELEMENTOS;
+  var D = window.DATOS, M = window.MOTOR, T = window.MOTOR_T, P = window.PIEZAS, E = D.ELEMENTOS;
   var $ = function (id) { return document.getElementById(id); };
   var tactil = window.matchMedia('(pointer: coarse)').matches;
   var CLAVE = 'entrenador-formulacion-v1';
-  var INFO = D.COMPUESTOS.map(M.analizar);
-  var FAM = {}; D.FAMILIAS.forEach(function (f) { FAM[f.id] = f.n; });
+  // Binarios (fase 1) y ternarios (fase 2) en una sola lista; cada uno sabe qué motor lo corrige.
+  var INFO = D.COMPUESTOS.map(function (c) {
+    var i = M.analizar(c);
+    if (!i.els) { i.els = i.an === i.cat ? [i.cat] : [i.cat, i.an]; i.fHTML = M.formulaHTML(i.atomos); i.fTxt = M.formulaTxt(i.atomos); }
+    return i;
+  }).concat(D.TERNARIOS.map(T.analizar));
+  function MOT(info) { return info.ter ? T : M; }
+  var FAM = {}, GRUPO = {}; D.FAMILIAS.forEach(function (f) { FAM[f.id] = f.n; GRUPO[f.id] = f.grupo; });
+  var CURSO = {}; D.GRUPOS.forEach(function (g) { CURSO[g.id] = g.curso; });
+  // Elementos que salen en algún compuesto; H y O van siempre.
+  var BANCO = {}; INFO.forEach(function (i) { i.els.forEach(function (s) { BANCO[s] = 1; }); });
+  var FIJOS = { H: 1, O: 1 };
+  var NO_METAL = { H: 1, He: 1, B: 1, C: 1, N: 1, O: 1, F: 1, Ne: 1, Si: 1, P: 1, S: 1, Cl: 1, Ar: 1, As: 1, Se: 1, Br: 1, Kr: 1, Te: 1, I: 1, Xe: 1, At: 1, Rn: 1, Ge: 1, Sb: 1 };
   var COLORES_EQ = ['#ff9f8a', '#ffd36b', '#7fe3bd', '#c3b5ff', '#8fd3ff', '#ffb3de'];
 
   // ---------- Estado guardado ----------
-  var G = { racha: 0, mejor: 0, dom: {}, repaso: [], n: 1, sentido: 'formular', familias: ['oxidos', 'peroxidos', 'hidrurosM', 'hidrogenoNM', 'sales'], antigua: false, mejorReto: null };
+  var G = { racha: 0, mejor: 0, dom: {}, repaso: [], n: 1, sentido: 'formular', familias: ['hidroxidos', 'oxoacidos', 'oxisales', 'salesAcidas'], antigua: false, mejorReto: null, el: null, binAbierto: false };
   try { var g = JSON.parse(localStorage.getItem(CLAVE)); if (g) for (var k in g) G[k] = g[k]; } catch (e) { /* sin almacenamiento */ }
   var q = new URLSearchParams(location.search);
   if (q.get('familias')) {
@@ -19,6 +30,12 @@
   }
   if (/^(formular|nombrar|ambos)$/.test(q.get('sentido') || '')) G.sentido = q.get('sentido');
   if (q.get('antigua')) G.antigua = q.get('antigua') === '1';
+  var elProfe = false;
+  if (q.get('el')) {
+    var els = q.get('el').split(',').filter(function (x) { return BANCO[x] && !FIJOS[x]; });
+    G.el = els; elProfe = true;
+  }
+  if (G.el) G.el = G.el.filter(function (x) { return BANCO[x]; });
   function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(G)); } catch (e) { /* nada */ } }
 
   var modo = 'practicar', ej = null, recientes = [], R = null, C = null;
@@ -29,10 +46,22 @@
   function plural(n, s, p) { return n + ' ' + (n === 1 ? s : p); }
   function mmss(ms) { var s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
   function norm(s) { return M.sinTildes(String(s).toLowerCase().replace(/\s+/g, ' ').trim()); }
-  function etiquetaNombre(n) { return n.tipo === 'prefijos' ? 'con prefijos' : n.tipo === 'especial' ? n.t.toLowerCase() : n.t === 'Nombre' ? '' : n.t.replace(' (Stock)', '').toLowerCase(); }
+  function etiquetaNombre(n) {
+    if (n.tipo === 'trad') return 'tradicional, admitida';
+    if (n.tipo === 'hidrogeno') return 'nomenclatura de hidrógeno';
+    return n.tipo === 'prefijos' ? 'con prefijos' : n.tipo === 'especial' ? n.t.toLowerCase() : n.t === 'Nombre' ? '' : n.t.replace(' (Stock)', '').toLowerCase();
+  }
 
   // ---------- Elegir ejercicio ----------
-  function pool() { return INFO.filter(function (i) { return G.familias.indexOf(i.fam) >= 0; }); }
+  function permitido(i, sel) {
+    sel = sel === undefined ? G.el : sel;
+    if (!sel) return true;
+    return i.els.every(function (x) { return FIJOS[x] || sel.indexOf(x) >= 0; });
+  }
+  function pool() {
+    var l = INFO.filter(function (i) { return G.familias.indexOf(i.fam) >= 0 && permitido(i); });
+    return l.length ? l : INFO.filter(function (i) { return G.familias.indexOf(i.fam) >= 0; });
+  }
   var forzado = q.get('ej');
   function elegir(conRepaso) {
     var lista = pool(), info = null;
@@ -60,8 +89,13 @@
     var x = { info: info, sentido: sentido, fallos: 0, seguidos: 0, resuelto: false, pista: false, verSol: false };
     if (sentido === 'formular') {
       var cand = [];
-      info.nombres.forEach(function (n) { cand.push(n); if (n.tipo !== 'especial') cand.push(n); });
+      info.nombres.forEach(function (n) {
+        cand.push(n);
+        if (n.tipo !== 'especial' && n.tipo !== 'hidrogeno') cand.push(n);
+        if (info.ter && (n.tipo === 'stock' || n.tipo === 'trad')) cand.push(n, n); // en ternarios, sobre todo el nombre de siempre
+      });
       var n = azar(cand), tq = q.get('tipo');
+      if (info.ter && info.fam === 'salesAcidas') n = info.nombres[0];
       if (tq && recientes.length === 1) n = cand.filter(function (c) { return c.tipo === tq; })[0] || n;
       x.tipo = n.tipo; x.enunciado = n.n;
     } else x.tipo = 'formula';
@@ -69,30 +103,73 @@
   }
 
   // ---------- Barra lateral ----------
+  function cuadrosDe(ids) {
+    var ult = [];
+    ids.forEach(function (id) { ult = ult.concat(G.dom[id] || []); });
+    ult = ult.slice(-5);
+    return { n: ult.filter(Boolean).length, todos: ult.length === 5 && ult.every(Boolean) };
+  }
+  function filaFamilia(nombre, on, dom, alPulsar, extra) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'familia' + (on ? '' : ' off') + (dom.todos ? ' domina' : '') + (extra && extra.cls ? ' ' + extra.cls : '');
+    b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', on === true ? 'true' : on === 'mixed' ? 'mixed' : 'false');
+    b.setAttribute('aria-label', nombre + ': ' + dom.n + ' de los últimos 5 a la primera');
+    var cuadros = ''; for (var i = 0; i < 5; i++) cuadros += '<i' + (i < dom.n ? ' class="si"' : '') + '></i>';
+    b.innerHTML = '<span class="check" aria-hidden="true">' + (on === 'mixed' ? '−' : '✓') + '</span><span class="nombre">' + nombre + (extra && extra.mas ? ' <small>' + extra.mas + '</small>' : '') + '</span><span class="dominio" aria-hidden="true">' + cuadros + '</span>';
+    b.onclick = alPulsar;
+    return b;
+  }
+  function cambioFamilias() { guardar(); pintarLado(); pintarTeclado(); reiniciarModo(); }
   function pintarLado() {
     var box = $('familias'); box.innerHTML = '';
-    D.FAMILIAS.forEach(function (f) {
-      var on = G.familias.indexOf(f.id) >= 0, dom = G.dom[f.id] || [];
-      var ult = dom.slice(-5), aciertos = ult.filter(Boolean).length;
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'familia' + (on ? '' : ' off') + (ult.length === 5 && aciertos === 5 ? ' domina' : '');
-      b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', on);
-      b.setAttribute('aria-label', f.n + ': ' + aciertos + ' de los últimos 5 a la primera');
-      var cuadros = ''; for (var i = 0; i < 5; i++) cuadros += '<i' + (i < aciertos ? ' class="si"' : '') + '></i>';
-      b.innerHTML = '<span class="check" aria-hidden="true">✓</span><span class="nombre">' + f.n + '</span><span class="dominio" aria-hidden="true">' + cuadros + '</span>';
-      b.onclick = function () {
-        var i = G.familias.indexOf(f.id);
-        if (i >= 0) { if (G.familias.length === 1) return; G.familias.splice(i, 1); } else G.familias.push(f.id);
-        guardar(); pintarLado(); pintarTeclado(); reiniciarModo();
-      };
-      box.appendChild(b);
+    D.GRUPOS.forEach(function (gr) {
+      var fams = D.FAMILIAS.filter(function (f) { return f.grupo === gr.id; });
+      var ids = fams.map(function (f) { return f.id; });
+      var marcadas = ids.filter(function (id) { return G.familias.indexOf(id) >= 0; });
+      var cab = document.createElement('div'); cab.className = 'grupo-fam';
+      cab.innerHTML = gr.n + ' <span>' + gr.curso + '</span>';
+      box.appendChild(cab);
+      var plegado = gr.id === 'binarios' && !G.binAbierto;
+      if (plegado) {
+        // Los seis binarios en una sola fila que se marca entera o se abre
+        var on = marcadas.length === ids.length ? true : marcadas.length ? 'mixed' : false;
+        var fila = filaFamilia(marcadas.length && marcadas.length < ids.length ? marcadas.length + ' de las ' + ids.length + ' familias' : 'Las ' + ids.length + ' familias', on, cuadrosDe(ids), function () {
+          if (on === true) { var resto = G.familias.filter(function (id) { return ids.indexOf(id) < 0; }); if (!resto.length) return; G.familias = resto; }
+          else ids.forEach(function (id) { if (G.familias.indexOf(id) < 0) G.familias.push(id); });
+          cambioFamilias();
+        }, { cls: 'plegada' });
+        box.appendChild(fila);
+        var abrir = document.createElement('button'); abrir.type = 'button'; abrir.className = 'abrir-grupo'; abrir.textContent = 'Elegir una a una';
+        abrir.onclick = function () { G.binAbierto = true; guardar(); pintarLado(); };
+        box.appendChild(abrir);
+        return;
+      }
+      fams.forEach(function (f) {
+        var on = G.familias.indexOf(f.id) >= 0;
+        box.appendChild(filaFamilia(f.n, on, cuadrosDe([f.id]), function () {
+          var i = G.familias.indexOf(f.id);
+          if (i >= 0) { if (G.familias.length === 1) return; G.familias.splice(i, 1); } else G.familias.push(f.id);
+          cambioFamilias();
+        }));
+      });
+      if (gr.id === 'binarios') {
+        var cerrar = document.createElement('button'); cerrar.type = 'button'; cerrar.className = 'abrir-grupo'; cerrar.textContent = 'Plegar los binarios';
+        cerrar.onclick = function () { G.binAbierto = false; guardar(); pintarLado(); };
+        box.appendChild(cerrar);
+      }
     });
+    var grupos = D.GRUPOS.filter(function (gr) { return G.familias.some(function (id) { return GRUPO[id] === gr.id; }); });
+    var cursoTxt = grupos.length === 2 ? '3.º y 4.º ESO' : grupos[0].curso;
+    var queTxt = grupos.length === 2 ? 'binarios y ternarios' : grupos[0].id === 'ternarios' ? 'compuestos ternarios' : 'compuestos binarios';
+    $('curso').innerHTML = cursoTxt + ' <span>' + queTxt + '</span>';
     document.querySelectorAll('#carril button').forEach(function (b) {
       b.setAttribute('aria-checked', b.dataset.s === G.sentido);
     });
     $('racha').textContent = G.racha; $('racha-chip-n').textContent = G.racha; $('mejor').textContent = G.mejor;
+    pintarMiniTabla();
   }
+  function cursoDe(fam) { return CURSO[GRUPO[fam]]; }
   document.querySelectorAll('#carril button').forEach(function (b) {
     b.onclick = function () { G.sentido = b.dataset.s; guardar(); pintarLado(); reiniciarModo(); };
   });
@@ -148,7 +225,7 @@
     $('p-fam').textContent = FAM[x.info.fam];
     contador();
     if (x.sentido === 'formular') { enun.className = 'enunciado'; enun.textContent = x.enunciado; }
-    else { enun.className = 'enunciado es-formula'; enun.innerHTML = M.formulaHTML(x.info.atomos); enun.setAttribute('aria-label', 'Nombra ' + M.formulaTxt(x.info.atomos)); }
+    else { enun.className = 'enunciado es-formula'; enun.innerHTML = x.info.fHTML; enun.setAttribute('aria-label', 'Nombra ' + x.info.fTxt); }
     if (x.sentido === 'formular') enun.removeAttribute('aria-label');
     resp.hidden = false;
     entrada.value = '';
@@ -157,7 +234,7 @@
     entrada.setAttribute('inputmode', f && tactil ? 'none' : 'text');
     entrada.placeholder = f ? '' : 'Escribe el nombre';
     $('entrada-lbl').textContent = f ? 'Fórmula de ' + x.enunciado : 'Nombre del compuesto';
-    $('ayuda').innerHTML = f ? 'Escribe Fe2O3:<br>los números bajan solos' : '';
+    $('ayuda').innerHTML = f ? (x.info.ter ? 'Escribe Ca(OH)2:<br>los números bajan solos' : 'Escribe Fe2O3:<br>los números bajan solos') : '';
     estadoRespuesta('', '');
     pintarEntrada();
     $('banda').className = 'banda'; $('banda').innerHTML = '';
@@ -173,7 +250,7 @@
 
   entrada.addEventListener('input', function () {
     if (ej && ej.sentido === 'formular') {
-      var limpio = entrada.value.replace(/[^A-Za-z0-9₀-₉]/g, '');
+      var limpio = entrada.value.replace(/[^A-Za-z0-9₀-₉()]/g, '');
       if (limpio !== entrada.value) entrada.value = limpio;
     }
     tocar();
@@ -186,7 +263,7 @@
   });
   resp.addEventListener('click', function () { if (!entrada.readOnly) entrada.focus(); });
   document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Enter' || modo === 'clase' || document.activeElement === entrada) return;
+    if (e.key !== 'Enter' || modo === 'clase' || modo === 'hoja' || document.activeElement === entrada || $('panel-el').open || $('ajustes').open) return;
     if (document.activeElement && /BUTTON|INPUT|A/.test(document.activeElement.tagName)) return;
     var b = $('b-principal'); if (b) { e.preventDefault(); b.click(); }
   });
@@ -199,6 +276,12 @@
     }
   }
 
+  // Corrige con el motor que toca. En los binarios no hay grupos: unos paréntesis no tienen sentido.
+  function corregir(info, v, op) {
+    if (ej.sentido !== 'formular') return MOT(info).corregirNombre(info, v, op);
+    if (!info.ter && /[()]/.test(v)) return { estado: 'bad', tit: 'Aquí no hacen falta paréntesis', linea: 'Los paréntesis encierran un grupo de átomos que se repite, como (OH) o (SO<sub>4</sub>). En los binarios no hay grupos.' };
+    return MOT(info).corregirFormula(info, v, ej.tipo, op);
+  }
   function otrosNombres(usado) {
     var u = norm(usado || '');
     return ej.info.nombres.filter(function (n) { return norm(n.n) !== u; }).slice(0, 2)
@@ -210,7 +293,7 @@
     var v = entrada.value.trim();
     if (!v) { resp.animate && resp.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 220 }); if (!entrada.readOnly) entrada.focus(); return; }
     var op = { antiguaVerde: G.antigua };
-    var r = ej.sentido === 'formular' ? M.corregirFormula(ej.info, v, ej.tipo, op) : M.corregirNombre(ej.info, v, op);
+    var r = corregir(ej.info, v, op);
     var primera = ej.fallos === 0 && !ej.verSol;
     var curio = ej.info.c ? linea('◆ ' + ej.info.c, 'curio') : '';
     var notas = (r.notas || []).map(function (n) { return linea(n, 'nota'); }).join('');
@@ -247,12 +330,12 @@
     guardar();
   }
   function solucionTxt() {
-    return ej.sentido === 'formular' ? M.formulaHTML(ej.info.atomos) : ej.info.nombres.map(function (n) { return n.n; }).join('</b> o <b>');
+    return ej.sentido === 'formular' ? ej.info.fHTML : ej.info.nombres.map(function (n) { return n.n; }).join('</b> o <b>');
   }
   function despuesDeResolver() {
     $('teclado').hidden = true;
     if (modo === 'reto') { acciones([['Siguiente →<span class="tecla-k">⏎</span>', 'pri', siguiente, true, 'b-principal']]); return; }
-    var k = ej.info.cargas ? '<span class="k">las cargas</span>' : '';
+    var k = ej.info.tipo === 'acido' ? '<span class="k">el número de oxidación</span>' : ej.info.cargas ? '<span class="k">las cargas</span>' : '';
     acciones([['Ver por qué ' + k, 'ver', function () { if ($('porque').hidden) abrirPorque(null); else cerrarPorque(); }], ['Siguiente →<span class="tecla-k">⏎</span>', 'pri', siguiente, true, 'b-principal']]);
     $('b-principal').focus({ preventScroll: true });
   }
@@ -263,19 +346,23 @@
   }
   function pista() {
     if (!ej || ej.resuelto) return;
-    ej.pista = true;
-    banda('pista', '?', 'Pista', [linea(M.pista(ej.info, ej))]);
+    ej.pista = true; ej.nPistas = (ej.nPistas || 0) + 1;
+    banda('pista', '?', ej.nPistas > 1 ? 'Otra pista' : 'Pista', [linea(MOT(ej.info).pista(ej.info, ej))]);
     if (!entrada.readOnly) entrada.focus();
   }
   function verSolucion() {
     if (ej.fallos === 0) { marcarRacha(false); marcarDominio(ej.info.fam, false); aRepaso(ej.info.f); }
     ej.verSol = true; ej.resuelto = true;
-    var usuario = ej.sentido === 'formular' ? M.leerFormula(entrada.value).atomos : null;
+    var usuario = null;
+    if (ej.sentido === 'formular' && entrada.value.trim()) {
+      if (ej.info.ter) { var ru = corregir(ej.info, entrada.value, {}); usuario = ru && ru.usuario; }
+      else usuario = M.leerFormula(entrada.value).atomos;
+    }
     if (ej.sentido === 'formular') { entrada.value = ej.info.f; pintarEntrada(); }
     else entrada.value = ej.info.nombres[0].n;
     estadoRespuesta('sol', '');
     $('teclado').hidden = true;
-    var l = ej.sentido === 'formular' ? 'Se escribe <b>' + M.formulaHTML(ej.info.atomos) + '</b>.' : 'Vale cualquiera de estos: <b>' + solucionTxt() + '</b>.';
+    var l = ej.sentido === 'formular' ? 'Se escribe <b>' + ej.info.fHTML + '</b>.' : 'Vale cualquiera de estos: <b>' + solucionTxt() + '</b>.';
     banda('sol', 'i', 'La solución', [linea(l), linea('Volverá a salir dentro de unos ejercicios.', 'nota')]);
     acciones([['Siguiente →<span class="tecla-k">⏎</span>', 'pri', siguiente, true, 'b-principal']]);
     abrirPorque(usuario);
@@ -311,7 +398,79 @@
     div.insertAdjacentHTML('beforeend', '<div class="suma ' + (tot === 0 ? 'bien' : 'mal') + '">' + txt + '</div>');
     return div;
   }
+  // ---------- Ver por qué de los ternarios: escalera del ácido (o número de oxidación) y piezas ----------
+  var FLECHA = '<svg width="16" height="20" viewBox="0 0 16 20" aria-hidden="true"><path d="M8 1v15M2 11l6 6 6-6" fill="none" stroke="#ff9b54" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function conH(f) { // H2CO3 → <span class="h">H2</span>CO3, para que se vea qué H salen
+    var m = /^(H\d*)([A-Z].*)$/.exec(f);
+    return m ? '<span class="h">' + T.fHTML(m[1]) + '</span>' + T.fHTML(m[2]) : T.fHTML(f);
+  }
+  function montajeT(info, x, y, titulo, fH, nota) {
+    var cfg = T.piezas(info, x, y);
+    var totC = cfg.cat.n * cfg.cat.k, totA = cfg.an.n * cfg.an.k;
+    if (x % 1 || y % 1 || totC > 12 || totA > 12 || x < 1 || y < 1) return null;
+    var div = document.createElement('div');
+    div.className = 'montaje';
+    div.innerHTML = '<div class="cab"><span>' + titulo + '</span><b>' + fH + '</b></div>';
+    var tot = totC - totA;
+    cfg.W = 300; cfg.uMax = 100; cfg.hMax = 58;
+    cfg.aria = plural(x, 'pieza', 'piezas') + ' de ' + (info.tipo === 'acido' ? 'H+' : E[info.cat].n) + ' sobre ' + plural(y, 'pieza', 'piezas') + ' de ' + D.ANIONES[info.an].n + (tot === 0 ? ': encajan' : ': no encajan');
+    div.appendChild(P.montaje(cfg));
+    var txt = '+' + totC + ' − ' + totA + ' = ' + (tot === 0 ? '0 · encaja' : (tot > 0 ? '+' + tot : '−' + (-tot)) + ' · ' +
+      (tot < 0 ? (tot === -1 ? 'queda un hueco' : 'quedan ' + (-tot) + ' huecos') : (tot === 1 ? 'sobra un saliente' : 'sobran ' + tot + ' salientes')));
+    div.insertAdjacentHTML('beforeend', '<div class="suma ' + (tot === 0 ? 'bien' : 'mal') + '">' + txt + '</div>' + (nota ? '<div class="grupo-nota">' + nota + '</div>' : ''));
+    return div;
+  }
+  function pasoUno(info, x) {
+    var h = '<p class="paso-t">' + x.titulo + '</p>';
+    if (x.grupo) {
+      // El grupo hidróxido dibujado: un O y un H unidos, con su carga
+      h += '<div class="escalera grupo-oh"><svg viewBox="0 0 220 92" width="220" height="92" role="img" aria-label="Grupo hidróxido: un oxígeno y un hidrógeno unidos, carga menos uno">' +
+        '<rect x="20" y="8" width="150" height="76" rx="38" fill="rgba(88,185,255,.12)" stroke="#58b9ff" stroke-width="2" stroke-dasharray="5 4"/>' +
+        '<line x1="78" y1="46" x2="122" y2="46" stroke="#eef0ff" stroke-width="5" stroke-linecap="round"/>' +
+        '<circle cx="70" cy="46" r="26" fill="#ff6b6b" stroke="#0d0f2e" stroke-width="2.5"/><circle cx="62" cy="37" r="7" fill="rgba(255,255,255,.45)"/>' +
+        '<text x="70" y="55" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="26" font-weight="600" fill="#3a0d0d">O</text>' +
+        '<circle cx="130" cy="46" r="17" fill="#f4f5ff" stroke="#0d0f2e" stroke-width="2.5"/><circle cx="125" cy="40" r="4.5" fill="#fff"/>' +
+        '<text x="130" y="53" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="19" font-weight="600" fill="#24203f">H</text>' +
+        '<text x="186" y="36" font-family="Fredoka, sans-serif" font-size="26" font-weight="600" fill="#58b9ff">−</text></svg>' +
+        '<div class="oh-txt"><b>OH<sup>−</sup></b> hidróxido</div></div>';
+    } else {
+      h += '<div class="escalera">';
+      x.escalera.forEach(function (p, i) {
+        if (i && info.tipo !== 'acido') h += '<div class="flecha-h">' + FLECHA + (i === 1 ? 'sale un H⁺' : 'sale otro H⁺') + '</div>';
+        var f = info.tipo === 'acido' ? conH(p.f) : conH(p.f) + (p.q ? '<sup>' + M.cargaTxt(p.q) + '</sup>' : '');
+        var nom = p.n;
+        if (p.on && /^(di)?hidrogeno/.test(p.n)) nom = p.n.replace(/^((di)?hidrogeno)/, '<b>$1</b>');
+        else if (p.on) nom = '<b>' + p.n + '</b>';
+        h += '<div class="esc' + (p.on ? ' on' : '') + (p.oxTxt ? ' con-ox' : '') + '"><span class="f">' + f + '</span><span class="n">' + nom + (p.on && p.queda ? '<br><small>' + p.queda + '</small>' : '') + '</span>' + (p.oxTxt ? '<span class="ox">' + p.oxTxt + '</span>' : '') + '</div>';
+      });
+      h += '</div>';
+    }
+    return '<div class="paso1">' + h + '<div class="regla">' + x.regla + '</div></div>';
+  }
+  function contenidoPorQueT(info, usuario, compacto) {
+    var x = T.porQue(info), frag = document.createElement('div');
+    var sub = info.tipo === 'acido' ? 'El H y el O fijan el número de oxidación del ' + info.X + '; de ahí sale el nombre.' :
+      info.tipo === 'hidroxido' ? 'El grupo OH<sup>−</sup> viaja junto; después, las cargas tienen que encajar.' : 'Primero el anión sale del ácido; después, las cargas tienen que encajar.';
+    if (!compacto) frag.insertAdjacentHTML('beforeend', '<h2>Ver por qué <span>' + sub + '</span><em class="modelo">Modelo para contar cargas</em></h2>');
+    var rej = document.createElement('div'); rej.className = 'porque-rej';
+    rej.innerHTML = pasoUno(info, x);
+    var mu = null;
+    if (usuario && usuario.an === info.an && usuario.cat === info.cat && !(usuario.a === info.a && usuario.b === info.b))
+      mu = montajeT(info, usuario.a, usuario.b, 'Tu fórmula', T.fHTML(T.canon(T.leer(usuario.cat + (usuario.a > 1 ? usuario.a : '') + (usuario.b > 1 ? '(' + usuario.an + ')' + usuario.b : usuario.an)).items)));
+    if (mu) rej.appendChild(mu);
+    var mb = montajeT(info, info.a, info.b, mu ? 'Carga cero' : 'Así encaja', info.fHTML, x.nota);
+    if (mb) rej.appendChild(mb);
+    if (!mu) {
+      var lado = document.createElement('div'); lado.className = 'montaje texto-pq';
+      lado.innerHTML = (x.lee.length ? '<div class="cab"><span>Nomenclatura de hidrógeno</span></div><div class="lee">' + x.lee.map(function (l) { return '<span>' + l.txt + ' → <b>' + l.sig + '</b></span>'; }).join('') + '</div>' : '') +
+        '<div class="clave">' + x.clave + '</div>';
+      rej.appendChild(lado);
+    }
+    frag.appendChild(rej);
+    return frag;
+  }
   function contenidoPorQue(info, usuario, compacto) {
+    if (info.ter) return contenidoPorQueT(info, usuario, compacto);
     var x = M.porQue(info), frag = document.createElement('div');
     var sub = '';
     if (info.cargas) {
@@ -341,6 +500,8 @@
     var p = $('porque');
     p.innerHTML = '';
     p.appendChild(contenidoPorQue(ej.info, usuario));
+    p.classList.toggle('f2', !!ej.info.ter);
+    $('tarjeta').classList.toggle('f2', !!ej.info.ter);
     p.hidden = false;
     document.body.classList.add('con-porque');
     if (window.innerWidth <= 760) setTimeout(function () { p.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 50);
@@ -351,15 +512,17 @@
   var RELLENO = ['H', 'Na', 'K', 'Ca', 'Mg', 'Al', 'Fe', 'Cu', 'Zn', 'Pb', 'Ag', 'O', 'S', 'N', 'C', 'Cl', 'Br', 'I'];
   function pintarTeclado() {
     var cuenta = {};
-    pool().forEach(function (i) { [i.cat, i.an].forEach(function (s) { cuenta[s] = (cuenta[s] || 0) + 1; }); });
+    pool().forEach(function (i) { i.els.forEach(function (s) { cuenta[s] = (cuenta[s] || 0) + 1; }); });
     var lista = Object.keys(cuenta).sort(function (a, b) { return cuenta[b] - cuenta[a]; }).slice(0, 17);
-    RELLENO.forEach(function (s) { if (lista.length < 17 && lista.indexOf(s) < 0) lista.push(s); });
+    RELLENO.forEach(function (s) { if (lista.length < 17 && lista.indexOf(s) < 0 && permitido({ els: [s] })) lista.push(s); });
     var esCat = function (s) { return E[s].metal || s === 'H'; };
     var orden = Object.keys(E);
     lista.sort(function (a, b) { return (esCat(b) - esCat(a)) || orden.indexOf(a) - orden.indexOf(b); });
     var h = lista.map(function (s) { return '<button type="button" class="tecla ' + (esCat(s) ? 'cat' : 'ani') + '" data-t="' + s + '">' + s + '</button>'; }).join('');
     $('teclas-el').innerHTML = h + '<button type="button" class="tecla mas" data-t="tabla">Tabla</button>';
-    var n = ''; for (var i = 2; i <= 7; i++) n += '<button type="button" class="tecla num" data-t="' + i + '">' + i + '</button>';
+    // «(», «)» y «OH» siempre a mano, también en los binarios (la mesa lo pidió así)
+    var n = '<button type="button" class="tecla grupo" data-t="OH">OH</button><button type="button" class="tecla par" data-t="(">(</button><button type="button" class="tecla par" data-t=")">)</button>';
+    for (var i = 2; i <= 7; i++) n += '<button type="button" class="tecla num" data-t="' + i + '">' + i + '</button>';
     $('teclas-num').innerHTML = n + '<button type="button" class="tecla mas" data-t="borrar" aria-label="Borrar">⌫</button>';
   }
   function teclear(t) {
@@ -373,7 +536,6 @@
   function abrirTabla() {
     var r = $('rejilla-tabla');
     if (!r.children.length) {
-      var NO_METAL = { H: 1, He: 1, B: 1, C: 1, N: 1, O: 1, F: 1, Ne: 1, Si: 1, P: 1, S: 1, Cl: 1, Ar: 1, As: 1, Se: 1, Br: 1, Kr: 1, Te: 1, I: 1, Xe: 1, At: 1, Rn: 1, Ge: 1, Sb: 1 };
       D.TABLA.forEach(function (t) {
         var b = document.createElement('button');
         b.type = 'button'; b.textContent = t[0]; b.dataset.t = t[0];
@@ -408,8 +570,8 @@
     $('enunciado').className = 'enunciado'; $('enunciado').textContent = R.aciertos === 10 ? '¡Reto perfecto!' : 'Fin del reto';
     resp.hidden = true; $('teclado').hidden = true; cerrarPorque();
     var lis = R.fallos.map(function (x) {
-      var preg = x.sentido === 'formular' ? esc(x.enunciado) : M.formulaHTML(x.info.atomos);
-      var sol = x.sentido === 'formular' ? M.formulaHTML(x.info.atomos) : x.info.nombres[0].n;
+      var preg = x.sentido === 'formular' ? esc(x.enunciado) : x.info.fHTML;
+      var sol = x.sentido === 'formular' ? x.info.fHTML : x.info.nombres[0].n;
       return '<li><span>' + preg + '</span><span>' + sol + '</span></li>';
     }).join('');
     $('banda').className = 'banda final-wrap'; $('banda').style.display = 'block';
@@ -435,7 +597,7 @@
   function nombresClase(x) {
     if (x.sentido === 'nombrar') return x.info.nombres.slice(0, 2).map(function (n) { return [n.t, n.n]; });
     var otro = x.info.nombres.filter(function (n) { return n.n !== x.enunciado; })[0];
-    var l = [['Fórmula', M.formulaHTML(x.info.atomos)]];
+    var l = [['Fórmula', x.info.fHTML]];
     if (otro) l.push(['También se llama', otro.n]);
     return l;
   }
@@ -443,10 +605,10 @@
     var x = C.ej, pg = $('c-pregunta');
     $('c-sentido').textContent = x.sentido === 'formular' ? 'FORMULA' : 'NOMBRA';
     $('c-fam').hidden = false;
-    $('c-fam').textContent = FAM[x.info.fam] + ' · 3.º ESO';
+    $('c-fam').textContent = FAM[x.info.fam] + ' · ' + cursoDe(x.info.fam);
     $('c-contador').textContent = 'Pregunta ' + C.n + ' de ' + C.total;
     if (x.sentido === 'formular') { pg.className = 'formula-gigante nombre'; pg.textContent = x.enunciado; }
-    else { pg.className = 'formula-gigante'; pg.innerHTML = M.formulaHTML(x.info.atomos); }
+    else { pg.className = 'formula-gigante'; pg.innerHTML = x.info.fHTML; }
     $('c-nombres').innerHTML = nombresClase(x).map(function (n) {
       return '<div class="nombre-sol' + (C.destapado ? '' : ' tapado') + '"><small>' + n[0] + '</small><span>' + (C.destapado ? n[1] : '? ? ?') + '</span></div>';
     }).join('');
@@ -456,8 +618,16 @@
     else {
       pq.insertAdjacentHTML('beforeend', '<h2>' + (x.info.cargas ? 'Por qué: las cargas se anulan' : 'Por qué') + '</h2>');
       var cuerpo = document.createElement('div'); cuerpo.className = 'cuerpo-pq';
-      var px = M.porQue(x.info);
-      if (x.info.cargas) {
+      var px = x.info.ter ? null : M.porQue(x.info);
+      if (x.info.ter) {
+        var cfg = T.piezas(x.info, x.info.a, x.info.b), tt = cfg.cat.n * cfg.cat.k;
+        cfg.W = 330; cfg.uMax = 110; cfg.hMax = 80; cfg.aria = 'Las piezas encajan: carga cero';
+        cuerpo.appendChild(P.montaje(cfg));
+        cuerpo.insertAdjacentHTML('beforeend', '<div class="suma bien" style="font-size:28px">+' + tt + ' − ' + tt + ' = 0</div>');
+        var tx = T.porQue(x.info);
+        if (tx.nota) cuerpo.insertAdjacentHTML('beforeend', '<div class="grupo-nota">' + tx.nota + '</div>');
+        else if (x.info.tipo === 'acido') cuerpo.insertAdjacentHTML('beforeend', '<div class="grupo-nota">' + tx.clave.replace(/ Es una molécula.*$/, '') + '</div>');
+      } else if (x.info.cargas) {
         var info = x.info;
         cuerpo.appendChild(P.montaje({
           W: 330, uMax: 64, hMax: 88, aria: 'Las piezas encajan: carga cero',
@@ -546,6 +716,8 @@
     $('vista-practica').hidden = m === 'clase';
     $('vista-clase').hidden = m !== 'clase';
     document.body.classList.toggle('en-clase', m === 'clase');
+    document.body.classList.toggle('en-hoja', m === 'hoja');
+    $('hoja-vista').hidden = m !== 'hoja';
     $('banda').style.display = '';
     if (m !== 'reto') { clearInterval(relojReto); R = null; }
     if (m !== 'clase') pararRelojSiHay();
@@ -555,14 +727,149 @@
   function reiniciarModo() {
     if (modo === 'practicar') { ej = elegir(true); pintarEjercicio(); }
     else if (modo === 'reto') { $('banda').style.display = ''; empezarReto(); }
+    else if (modo === 'hoja') { cerrarPorque(); if (window.HOJA) window.HOJA.pintar(); }
     else empezarClase(false);
   }
   document.querySelectorAll('.pestanas button').forEach(function (b) { b.onclick = function () { cambiarModo(b.dataset.m); }; });
 
+
+  // ---------- Elementos que pueden salir (tabla periódica de Ajustes) ----------
+  var FILAS = [
+    'H . . . . . . . . . . . . . . . . He', 'Li Be . . . . . . . . . . B C N O F Ne', 'Na Mg . . . . . . . . . . Al Si P S Cl Ar',
+    'K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr', 'Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe',
+    'Cs Ba La Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn', 'Fr Ra Ac Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'
+  ].map(function (r) { return r.split(' '); });
+  var Z = {};
+  (function () {
+    var z = 1;
+    'H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La'.split(' ').forEach(function (s) { Z[s] = z++; });
+    z = 72; 'Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn'.split(' ').forEach(function (s) { Z[s] = z++; });
+    Z.Fr = 87; Z.Ra = 88; Z.Ac = 89;
+    z = 104; 'Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'.split(' ').forEach(function (s) { Z[s] = z++; });
+  })();
+  var ELEGIBLES = Object.keys(BANCO).filter(function (x) { return !FIJOS[x]; });
+  function claseCelda(x, sel) {
+    if (FIJOS[x]) return 'fijo';
+    if (!BANCO[x]) return 'nunca';
+    var on = !sel || sel.indexOf(x) >= 0;
+    return NO_METAL[x] ? (on ? 'n' : 'offn') : (on ? 'm' : 'offm');
+  }
+  function pintarMiniTabla() {
+    var h = '';
+    FILAS.forEach(function (r) {
+      r.forEach(function (x) {
+        if (x === '.') { h += '<i></i>'; return; }
+        var c = claseCelda(x, G.el);
+        h += '<i class="' + (c === 'fijo' ? 'fijo' : c === 'm' ? 'm' : c === 'n' ? 'n' : 'd') + '"></i>';
+      });
+    });
+    $('mini-tabla').innerHTML = h;
+    var n = G.el ? G.el.length : ELEGIBLES.length;
+    $('el-cuenta').innerHTML = G.el ? '<b>' + n + '</b> de ' + ELEGIBLES.length + ' elegidos' : '<b>Todos</b> (' + ELEGIBLES.length + ')';
+    $('el-tit').textContent = elProfe ? 'Elegidos por tu profe' : 'Elementos que pueden salir';
+  }
+  var SEL = null; // selección mientras el panel está abierto
+  var PRESETS = [
+    ['todos', function () { return ELEGIBLES.slice(); }],
+    ['eso', function () { return D.ELEGIDOS_ESO.filter(function (x) { return BANCO[x]; }); }],
+    ['ninguno', function () { return []; }]
+  ];
+  var SUMAS = {
+    alcalinos: ['Li', 'Na', 'K', 'Rb', 'Cs'], terreos: ['Be', 'Mg', 'Ca', 'Sr', 'Ba'], halogenos: ['F', 'Cl', 'Br', 'I'],
+    transicion: FILAS.slice(3).reduce(function (a, r) { return a.concat(r.slice(2, 12)); }, [])
+  };
+  function igual(a, b) { return a.length === b.length && a.every(function (x) { return b.indexOf(x) >= 0; }); }
+  function abrirElementos() {
+    SEL = (G.el || ELEGIBLES).slice();
+    pintarElementos();
+    var d = $('panel-el');
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  }
+  function pintarElementos(foco) {
+    var tp = '';
+    FILAS.forEach(function (r) {
+      r.forEach(function (x) {
+        if (x === '.') { tp += '<span class="c vacio"></span>'; return; }
+        var c = claseCelda(x, SEL), dis = c === 'fijo' || c === 'nunca';
+        var est = c === 'fijo' ? ', siempre' : c === 'nunca' ? ', no sale en ningún compuesto' : '';
+        tp += '<button type="button" class="c ' + c + '" data-el="' + x + '"' + (dis ? ' disabled' : ' aria-pressed="' + (c === 'm' || c === 'n') + '"') +
+          ' aria-label="' + (E[x] ? E[x].n : x) + est + '"><small>' + Z[x] + '</small>' + x + '</button>';
+      });
+    });
+    $('tp').innerHTML = tp;
+    if (foco) { var f = $('tp').querySelector('[data-el="' + foco + '"]'); if (f) f.focus(); }
+    // Presets
+    document.querySelectorAll('#presets [data-p]').forEach(function (b) {
+      var p = PRESETS.filter(function (x) { return x[0] === b.dataset.p; })[0];
+      b.classList.toggle('on', !!p && igual(p[1](), SEL));
+    });
+    $('preset-todos').textContent = 'Todos (' + ELEGIBLES.length + ')';
+    // Resumen por familia
+    var res = '', aviso = '', total = 0, peor = null;
+    D.GRUPOS.forEach(function (gr) {
+      res += '<div class="grupo-fam">' + gr.n + ' · ' + gr.curso + '</div>';
+      D.FAMILIAS.filter(function (f) { return f.grupo === gr.id; }).forEach(function (f) {
+        var on = G.familias.indexOf(f.id) >= 0;
+        var l = INFO.filter(function (i) { return i.fam === f.id && permitido(i, SEL); });
+        if (on) total += l.length;
+        var cls = !on ? 'off' : l.length < 6 ? 'cero' : '';
+        res += '<div class="rfila ' + cls + '"><span>' + f.n + '</span><b>' + l.length + '</b></div>';
+        if (on && l.length < 6 && (peor === null || l.length < peor)) {
+          peor = l.length;
+          // ¿Qué elementos sin marcar darían más compuestos de esa familia?
+          var cuenta = {};
+          INFO.forEach(function (i) {
+            if (i.fam !== f.id || permitido(i, SEL)) return;
+            var faltan = i.els.filter(function (x) { return !FIJOS[x] && SEL.indexOf(x) < 0; });
+            if (faltan.length === 1) cuenta[faltan[0]] = (cuenta[faltan[0]] || 0) + 1;
+          });
+          var mejores = Object.keys(cuenta).sort(function (a, b) { return cuenta[b] - cuenta[a]; }).slice(0, 2);
+          aviso = '<div class="aviso-cero"><b>' + f.n + ': ' + (l.length ? 'solo ' + l.length : 'ninguno') + '.</b> ' +
+            (l.length ? 'Se repetirán mucho en un reto de 10. ' : '') + (mejores.length ? 'Marca ' + mejores.join(' o ') + ', o desmarca la familia.' : 'Desmarca la familia.') + '</div>';
+        }
+      });
+    });
+    $('resumen-filas').innerHTML = res + aviso;
+    $('resumen-total').innerHTML = '<b>' + total + '</b>' + (total === 1 ? 'compuesto distinto' : 'compuestos distintos') + ' <span>en tus familias</span>';
+    $('el-aplicar').disabled = total === 0;
+    // Aniones que salen
+    var vistos = {}, an = [];
+    INFO.forEach(function (i) {
+      if (!i.ter || G.familias.indexOf(i.fam) < 0 || !permitido(i, SEL) || i.tipo === 'acido') return;
+      if (!vistos[i.an]) { vistos[i.an] = 1; an.push(i.an); }
+    });
+    var orden = Object.keys(D.ANIONES);
+    an.sort(function (a, b) { return orden.indexOf(a) - orden.indexOf(b); });
+    $('aniones').hidden = !an.length;
+    $('aniones-l').innerHTML = an.map(function (k) { return '<span>' + T.ionAn(k) + ' <small>' + D.ANIONES[k].n + '</small></span>'; }).join('');
+  }
+  $('tp').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-el]'); if (!b || b.disabled) return;
+    var x = b.dataset.el, i = SEL.indexOf(x);
+    if (i >= 0) SEL.splice(i, 1); else SEL.push(x);
+    pintarElementos(x);
+  });
+  $('presets').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.p) SEL = PRESETS.filter(function (x) { return x[0] === b.dataset.p; })[0][1]();
+    else if (b.dataset.suma) SUMAS[b.dataset.suma].forEach(function (x) { if (BANCO[x] && SEL.indexOf(x) < 0) SEL.push(x); });
+    pintarElementos();
+  });
+  $('el-cancelar').onclick = function () { $('panel-el').close(); };
+  $('el-cerrar').onclick = function () { $('panel-el').close(); };
+  $('el-aplicar').onclick = function () {
+    G.el = igual(SEL, ELEGIBLES) ? null : SEL.slice();
+    elProfe = false;
+    $('panel-el').close();
+    guardar(); pintarLado(); pintarTeclado(); reiniciarModo();
+  };
+  $('el-cambiar').onclick = abrirElementos;
+  $('aj-elementos').onclick = function () { dlg.close(); abrirElementos(); };
+
   // ---------- Ajustes ----------
   var dlg = $('ajustes');
   function enlaceClase() {
-    var u = location.origin + location.pathname + '?familias=' + G.familias.join(',') + '&sentido=' + G.sentido + (G.antigua ? '&antigua=1' : '');
+    var u = location.origin + location.pathname + '?familias=' + G.familias.join(',') + '&sentido=' + G.sentido + (G.antigua ? '&antigua=1' : '') + (G.el ? '&el=' + G.el.join(',') : '');
     return location.protocol === 'file:' ? 'https://…/?' + u.split('?')[1] : u;
   }
   $('btn-ajustes').onclick = function () {
@@ -589,5 +896,9 @@
   // ---------- Arranque ----------
   pintarLado();
   pintarTeclado();
-  cambiarModo(/^(reto|clase)$/.test(q.get('modo') || '') ? q.get('modo') : 'practicar');
+  window.__inorg = { G: G, INFO: INFO, FAM: FAM, GRUPO: GRUPO, CURSO: CURSO, pool: pool, esc: esc, q: q, enlaceClase: function () { return enlaceClase(); } };
+  var m0 = /^(reto|clase|hoja)$/.test(q.get('modo') || '') ? q.get('modo') : 'practicar';
+  if ((m0 === 'clase' || m0 === 'hoja') && window.innerWidth <= 760) m0 = 'practicar';
+  window.__inorg.arrancar = function () { cambiarModo(m0); };
+  if (m0 !== 'hoja') window.__inorg.arrancar();
 })();

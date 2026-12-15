@@ -1,0 +1,233 @@
+// Datos de la fase 2 del Entrenador de formulación: compuestos ternarios (4.º ESO).
+// Hidróxidos, oxoácidos (lista cerrada), oxisales y sales ácidas. IUPAC 2005.
+(function (G) {
+  'use strict';
+  var D = G.DATOS;
+
+  // Aniones, por su fórmula sin carga. n: nombre; sis: nombre sistemático (de adición o de hidrógeno);
+  // alt: otras grafías válidas; amb: nombres antiguos que valen en ámbar; base: anión sin H del que sale.
+  // «diag»: no sale en el banco, solo sirve para reconocer lo que escribe el alumno.
+  var ANIONES = {
+    OH:    { q: -1, n: 'hidróxido' },
+    S:     { q: -2, n: 'sulfuro', diag: true },
+    HS:    { q: -1, n: 'hidrogenosulfuro', base: 'S', amb: ['bisulfuro', 'sulfuro ácido'] },
+    CO3:   { q: -2, n: 'carbonato', sis: 'trioxidocarbonato' },
+    HCO3:  { q: -1, n: 'hidrogenocarbonato', base: 'CO3', sis: 'hidrogeno(trioxidocarbonato)', amb: ['bicarbonato', 'carbonato ácido'] },
+    NO2:   { q: -1, n: 'nitrito', sis: 'dioxidonitrato' },
+    NO3:   { q: -1, n: 'nitrato', sis: 'trioxidonitrato' },
+    SO3:   { q: -2, n: 'sulfito', sis: 'trioxidosulfato' },
+    HSO3:  { q: -1, n: 'hidrogenosulfito', base: 'SO3', sis: 'hidrogeno(trioxidosulfato)', amb: ['bisulfito', 'sulfito ácido'] },
+    SO4:   { q: -2, n: 'sulfato', sis: 'tetraoxidosulfato' },
+    HSO4:  { q: -1, n: 'hidrogenosulfato', base: 'SO4', sis: 'hidrogeno(tetraoxidosulfato)', amb: ['bisulfato', 'sulfato ácido'] },
+    PO4:   { q: -3, n: 'fosfato', sis: 'tetraoxidofosfato', amb: ['ortofosfato'] },
+    HPO4:  { q: -2, n: 'hidrogenofosfato', base: 'PO4', sis: 'hidrogeno(tetraoxidofosfato)', amb: ['fosfato monoácido', 'fosfato ácido'] },
+    H2PO4: { q: -1, n: 'dihidrogenofosfato', base: 'PO4', sis: 'dihidrogeno(tetraoxidofosfato)', amb: ['fosfato diácido'] },
+    ClO:   { q: -1, n: 'hipoclorito', sis: 'oxidoclorato' },
+    ClO2:  { q: -1, n: 'clorito', sis: 'dioxidoclorato' },
+    ClO3:  { q: -1, n: 'clorato', sis: 'trioxidoclorato' },
+    ClO4:  { q: -1, n: 'perclorato', sis: 'tetraoxidoclorato' },
+    BrO:   { q: -1, n: 'hipobromito', sis: 'oxidobromato' },
+    BrO2:  { q: -1, n: 'bromito', sis: 'dioxidobromato', diag: true },
+    BrO3:  { q: -1, n: 'bromato', sis: 'trioxidobromato' },
+    BrO4:  { q: -1, n: 'perbromato', sis: 'tetraoxidobromato' },
+    IO:    { q: -1, n: 'hipoyodito', alt: ['hipoiodito'], sis: 'oxidoyodato' },
+    IO2:   { q: -1, n: 'yodito', alt: ['iodito'], sis: 'dioxidoyodato', diag: true },
+    IO3:   { q: -1, n: 'yodato', alt: ['iodato'], sis: 'trioxidoyodato' },
+    IO4:   { q: -1, n: 'peryodato', alt: ['periodato'], sis: 'tetraoxidoyodato' }
+  };
+
+  // Oxoácidos de la lista cerrada (C, N, S, P, Cl, Br, I). «diag»: solo para reconocer respuestas.
+  var ACIDOS = [
+    { f: 'H2CO3', n: 'ácido carbónico', c: 'Solo existe disuelto en agua: se forma al disolver el CO₂ de los refrescos.' },
+    { f: 'HNO2', n: 'ácido nitroso' },
+    { f: 'HNO3', n: 'ácido nítrico', c: 'Se llamaba «agua fuerte»: con él se fabrican abonos y explosivos.' },
+    { f: 'H2SO3', n: 'ácido sulfuroso' },
+    { f: 'H2SO4', n: 'ácido sulfúrico', c: 'Es el producto químico que más se fabrica en el mundo; está en las baterías de los coches.' },
+    { f: 'H3PO4', n: 'ácido fosfórico', amb: [{ n: 'ácido ortofosfórico', msg: 'Es el nombre antiguo. Ahora se llama <b>ácido fosfórico</b>.' }], c: 'Da el sabor ácido a los refrescos de cola.' },
+    { f: 'HClO', n: 'ácido hipocloroso', c: 'Se forma al echar lejía en el agua y es lo que la desinfecta.' },
+    { f: 'HClO2', n: 'ácido cloroso' },
+    { f: 'HClO3', n: 'ácido clórico' },
+    { f: 'HClO4', n: 'ácido perclórico', c: 'Es uno de los ácidos más fuertes que existen.' },
+    { f: 'HBrO', n: 'ácido hipobromoso' },
+    { f: 'HBrO2', n: 'ácido bromoso', diag: true },
+    { f: 'HBrO3', n: 'ácido brómico' },
+    { f: 'HBrO4', n: 'ácido perbrómico' },
+    { f: 'HIO', n: 'ácido hipoyodoso', alt: ['ácido hipoiodoso'] },
+    { f: 'HIO2', n: 'ácido yodoso', alt: ['ácido iodoso'], diag: true },
+    { f: 'HIO3', n: 'ácido yódico', alt: ['ácido iódico'] },
+    { f: 'HIO4', n: 'ácido peryódico', alt: ['ácido periódico'] }
+  ];
+
+  // Compuestos ternarios reales. c: curiosidad breve que sale al acertar.
+  var C = function (f, fam, c) { var x = { f: f, fam: fam, ter: true }; if (c) x.c = c; return x; };
+  var TERNARIOS = [
+    // Hidróxidos
+    C('LiOH', 'hidroxidos', 'En las naves espaciales se usa para retirar el CO₂ del aire.'),
+    C('NaOH', 'hidroxidos', 'Es la sosa cáustica: desatasca tuberías y sirve para hacer jabón.'),
+    C('KOH', 'hidroxidos', 'Está dentro de las pilas alcalinas.'),
+    C('Be(OH)2', 'hidroxidos'),
+    C('Mg(OH)2', 'hidroxidos', 'Es la «leche de magnesia», un antiácido para el estómago.'),
+    C('Ca(OH)2', 'hidroxidos', 'Es la cal apagada, con la que se encalan las paredes.'),
+    C('Sr(OH)2', 'hidroxidos'),
+    C('Ba(OH)2', 'hidroxidos'),
+    C('Al(OH)3', 'hidroxidos', 'Se usa en antiácidos y en vacunas.'),
+    C('Cr(OH)3', 'hidroxidos'),
+    C('Mn(OH)2', 'hidroxidos'),
+    C('Fe(OH)2', 'hidroxidos'),
+    C('Fe(OH)3', 'hidroxidos'),
+    C('Co(OH)2', 'hidroxidos'),
+    C('Ni(OH)2', 'hidroxidos', 'Está en las baterías recargables de níquel.'),
+    C('Cu(OH)2', 'hidroxidos', 'Es un sólido de color azul claro.'),
+    C('Zn(OH)2', 'hidroxidos'),
+    C('Cd(OH)2', 'hidroxidos'),
+    C('Sn(OH)2', 'hidroxidos'),
+    C('Pb(OH)2', 'hidroxidos'),
+    // Oxisales: carbonatos
+    C('Li2CO3', 'oxisales', 'Se usa como medicamento y para fabricar baterías de litio.'),
+    C('Na2CO3', 'oxisales', 'Es la sosa con la que se fabrica el vidrio.'),
+    C('K2CO3', 'oxisales'),
+    C('MgCO3', 'oxisales', 'Es el «magnesio» que se ponen en las manos los escaladores y gimnastas.'),
+    C('CaCO3', 'oxisales', 'Es la caliza, el mármol y la cáscara de los huevos.'),
+    C('SrCO3', 'oxisales'),
+    C('BaCO3', 'oxisales'),
+    C('MnCO3', 'oxisales'),
+    C('FeCO3', 'oxisales', 'Es la siderita, un mineral de hierro.'),
+    C('CoCO3', 'oxisales'),
+    C('NiCO3', 'oxisales'),
+    C('ZnCO3', 'oxisales'),
+    C('CdCO3', 'oxisales'),
+    C('PbCO3', 'oxisales'),
+    C('Ag2CO3', 'oxisales'),
+    // Nitritos y nitratos
+    C('NaNO2', 'oxisales', 'Es el conservante E-250 de los embutidos.'),
+    C('KNO2', 'oxisales'),
+    C('Ca(NO2)2', 'oxisales'),
+    C('AgNO2', 'oxisales'),
+    C('LiNO3', 'oxisales'),
+    C('NaNO3', 'oxisales', 'Es el «nitrato de Chile», un abono.'),
+    C('KNO3', 'oxisales', 'Es el salitre, uno de los ingredientes de la pólvora.'),
+    C('Mg(NO3)2', 'oxisales'),
+    C('Ca(NO3)2', 'oxisales'),
+    C('Sr(NO3)2', 'oxisales', 'Da el color rojo a los fuegos artificiales.'),
+    C('Ba(NO3)2', 'oxisales', 'Da el color verde a los fuegos artificiales.'),
+    C('Al(NO3)3', 'oxisales'),
+    C('Cr(NO3)3', 'oxisales'),
+    C('Mn(NO3)2', 'oxisales'),
+    C('Fe(NO3)2', 'oxisales'),
+    C('Fe(NO3)3', 'oxisales'),
+    C('Co(NO3)2', 'oxisales'),
+    C('Ni(NO3)2', 'oxisales'),
+    C('Cu(NO3)2', 'oxisales'),
+    C('Zn(NO3)2', 'oxisales'),
+    C('AgNO3', 'oxisales', 'Mancha la piel de negro con la luz: se usaba para quemar verrugas.'),
+    C('Cd(NO3)2', 'oxisales'),
+    C('Hg(NO3)2', 'oxisales'),
+    C('Pb(NO3)2', 'oxisales'),
+    // Sulfitos y sulfatos
+    C('Na2SO3', 'oxisales', 'Se usa como conservante (E-221).'),
+    C('K2SO3', 'oxisales'),
+    C('MgSO3', 'oxisales'),
+    C('CaSO3', 'oxisales'),
+    C('BaSO3', 'oxisales'),
+    C('Li2SO4', 'oxisales'),
+    C('Na2SO4', 'oxisales'),
+    C('K2SO4', 'oxisales'),
+    C('MgSO4', 'oxisales', 'Es la sal de Epsom, que se echa en el agua del baño.'),
+    C('CaSO4', 'oxisales', 'Con agua de cristalización es el yeso.'),
+    C('SrSO4', 'oxisales'),
+    C('BaSO4', 'oxisales', 'Se bebe antes de una radiografía del estómago: los rayos X no lo atraviesan.'),
+    C('Al2(SO4)3', 'oxisales', 'Se usa para limpiar el agua en las potabilizadoras.'),
+    C('Cr2(SO4)3', 'oxisales'),
+    C('MnSO4', 'oxisales'),
+    C('FeSO4', 'oxisales'),
+    C('Fe2(SO4)3', 'oxisales'),
+    C('CoSO4', 'oxisales'),
+    C('NiSO4', 'oxisales'),
+    C('CuSO4', 'oxisales', 'Con agua forma cristales de un azul intenso.'),
+    C('ZnSO4', 'oxisales'),
+    C('CdSO4', 'oxisales'),
+    C('Ag2SO4', 'oxisales'),
+    C('SnSO4', 'oxisales'),
+    C('Sn(SO4)2', 'oxisales'),
+    C('HgSO4', 'oxisales'),
+    C('PbSO4', 'oxisales', 'Se forma en las placas de las baterías de los coches al descargarse.'),
+    // Fosfatos
+    C('Li3PO4', 'oxisales'),
+    C('Na3PO4', 'oxisales'),
+    C('K3PO4', 'oxisales'),
+    C('Mg3(PO4)2', 'oxisales'),
+    C('Ca3(PO4)2', 'oxisales', 'Se parece mucho al mineral de los huesos y los dientes.'),
+    C('Ba3(PO4)2', 'oxisales'),
+    C('AlPO4', 'oxisales'),
+    C('CrPO4', 'oxisales'),
+    C('FePO4', 'oxisales'),
+    C('Co3(PO4)2', 'oxisales', 'Es el pigmento «violeta de cobalto».'),
+    C('Ni3(PO4)2', 'oxisales'),
+    C('Cu3(PO4)2', 'oxisales'),
+    C('Zn3(PO4)2', 'oxisales'),
+    C('Ag3PO4', 'oxisales', 'Es un precipitado amarillo: sirve para reconocer los fosfatos.'),
+    C('Pb3(PO4)2', 'oxisales'),
+    // Halógenos con oxígeno
+    C('LiClO', 'oxisales'),
+    C('NaClO', 'oxisales', 'Disuelto en agua es la lejía.'),
+    C('KClO', 'oxisales'),
+    C('Ca(ClO)2', 'oxisales', 'Se usa para desinfectar el agua de las piscinas.'),
+    C('NaClO2', 'oxisales'),
+    C('NaClO3', 'oxisales'),
+    C('KClO3', 'oxisales', 'Está en la cabeza de las cerillas.'),
+    C('Mg(ClO3)2', 'oxisales'),
+    C('Ba(ClO3)2', 'oxisales'),
+    C('LiClO4', 'oxisales'),
+    C('NaClO4', 'oxisales'),
+    C('KClO4', 'oxisales'),
+    C('Mg(ClO4)2', 'oxisales', 'Atrapa tan bien el agua que se usa para secar gases.'),
+    C('Ba(ClO4)2', 'oxisales'),
+    C('NaBrO', 'oxisales'),
+    C('NaBrO3', 'oxisales'),
+    C('KBrO3', 'oxisales'),
+    C('KBrO4', 'oxisales'),
+    C('NaIO3', 'oxisales'),
+    C('KIO3', 'oxisales', 'En muchos países se añade a la sal yodada.'),
+    C('Ca(IO3)2', 'oxisales'),
+    C('NaIO4', 'oxisales'),
+    C('KIO4', 'oxisales'),
+    // Sales ácidas
+    C('NaHCO3', 'salesAcidas', 'Es el bicarbonato de la cocina y de la levadura química.'),
+    C('KHCO3', 'salesAcidas'),
+    C('Mg(HCO3)2', 'salesAcidas'),
+    C('Ca(HCO3)2', 'salesAcidas', 'Disuelto en el agua es lo que la hace «dura».'),
+    C('Fe(HCO3)2', 'salesAcidas'),
+    C('NaHSO4', 'salesAcidas'),
+    C('KHSO4', 'salesAcidas'),
+    C('NaHSO3', 'salesAcidas'),
+    C('KHSO3', 'salesAcidas'),
+    C('Ca(HSO3)2', 'salesAcidas'),
+    C('NaH2PO4', 'salesAcidas'),
+    C('KH2PO4', 'salesAcidas'),
+    C('Ca(H2PO4)2', 'salesAcidas', 'Es un abono y uno de los polvos de la levadura química.'),
+    C('Mg(H2PO4)2', 'salesAcidas'),
+    C('Na2HPO4', 'salesAcidas'),
+    C('K2HPO4', 'salesAcidas'),
+    C('CaHPO4', 'salesAcidas', 'Algunas pastas de dientes lo llevan para pulir.'),
+    C('MgHPO4', 'salesAcidas'),
+    C('NaHS', 'salesAcidas'),
+    C('KHS', 'salesAcidas')
+  ];
+  // Los oxoácidos del banco van detrás de los hidróxidos (los 20 primeros).
+  var oxo = ACIDOS.filter(function (a) { return !a.diag; }).map(function (a) { return C(a.f, 'oxoacidos', a.c); });
+  TERNARIOS = TERNARIOS.slice(0, 20).concat(oxo, TERNARIOS.slice(20));
+
+  D.FAMILIAS.forEach(function (f) { f.grupo = 'binarios'; });
+  D.FAMILIAS = [
+    { id: 'hidroxidos', n: 'Hidróxidos', grupo: 'ternarios' },
+    { id: 'oxoacidos', n: 'Oxoácidos', grupo: 'ternarios' },
+    { id: 'oxisales', n: 'Oxisales', grupo: 'ternarios' },
+    { id: 'salesAcidas', n: 'Sales ácidas', grupo: 'ternarios' }
+  ].concat(D.FAMILIAS);
+  D.GRUPOS = [{ id: 'ternarios', n: 'Ternarios', curso: '4.º ESO' }, { id: 'binarios', n: 'Binarios', curso: '3.º ESO' }];
+  D.ANIONES = ANIONES;
+  D.ACIDOS = ACIDOS;
+  D.TERNARIOS = TERNARIOS;
+  // Preajuste «Los más usados en ESO» de la tabla de elementos (H y O van siempre).
+  D.ELEGIDOS_ESO = ['Li', 'Na', 'K', 'Mg', 'Ca', 'Al', 'Fe', 'Cu', 'Ag', 'Zn', 'Pb', 'C', 'N', 'S', 'P', 'Cl'];
+})(typeof window !== 'undefined' ? window : globalThis);
