@@ -1,7 +1,12 @@
 // Interfaz del Entrenador de formulación: Practicar, Reto, Clase y Hoja.
 (function () {
   'use strict';
-  var D = window.DATOS, M = window.MOTOR, T = window.MOTOR_T, P = window.PIEZAS, E = D.ELEMENTOS;
+  var D = window.DATOS, M = window.MOTOR, T = window.MOTOR_T, P = window.PIEZAS, E = D.ELEMENTOS, LG = window.LG, tr = LG.t;
+  // Nombres de familias, grupos y cursos en el idioma activo
+  D.FAMILIAS.forEach(function (f) { f.n = tr(f.n); });
+  D.GRUPOS.forEach(function (g) { g.n = tr(g.n); g.curso = tr(g.curso); });
+  function rotulo(n) { return tr(n.t); }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-nuevo]'), function (b) { b.setAttribute('data-nuevo', tr('nuevo')); });
   var $ = function (id) { return document.getElementById(id); };
   var tactil = window.matchMedia('(pointer: coarse)').matches;
   var CLAVE = 'entrenador-formulacion-v1';
@@ -43,13 +48,13 @@
   // ---------- Utilidades ----------
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function azar(a) { return a[Math.floor(Math.random() * a.length)]; }
-  function plural(n, s, p) { return n + ' ' + (n === 1 ? s : p); }
+  function plural(n, s, p) { return n + ' ' + (n === 1 ? tr(s) : tr(p)); }
   function mmss(ms) { var s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
   function norm(s) { return M.sinTildes(String(s).toLowerCase().replace(/\s+/g, ' ').trim()); }
   function etiquetaNombre(n) {
-    if (n.tipo === 'trad') return 'tradicional, admitida';
-    if (n.tipo === 'hidrogeno') return 'nomenclatura de hidrógeno';
-    return n.tipo === 'prefijos' ? 'con prefijos' : n.tipo === 'especial' ? n.t.toLowerCase() : n.t === 'Nombre' ? '' : n.t.replace(' (Stock)', '').toLowerCase();
+    if (n.tipo === 'trad') return tr('tradicional, admitida');
+    if (n.tipo === 'hidrogeno') return tr('nomenclatura de hidrógeno');
+    return n.tipo === 'prefijos' ? tr('con prefijos') : n.tipo === 'especial' ? tr(n.t).toLowerCase() : n.t === 'Nombre' ? '' : tr(n.t).replace(' (Stock)', '').toLowerCase();
   }
 
   // ---------- Elegir ejercicio ----------
@@ -114,7 +119,7 @@
     b.type = 'button';
     b.className = 'familia' + (on ? '' : ' off') + (dom.todos ? ' domina' : '') + (extra && extra.cls ? ' ' + extra.cls : '');
     b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', on === true ? 'true' : on === 'mixed' ? 'mixed' : 'false');
-    b.setAttribute('aria-label', nombre + ': ' + dom.n + ' de los últimos 5 a la primera');
+    b.setAttribute('aria-label', tr('{x}: {n} de los últimos 5 a la primera', { x: nombre, n: dom.n }));
     var cuadros = ''; for (var i = 0; i < 5; i++) cuadros += '<i' + (i < dom.n ? ' class="si"' : '') + '></i>';
     b.innerHTML = '<span class="check" aria-hidden="true">' + (on === 'mixed' ? '−' : '✓') + '</span><span class="nombre">' + nombre + (extra && extra.mas ? ' <small>' + extra.mas + '</small>' : '') + '</span><span class="dominio" aria-hidden="true">' + cuadros + '</span>';
     b.onclick = alPulsar;
@@ -134,13 +139,13 @@
       if (plegado) {
         // Los seis binarios en una sola fila que se marca entera o se abre
         var on = marcadas.length === ids.length ? true : marcadas.length ? 'mixed' : false;
-        var fila = filaFamilia(marcadas.length && marcadas.length < ids.length ? marcadas.length + ' de las ' + ids.length + ' familias' : 'Las ' + ids.length + ' familias', on, cuadrosDe(ids), function () {
+        var fila = filaFamilia(marcadas.length && marcadas.length < ids.length ? tr('{a} de las {b} familias', { a: marcadas.length, b: ids.length }) : tr('Las {n} familias', { n: ids.length }), on, cuadrosDe(ids), function () {
           if (on === true) { var resto = G.familias.filter(function (id) { return ids.indexOf(id) < 0; }); if (!resto.length) return; G.familias = resto; }
           else ids.forEach(function (id) { if (G.familias.indexOf(id) < 0) G.familias.push(id); });
           cambioFamilias();
         }, { cls: 'plegada' });
         box.appendChild(fila);
-        var abrir = document.createElement('button'); abrir.type = 'button'; abrir.className = 'abrir-grupo'; abrir.textContent = 'Elegir una a una';
+        var abrir = document.createElement('button'); abrir.type = 'button'; abrir.className = 'abrir-grupo'; abrir.textContent = tr('Elegir una a una');
         abrir.onclick = function () { G.binAbierto = true; guardar(); pintarLado(); };
         box.appendChild(abrir);
         return;
@@ -154,14 +159,14 @@
         }));
       });
       if (gr.id === 'binarios') {
-        var cerrar = document.createElement('button'); cerrar.type = 'button'; cerrar.className = 'abrir-grupo'; cerrar.textContent = 'Plegar los binarios';
+        var cerrar = document.createElement('button'); cerrar.type = 'button'; cerrar.className = 'abrir-grupo'; cerrar.textContent = tr('Plegar los binarios');
         cerrar.onclick = function () { G.binAbierto = false; guardar(); pintarLado(); };
         box.appendChild(cerrar);
       }
     });
     var grupos = D.GRUPOS.filter(function (gr) { return G.familias.some(function (id) { return GRUPO[id] === gr.id; }); });
-    var cursoTxt = grupos.length === 2 ? '3.º y 4.º ESO' : grupos[0].curso;
-    var queTxt = grupos.length === 2 ? 'binarios y ternarios' : grupos[0].id === 'ternarios' ? 'compuestos ternarios' : 'compuestos binarios';
+    var cursoTxt = grupos.length === 2 ? tr('3.º y 4.º ESO') : grupos[0].curso;
+    var queTxt = tr(grupos.length === 2 ? 'binarios y ternarios' : grupos[0].id === 'ternarios' ? 'compuestos ternarios' : 'compuestos binarios');
     $('curso').innerHTML = cursoTxt + ' <span>' + queTxt + '</span>';
     document.querySelectorAll('#carril button').forEach(function (b) {
       b.setAttribute('aria-checked', b.dataset.s === G.sentido);
@@ -192,7 +197,7 @@
     var v = entrada.value, h = '';
     for (var i = 0; i < v.length; i++) { var c = v[i]; h += /\d/.test(c) ? '<sub>' + c + '</sub>' : esc(c); }
     $('ayuda').hidden = !!v || !/^respuesta( |$)/.test(resp.className) || /ok|bad|amb|sol/.test(resp.className);
-    $('formula').innerHTML = v ? h + '<span class="caret"></span>' : '<span class="caret"></span><span class="vacia">' + (tactil ? 'Usa el teclado de abajo' : 'Escribe la fórmula') + '</span>';
+    $('formula').innerHTML = v ? h + '<span class="caret"></span>' : '<span class="caret"></span><span class="vacia">' + tr(tactil ? 'Usa el teclado de abajo' : 'Escribe la fórmula') + '</span>';
   }
   function estadoRespuesta(cl, sello) {
     resp.className = 'respuesta' + (ej && ej.sentido === 'nombrar' ? ' texto' : '') + (cl ? ' ' + cl : '');
@@ -214,38 +219,39 @@
       a.appendChild(b);
     });
   }
-  var btnComprobar = ['Comprobar<span class="tecla-k">⏎</span>', 'pri', comprobar, true, 'b-principal'];
+  var btnComprobar = [tr('Comprobar') + '<span class="tecla-k">⏎</span>', 'pri', comprobar, true, 'b-principal'];
+  var SIG = function () { return [tr('Siguiente →') + '<span class="tecla-k">⏎</span>', 'pri', siguiente, true, 'b-principal']; };
 
   function pintarEjercicio() {
     var x = ej, enun = $('enunciado');
     $('tarjeta').classList.remove('acabado');
-    $('p-sentido').textContent = x.sentido === 'formular' ? 'FORMULA' : 'NOMBRA';
+    $('p-sentido').textContent = tr(x.sentido === 'formular' ? 'FORMULA' : 'NOMBRA');
     $('p-sentido').className = 'pildora' + (modo === 'reto' ? ' reto' : '');
     $('p-fam').hidden = false;
     $('p-fam').textContent = FAM[x.info.fam];
     contador();
     if (x.sentido === 'formular') { enun.className = 'enunciado'; enun.textContent = x.enunciado; }
-    else { enun.className = 'enunciado es-formula'; enun.innerHTML = x.info.fHTML; enun.setAttribute('aria-label', 'Nombra ' + x.info.fTxt); }
+    else { enun.className = 'enunciado es-formula'; enun.innerHTML = x.info.fHTML; enun.setAttribute('aria-label', tr('Nombra {f}', { f: x.info.fTxt })); }
     if (x.sentido === 'formular') enun.removeAttribute('aria-label');
     resp.hidden = false;
     entrada.value = '';
     var f = x.sentido === 'formular';
     entrada.readOnly = f && tactil;
     entrada.setAttribute('inputmode', f && tactil ? 'none' : 'text');
-    entrada.placeholder = f ? '' : 'Escribe el nombre';
-    $('entrada-lbl').textContent = f ? 'Fórmula de ' + x.enunciado : 'Nombre del compuesto';
-    $('ayuda').innerHTML = f ? (x.info.ter ? 'Escribe Ca(OH)2:<br>los números bajan solos' : 'Escribe Fe2O3:<br>los números bajan solos') : '';
+    entrada.placeholder = f ? '' : tr('Escribe el nombre');
+    $('entrada-lbl').textContent = f ? tr('Fórmula de {x}', { x: x.enunciado }) : tr('Nombre del compuesto');
+    $('ayuda').innerHTML = f ? tr('Escribe {f}:<br>los números bajan solos', { f: x.info.ter ? 'Ca(OH)2' : 'Fe2O3' }) : '';
     estadoRespuesta('', '');
     pintarEntrada();
     $('banda').className = 'banda'; $('banda').innerHTML = '';
     $('teclado').hidden = !(f && tactil);
     cerrarPorque();
-    acciones(modo === 'reto' ? [btnComprobar] : [['Pista', 'sec', pista], btnComprobar]);
+    acciones(modo === 'reto' ? [btnComprobar] : [[tr('Pista'), 'sec', pista], btnComprobar]);
     if (!tactil || !f) entrada.focus({ preventScroll: true });
   }
   function contador() {
-    if (modo === 'reto' && R) $('contador').textContent = 'Pregunta ' + R.i + ' de ' + R.total + ' · ' + mmss(Date.now() - R.t0);
-    else $('contador').textContent = 'Ejercicio ' + G.n;
+    if (modo === 'reto' && R) $('contador').textContent = tr('Pregunta {a} de {b}', { a: R.i, b: R.total }) + ' · ' + mmss(Date.now() - R.t0);
+    else $('contador').textContent = tr('Ejercicio {n}', { n: G.n });
   }
 
   entrada.addEventListener('input', function () {
@@ -272,14 +278,14 @@
     pintarEntrada();
     if (ej && !ej.resuelto && /bad/.test(resp.className)) {
       estadoRespuesta('', '');
-      acciones(modo === 'reto' ? [btnComprobar] : [['Pista', 'sec', pista], ['Ver la solución', 'sec', verSolucion], btnComprobar]);
+      acciones(modo === 'reto' ? [btnComprobar] : [[tr('Pista'), 'sec', pista], [tr('Ver la solución'), 'sec', verSolucion], btnComprobar]);
     }
   }
 
   // Corrige con el motor que toca. En los binarios no hay grupos: unos paréntesis no tienen sentido.
   function corregir(info, v, op) {
     if (ej.sentido !== 'formular') return MOT(info).corregirNombre(info, v, op);
-    if (!info.ter && /[()]/.test(v)) return { estado: 'bad', tit: 'Aquí no hacen falta paréntesis', linea: 'Los paréntesis encierran un grupo de átomos que se repite, como (OH) o (SO<sub>4</sub>). En los binarios no hay grupos.' };
+    if (!info.ter && /[()]/.test(v)) return { estado: 'bad', tit: tr('Aquí no hacen falta paréntesis'), linea: tr('Los paréntesis encierran un grupo de átomos que se repite, como (OH) o (SO<sub>4</sub>). En los binarios no hay grupos.') };
     return MOT(info).corregirFormula(info, v, ej.tipo, op);
   }
   function otrosNombres(usado) {
@@ -295,7 +301,7 @@
     var op = { antiguaVerde: G.antigua };
     var r = corregir(ej.info, v, op);
     var primera = ej.fallos === 0 && !ej.verSol;
-    var curio = ej.info.c ? linea('◆ ' + ej.info.c, 'curio') : '';
+    var curio = ej.info.c ? linea('◆ ' + tr(ej.info.c), 'curio') : '';
     var notas = (r.notas || []).map(function (n) { return linea(n, 'nota'); }).join('');
     if (r.estado === 'ok' || r.estado === 'amb') {
       ej.resuelto = true;
@@ -306,11 +312,11 @@
       if (r.estado === 'ok') {
         estadoRespuesta('ok', '✓');
         var otros = otrosNombres(ej.sentido === 'formular' ? ej.enunciado : v);
-        banda('ok', '✓', '¡Correcto!', [otros ? linea((ej.sentido === 'formular' ? 'Se llama también: ' : 'También vale: ') + otros) : '', notas,
-          primera && ej.pista ? linea('Con pista no suma a la racha.', 'nota') : '', curio]);
+        banda('ok', '✓', tr('¡Correcto!'), [otros ? linea(tr(ej.sentido === 'formular' ? 'Se llama también: {x}' : 'También vale: {x}', { x: otros })) : '', notas,
+          primera && ej.pista ? linea(tr('Con pista no suma a la racha.'), 'nota') : '', curio]);
       } else {
         estadoRespuesta('amb', '≈');
-        banda('amb', '≈', r.tit, [linea(r.linea), primera ? linea('Tu racha sigue en ' + G.racha + ', pero esta no suma.', 'curio') : '']);
+        banda('amb', '≈', r.tit, [linea(r.linea), primera ? linea(tr('Tu racha sigue en {n}, pero esta no suma.', { n: G.racha }), 'curio') : '']);
       }
       despuesDeResolver(r.estado === 'ok');
     } else {
@@ -319,35 +325,35 @@
       estadoRespuesta('bad', '✗');
       if (modo === 'reto') {
         ej.resuelto = true; R.hechas++; R.fallos.push(ej);
-        banda('bad', '!', r.tit, [linea(r.linea), linea('La respuesta era <b>' + solucionTxt() + '</b>.')]);
-        acciones([['Siguiente →<span class="tecla-k">⏎</span>', 'pri', siguiente, true, 'b-principal']]);
+        banda('bad', '!', r.tit, [linea(r.linea), linea(tr('La respuesta era <b>{x}</b>.', { x: solucionTxt() }))]);
+        acciones([SIG()]);
       } else {
         banda('bad', '!', r.tit, [linea(r.linea)]);
-        acciones([['Pista', 'sec', pista], ['Ver la solución', 'sec', verSolucion], ['Intentar otra vez', 'pri', otraVez, true, 'b-principal']]);
+        acciones([[tr('Pista'), 'sec', pista], [tr('Ver la solución'), 'sec', verSolucion], [tr('Intentar otra vez'), 'pri', otraVez, true, 'b-principal']]);
         if (ej.seguidos >= 2) abrirPorque(r.usuario);
       }
     }
     guardar();
   }
   function solucionTxt() {
-    return ej.sentido === 'formular' ? ej.info.fHTML : ej.info.nombres.map(function (n) { return n.n; }).join('</b> o <b>');
+    return ej.sentido === 'formular' ? ej.info.fHTML : ej.info.nombres.map(function (n) { return n.n; }).join('</b> ' + tr('o') + ' <b>');
   }
   function despuesDeResolver() {
     $('teclado').hidden = true;
-    if (modo === 'reto') { acciones([['Siguiente →<span class="tecla-k">⏎</span>', 'pri', siguiente, true, 'b-principal']]); return; }
-    var k = ej.info.tipo === 'acido' ? '<span class="k">el número de oxidación</span>' : ej.info.cargas ? '<span class="k">las cargas</span>' : '';
-    acciones([['Ver por qué ' + k, 'ver', function () { if ($('porque').hidden) abrirPorque(null); else cerrarPorque(); }], ['Siguiente →<span class="tecla-k">⏎</span>', 'pri', siguiente, true, 'b-principal']]);
+    if (modo === 'reto') { acciones([SIG()]); return; }
+    var k = ej.info.tipo === 'acido' ? '<span class="k">' + tr('el número de oxidación') + '</span>' : ej.info.cargas ? '<span class="k">' + tr('las cargas') + '</span>' : '';
+    acciones([[tr('Ver por qué') + ' ' + k, 'ver', function () { if ($('porque').hidden) abrirPorque(null); else cerrarPorque(); }], SIG()]);
     $('b-principal').focus({ preventScroll: true });
   }
   function otraVez() {
     estadoRespuesta('', ''); ej.seguidos = ej.seguidos; // se mantiene la cuenta de fallos seguidos
-    acciones([['Pista', 'sec', pista], ['Ver la solución', 'sec', verSolucion], btnComprobar]);
+    acciones([[tr('Pista'), 'sec', pista], [tr('Ver la solución'), 'sec', verSolucion], btnComprobar]);
     if (!entrada.readOnly) { entrada.focus(); if (ej.sentido === 'nombrar') entrada.select(); }
   }
   function pista() {
     if (!ej || ej.resuelto) return;
     ej.pista = true; ej.nPistas = (ej.nPistas || 0) + 1;
-    banda('pista', '?', ej.nPistas > 1 ? 'Otra pista' : 'Pista', [linea(MOT(ej.info).pista(ej.info, ej))]);
+    banda('pista', '?', tr(ej.nPistas > 1 ? 'Otra pista' : 'Pista'), [linea(MOT(ej.info).pista(ej.info, ej))]);
     if (!entrada.readOnly) entrada.focus();
   }
   function verSolucion() {
@@ -362,9 +368,9 @@
     else entrada.value = ej.info.nombres[0].n;
     estadoRespuesta('sol', '');
     $('teclado').hidden = true;
-    var l = ej.sentido === 'formular' ? 'Se escribe <b>' + ej.info.fHTML + '</b>.' : 'Vale cualquiera de estos: <b>' + solucionTxt() + '</b>.';
-    banda('sol', 'i', 'La solución', [linea(l), linea('Volverá a salir dentro de unos ejercicios.', 'nota')]);
-    acciones([['Siguiente →<span class="tecla-k">⏎</span>', 'pri', siguiente, true, 'b-principal']]);
+    var l = ej.sentido === 'formular' ? tr('Se escribe <b>{f}</b>.', { f: ej.info.fHTML }) : tr('Vale cualquiera de estos: <b>{x}</b>.', { x: solucionTxt() });
+    banda('sol', 'i', tr('La solución'), [linea(l), linea(tr('Volverá a salir dentro de unos ejercicios.'), 'nota')]);
+    acciones([SIG()]);
     abrirPorque(usuario);
     guardar();
   }
@@ -387,14 +393,14 @@
     div.className = 'montaje';
     div.innerHTML = '<div class="cab">' + titulo + ' <b>' + fHTML + '</b></div>';
     var pos = catU * info.catQ, neg = -anU * info.anQ, tot = pos - neg;
-    var aria = plural(catU, 'pieza', 'piezas') + ' de ' + E[info.cat].n + ' sobre ' + plural(anU, 'pieza', 'piezas') + ' de ' + (info.per ? 'peróxido' : E[info.an].an) + (tot === 0 ? ': encajan' : ': no encajan');
+    var aria = tr(tot === 0 ? '{a} de {x} sobre {b} de {y}: encajan' : '{a} de {x} sobre {b} de {y}: no encajan', { a: plural(catU, 'pieza', 'piezas'), x: E[info.cat].n, b: plural(anU, 'pieza', 'piezas'), y: info.per ? (LG.peroxido || 'peróxido') : E[info.an].an });
     div.appendChild(P.montaje({
       W: 380, uMax: 62, hMax: 62, aria: aria,
       cat: { ion: { s: info.hg2 ? 'Hg' : info.cat, sub: info.hg2 ? '2' : '', q: M.cargaTxt(info.catQ) }, n: info.catQ, k: catU },
       an: { ion: { s: info.per ? 'O' : info.an, sub: info.per ? '2' : '', q: M.cargaTxt(info.anQ) }, n: -info.anQ, k: anU }
     }));
-    var txt = '+' + pos + ' − ' + neg + ' = ' + (tot === 0 ? '0 · encaja' : (tot > 0 ? '+' + tot : '−' + (-tot)) + ' · ' +
-      (tot < 0 ? (tot === -1 ? 'queda 1 hueco' : 'quedan ' + (-tot) + ' huecos') : (tot === 1 ? 'sobra 1 saliente' : 'sobran ' + tot + ' salientes')));
+    var txt = '+' + pos + ' − ' + neg + ' = ' + (tot === 0 ? '0 · ' + tr('encaja') : (tot > 0 ? '+' + tot : '−' + (-tot)) + ' · ' +
+      (tot < 0 ? (tot === -1 ? tr('queda 1 hueco') : tr('quedan {n} huecos', { n: -tot })) : (tot === 1 ? tr('sobra 1 saliente') : tr('sobran {n} salientes', { n: tot }))));
     div.insertAdjacentHTML('beforeend', '<div class="suma ' + (tot === 0 ? 'bien' : 'mal') + '">' + txt + '</div>');
     return div;
   }
@@ -413,10 +419,10 @@
     div.innerHTML = '<div class="cab"><span>' + titulo + '</span><b>' + fH + '</b></div>';
     var tot = totC - totA;
     cfg.W = 300; cfg.uMax = 100; cfg.hMax = 58;
-    cfg.aria = plural(x, 'pieza', 'piezas') + ' de ' + (info.tipo === 'acido' ? 'H+' : E[info.cat].n) + ' sobre ' + plural(y, 'pieza', 'piezas') + ' de ' + D.ANIONES[info.an].n + (tot === 0 ? ': encajan' : ': no encajan');
+    cfg.aria = tr(tot === 0 ? '{a} de {x} sobre {b} de {y}: encajan' : '{a} de {x} sobre {b} de {y}: no encajan', { a: plural(x, 'pieza', 'piezas'), x: info.tipo === 'acido' ? 'H+' : E[info.cat].n, b: plural(y, 'pieza', 'piezas'), y: D.ANIONES[info.an].n });
     div.appendChild(P.montaje(cfg));
-    var txt = '+' + totC + ' − ' + totA + ' = ' + (tot === 0 ? '0 · encaja' : (tot > 0 ? '+' + tot : '−' + (-tot)) + ' · ' +
-      (tot < 0 ? (tot === -1 ? 'queda un hueco' : 'quedan ' + (-tot) + ' huecos') : (tot === 1 ? 'sobra un saliente' : 'sobran ' + tot + ' salientes')));
+    var txt = '+' + totC + ' − ' + totA + ' = ' + (tot === 0 ? '0 · ' + tr('encaja') : (tot > 0 ? '+' + tot : '−' + (-tot)) + ' · ' +
+      (tot < 0 ? (tot === -1 ? tr('queda un hueco') : tr('quedan {n} huecos', { n: -tot })) : (tot === 1 ? tr('sobra un saliente') : tr('sobran {n} salientes', { n: tot }))));
     div.insertAdjacentHTML('beforeend', '<div class="suma ' + (tot === 0 ? 'bien' : 'mal') + '">' + txt + '</div>' + (nota ? '<div class="grupo-nota">' + nota + '</div>' : ''));
     return div;
   }
@@ -424,7 +430,7 @@
     var h = '<p class="paso-t">' + x.titulo + '</p>';
     if (x.grupo) {
       // El grupo hidróxido dibujado: un O y un H unidos, con su carga
-      h += '<div class="escalera grupo-oh"><svg viewBox="0 0 220 92" width="220" height="92" role="img" aria-label="Grupo hidróxido: un oxígeno y un hidrógeno unidos, carga menos uno">' +
+      h += '<div class="escalera grupo-oh"><svg viewBox="0 0 220 92" width="220" height="92" role="img" aria-label="' + tr('Grupo hidróxido: un oxígeno y un hidrógeno unidos, carga menos uno') + '">' +
         '<rect x="20" y="8" width="150" height="76" rx="38" fill="rgba(88,185,255,.12)" stroke="#58b9ff" stroke-width="2" stroke-dasharray="5 4"/>' +
         '<line x1="78" y1="46" x2="122" y2="46" stroke="#eef7ff" stroke-width="5" stroke-linecap="round"/>' +
         '<circle cx="70" cy="46" r="26" fill="#ff6b6b" stroke="#071a2b" stroke-width="2.5"/><circle cx="62" cy="37" r="7" fill="rgba(255,255,255,.45)"/>' +
@@ -432,14 +438,15 @@
         '<circle cx="130" cy="46" r="17" fill="#eef7ff" stroke="#071a2b" stroke-width="2.5"/><circle cx="125" cy="40" r="4.5" fill="#fff"/>' +
         '<text x="130" y="53" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="19" font-weight="600" fill="#13304a">H</text>' +
         '<text x="186" y="36" font-family="Fredoka, sans-serif" font-size="26" font-weight="600" fill="#58b9ff">−</text></svg>' +
-        '<div class="oh-txt"><b>OH<sup>−</sup></b> hidróxido</div></div>';
+        '<div class="oh-txt"><b>OH<sup>−</sup></b> ' + D.ANIONES.OH.n + '</div></div>';
     } else {
       h += '<div class="escalera">';
       x.escalera.forEach(function (p, i) {
-        if (i && info.tipo !== 'acido') h += '<div class="flecha-h">' + FLECHA + (i === 1 ? 'sale un H⁺' : 'sale otro H⁺') + '</div>';
+        if (i && info.tipo !== 'acido') h += '<div class="flecha-h">' + FLECHA + tr(i === 1 ? 'sale un H⁺' : 'sale otro H⁺') + '</div>';
         var f = info.tipo === 'acido' ? conH(p.f) : conH(p.f) + (p.q ? '<sup>' + M.cargaTxt(p.q) + '</sup>' : '');
         var nom = p.n;
-        if (p.on && /^(di)?hidrogeno/.test(p.n)) nom = p.n.replace(/^((di)?hidrogeno)/, '<b>$1</b>');
+        var reH = new RegExp('^((di-?)?' + LG.hid + ')');
+        if (p.on && reH.test(p.n)) nom = p.n.replace(reH, '<b>$1</b>');
         else if (p.on) nom = '<b>' + p.n + '</b>';
         h += '<div class="esc' + (p.on ? ' on' : '') + (p.oxTxt ? ' con-ox' : '') + '"><span class="f">' + f + '</span><span class="n">' + nom + (p.on && p.queda ? '<br><small>' + p.queda + '</small>' : '') + '</span>' + (p.oxTxt ? '<span class="ox">' + p.oxTxt + '</span>' : '') + '</div>';
       });
@@ -449,20 +456,20 @@
   }
   function contenidoPorQueT(info, usuario, compacto) {
     var x = T.porQue(info), frag = document.createElement('div');
-    var sub = info.tipo === 'acido' ? 'El H y el O fijan el número de oxidación del ' + info.X + '; de ahí sale el nombre.' :
-      info.tipo === 'hidroxido' ? 'El grupo OH<sup>−</sup> viaja junto; después, las cargas tienen que encajar.' : 'Primero el anión sale del ácido; después, las cargas tienen que encajar.';
-    if (!compacto) frag.insertAdjacentHTML('beforeend', '<h2>Ver por qué <span>' + sub + '</span><em class="modelo">Modelo para contar cargas</em></h2>');
+    var sub = info.tipo === 'acido' ? tr('El H y el O fijan el número de oxidación del {s}; de ahí sale el nombre.', { s: info.X }) :
+      tr(info.tipo === 'hidroxido' ? 'El grupo OH<sup>−</sup> viaja junto; después, las cargas tienen que encajar.' : 'Primero el anión sale del ácido; después, las cargas tienen que encajar.');
+    if (!compacto) frag.insertAdjacentHTML('beforeend', '<h2>' + tr('Ver por qué') + ' <span>' + sub + '</span><em class="modelo">' + tr('Modelo para contar cargas') + '</em></h2>');
     var rej = document.createElement('div'); rej.className = 'porque-rej';
     rej.innerHTML = pasoUno(info, x);
     var mu = null;
     if (usuario && usuario.an === info.an && usuario.cat === info.cat && !(usuario.a === info.a && usuario.b === info.b))
-      mu = montajeT(info, usuario.a, usuario.b, 'Tu fórmula', T.fHTML(T.canon(T.leer(usuario.cat + (usuario.a > 1 ? usuario.a : '') + (usuario.b > 1 ? '(' + usuario.an + ')' + usuario.b : usuario.an)).items)));
+      mu = montajeT(info, usuario.a, usuario.b, tr('Tu fórmula'), T.fHTML(T.canon(T.leer(usuario.cat + (usuario.a > 1 ? usuario.a : '') + (usuario.b > 1 ? '(' + usuario.an + ')' + usuario.b : usuario.an)).items)));
     if (mu) rej.appendChild(mu);
-    var mb = montajeT(info, info.a, info.b, mu ? 'Carga cero' : 'Así encaja', info.fHTML, x.nota);
+    var mb = montajeT(info, info.a, info.b, tr(mu ? 'Carga cero' : 'Así encaja'), info.fHTML, x.nota);
     if (mb) rej.appendChild(mb);
     if (!mu) {
       var lado = document.createElement('div'); lado.className = 'montaje texto-pq';
-      lado.innerHTML = (x.lee.length ? '<div class="cab"><span>Nomenclatura de hidrógeno</span></div><div class="lee">' + x.lee.map(function (l) { return '<span>' + l.txt + ' → <b>' + l.sig + '</b></span>'; }).join('') + '</div>' : '') +
+      lado.innerHTML = (x.lee.length ? '<div class="cab"><span>' + tr('Nomenclatura de hidrógeno') + '</span></div><div class="lee">' + x.lee.map(function (l) { return '<span>' + l.txt + ' → <b>' + l.sig + '</b></span>'; }).join('') + '</div>' : '') +
         '<div class="clave">' + x.clave + '</div>';
       rej.appendChild(lado);
     }
@@ -475,9 +482,9 @@
     var sub = '';
     if (info.cargas) {
       var ns = info.catQ, nh = -info.anQ;
-      sub = 'Cada carga es una muesca: ' + M.ionCat(info) + ' tiene ' + plural(ns, 'saliente', 'salientes') + ' y ' + M.ionAn(info) + ', ' + plural(nh, 'hueco', 'huecos') + '.';
+      sub = tr('Cada carga es una muesca: {a} tiene {b} y {c}, {d}.', { a: M.ionCat(info), b: plural(ns, 'saliente', 'salientes'), c: M.ionAn(info), d: plural(nh, 'hueco', 'huecos') });
     }
-    if (!compacto) frag.insertAdjacentHTML('beforeend', '<h2>Ver por qué' + (sub ? ' <span>' + sub + '</span>' : '') + (info.cargas ? '<em class="modelo">Modelo para contar cargas</em>' : '') + '</h2>');
+    if (!compacto) frag.insertAdjacentHTML('beforeend', '<h2>' + tr('Ver por qué') + (sub ? ' <span>' + sub + '</span>' : '') + (info.cargas ? '<em class="modelo">' + tr('Modelo para contar cargas') + '</em>' : '') + '</h2>');
     var verLee = x.lee.length && (!info.cargas || (ej && (ej.tipo === 'prefijos' || ej.sentido === 'nombrar')) || compacto);
     if (verLee) frag.insertAdjacentHTML('beforeend', '<div class="lee">' + x.lee.map(function (l) {
       var p = l.sig.split(' ');
@@ -486,10 +493,10 @@
     if (info.cargas) {
       var box = document.createElement('div'); box.className = 'montajes';
       if (usuario && usuario.length === 2 && usuario[0][0] === info.cat && usuario[1][0] === info.an && !M.iguales(usuario, info.atomos)) {
-        var mu = montajeDe(info, usuario[0][1], usuario[1][1], 'Tu fórmula', M.formulaHTML(usuario));
+        var mu = montajeDe(info, usuario[0][1], usuario[1][1], tr('Tu fórmula'), M.formulaHTML(usuario));
         if (mu) box.appendChild(mu);
       }
-      var mb = montajeDe(info, info.a, info.b, box.children.length ? 'Carga cero' : 'Así encaja', M.formulaHTML(info.atomos));
+      var mb = montajeDe(info, info.a, info.b, tr(box.children.length ? 'Carga cero' : 'Así encaja'), M.formulaHTML(info.atomos));
       if (mb) box.appendChild(mb);
       if (box.children.length) frag.appendChild(box);
     }
@@ -519,11 +526,11 @@
     var orden = Object.keys(E);
     lista.sort(function (a, b) { return (esCat(b) - esCat(a)) || orden.indexOf(a) - orden.indexOf(b); });
     var h = lista.map(function (s) { return '<button type="button" class="tecla ' + (esCat(s) ? 'cat' : 'ani') + '" data-t="' + s + '">' + s + '</button>'; }).join('');
-    $('teclas-el').innerHTML = h + '<button type="button" class="tecla mas" data-t="tabla">Tabla</button>';
+    $('teclas-el').innerHTML = h + '<button type="button" class="tecla mas" data-t="tabla">' + tr('Tabla') + '</button>';
     // «(», «)» y «OH» siempre a mano, también en los binarios (la mesa lo pidió así)
     var n = '<button type="button" class="tecla grupo" data-t="OH">OH</button><button type="button" class="tecla par" data-t="(">(</button><button type="button" class="tecla par" data-t=")">)</button>';
     for (var i = 2; i <= 7; i++) n += '<button type="button" class="tecla num" data-t="' + i + '">' + i + '</button>';
-    $('teclas-num').innerHTML = n + '<button type="button" class="tecla mas" data-t="borrar" aria-label="Borrar">⌫</button>';
+    $('teclas-num').innerHTML = n + '<button type="button" class="tecla mas" data-t="borrar" aria-label="' + tr('Borrar') + '">⌫</button>';
   }
   function teclear(t) {
     if (!ej || ej.resuelto) return;
@@ -566,8 +573,8 @@
     var t = Date.now() - R.t0, ms = G.mejorReto;
     var record = R.aciertos > 0 && (!ms || R.aciertos > ms.a || (R.aciertos === ms.a && t < ms.t));
     if (record) { G.mejorReto = { a: R.aciertos, t: t }; guardar(); }
-    $('p-sentido').textContent = 'RETO'; $('p-fam').hidden = true; $('contador').textContent = '';
-    $('enunciado').className = 'enunciado'; $('enunciado').textContent = R.aciertos === 10 ? '¡Reto perfecto!' : 'Fin del reto';
+    $('p-sentido').textContent = tr('RETO'); $('p-fam').hidden = true; $('contador').textContent = '';
+    $('enunciado').className = 'enunciado'; $('enunciado').textContent = tr(R.aciertos === 10 ? '¡Reto perfecto!' : 'Fin del reto');
     resp.hidden = true; $('teclado').hidden = true; cerrarPorque();
     var lis = R.fallos.map(function (x) {
       var preg = x.sentido === 'formular' ? esc(x.enunciado) : x.info.fHTML;
@@ -576,9 +583,9 @@
     }).join('');
     $('banda').className = 'banda final-wrap'; $('banda').style.display = 'block';
     $('banda').innerHTML = '<div class="final"><div class="grande">' + R.aciertos + '<small> / ' + R.total + '</small></div>' +
-      '<p>en ' + mmss(t) + (record ? ' · <b>¡tu mejor reto!</b>' : ms ? ' · tu mejor: ' + ms.a + '/10 en ' + mmss(ms.t) : '') + '</p>' +
-      (lis ? '<p>Para repasar (saldrán en Practicar):</p><ul>' + lis + '</ul>' : '<p>Sin fallos. Prueba con otras familias.</p>') + '</div>';
-    acciones([['Volver a practicar', 'sec', function () { cambiarModo('practicar'); }], ['Otro reto →', 'pri', function () { $('banda').style.display = ''; empezarReto(); }, true, 'b-principal']]);
+      '<p>' + tr('en {t}', { t: mmss(t) }) + (record ? ' · <b>' + tr('¡tu mejor reto!') + '</b>' : ms ? ' · ' + tr('tu mejor: {a}/10 en {t}', { a: ms.a, t: mmss(ms.t) }) : '') + '</p>' +
+      (lis ? '<p>' + tr('Para repasar (saldrán en Practicar):') + '</p><ul>' + lis + '</ul>' : '<p>' + tr('Sin fallos. Prueba con otras familias.') + '</p>') + '</div>';
+    acciones([[tr('Volver a practicar'), 'sec', function () { cambiarModo('practicar'); }], [tr('Otro reto →'), 'pri', function () { $('banda').style.display = ''; empezarReto(); }, true, 'b-principal']]);
   }
 
   // ---------- Clase ----------
@@ -595,18 +602,18 @@
     pintarClase();
   }
   function nombresClase(x) {
-    if (x.sentido === 'nombrar') return x.info.nombres.slice(0, 2).map(function (n) { return [n.t, n.n]; });
+    if (x.sentido === 'nombrar') return x.info.nombres.slice(0, 2).map(function (n) { return [rotulo(n), n.n]; });
     var otro = x.info.nombres.filter(function (n) { return n.n !== x.enunciado; })[0];
-    var l = [['Fórmula', x.info.fHTML]];
-    if (otro) l.push(['También se llama', otro.n]);
+    var l = [[tr('Fórmula'), x.info.fHTML]];
+    if (otro) l.push([tr('También se llama'), otro.n]);
     return l;
   }
   function pintarClase() {
     var x = C.ej, pg = $('c-pregunta');
-    $('c-sentido').textContent = x.sentido === 'formular' ? 'FORMULA' : 'NOMBRA';
+    $('c-sentido').textContent = tr(x.sentido === 'formular' ? 'FORMULA' : 'NOMBRA');
     $('c-fam').hidden = false;
     $('c-fam').textContent = FAM[x.info.fam] + ' · ' + cursoDe(x.info.fam);
-    $('c-contador').textContent = 'Pregunta ' + C.n + ' de ' + C.total;
+    $('c-contador').textContent = tr('Pregunta {a} de {b}', { a: C.n, b: C.total });
     if (x.sentido === 'formular') { pg.className = 'formula-gigante nombre'; pg.textContent = x.enunciado; }
     else { pg.className = 'formula-gigante'; pg.innerHTML = x.info.fHTML; }
     $('c-nombres').innerHTML = nombresClase(x).map(function (n) {
@@ -614,23 +621,23 @@
     }).join('');
     var pq = $('porque-clase');
     pq.innerHTML = '';
-    if (!C.destapado) pq.innerHTML = '<h2>Por qué</h2><p class="espera">Se verá al destapar la respuesta.</p>';
+    if (!C.destapado) pq.innerHTML = '<h2>' + tr('Por qué') + '</h2><p class="espera">' + tr('Se verá al destapar la respuesta.') + '</p>';
     else {
-      pq.insertAdjacentHTML('beforeend', '<h2>' + (x.info.cargas ? 'Por qué: las cargas se anulan' : 'Por qué') + '</h2>');
+      pq.insertAdjacentHTML('beforeend', '<h2>' + tr(x.info.cargas ? 'Por qué: las cargas se anulan' : 'Por qué') + '</h2>');
       var cuerpo = document.createElement('div'); cuerpo.className = 'cuerpo-pq';
       var px = x.info.ter ? null : M.porQue(x.info);
       if (x.info.ter) {
         var cfg = T.piezas(x.info, x.info.a, x.info.b), tt = cfg.cat.n * cfg.cat.k;
-        cfg.W = 330; cfg.uMax = 110; cfg.hMax = 80; cfg.aria = 'Las piezas encajan: carga cero';
+        cfg.W = 330; cfg.uMax = 110; cfg.hMax = 80; cfg.aria = tr('Las piezas encajan: carga cero');
         cuerpo.appendChild(P.montaje(cfg));
         cuerpo.insertAdjacentHTML('beforeend', '<div class="suma bien" style="font-size:28px">+' + tt + ' − ' + tt + ' = 0</div>');
         var tx = T.porQue(x.info);
         if (tx.nota) cuerpo.insertAdjacentHTML('beforeend', '<div class="grupo-nota">' + tx.nota + '</div>');
-        else if (x.info.tipo === 'acido') cuerpo.insertAdjacentHTML('beforeend', '<div class="grupo-nota">' + tx.clave.replace(/ Es una molécula.*$/, '') + '</div>');
+        else if (x.info.tipo === 'acido') cuerpo.insertAdjacentHTML('beforeend', '<div class="grupo-nota">' + tx.clave.replace(' ' + tr('Es una molécula: las piezas solo sirven para contar cargas.').split(':')[0], '\u0000').replace(/\u0000.*$/, '') + '</div>');
       } else if (x.info.cargas) {
         var info = x.info;
         cuerpo.appendChild(P.montaje({
-          W: 330, uMax: 64, hMax: 88, aria: 'Las piezas encajan: carga cero',
+          W: 330, uMax: 64, hMax: 88, aria: tr('Las piezas encajan: carga cero'),
           cat: { ion: { s: info.hg2 ? 'Hg' : info.cat, sub: info.hg2 ? '2' : '', q: M.cargaTxt(info.catQ) }, n: info.catQ, k: info.catU },
           an: { ion: { s: info.per ? 'O' : info.an, sub: info.per ? '2' : '', q: M.cargaTxt(info.anQ) }, n: -info.anQ, k: info.anU }
         }));
@@ -642,17 +649,17 @@
       }
       pq.appendChild(cuerpo);
     }
-    $('c-destapar').textContent = C.destapado ? 'Ocultar' : 'Destapar';
-    $('c-siguiente').textContent = 'Siguiente →';
+    $('c-destapar').textContent = tr(C.destapado ? 'Ocultar' : 'Destapar');
+    $('c-siguiente').textContent = tr('Siguiente →');
     pintarEquipos();
   }
   function pintarEquipos() {
     $('eq-n').textContent = C.nEq;
     var h = '';
     for (var i = 0; i < C.nEq; i++) {
-      h += '<div class="equipo" style="background:' + COLORES_EQ[i] + '"><span class="n">Equipo ' + (i + 1) + '</span><span class="p" aria-live="polite">' + C.eq[i] + '</span>' +
-        '<button type="button" class="menos" data-eq="' + i + '" data-d="-1" aria-label="Quitar un punto al equipo ' + (i + 1) + '">−</button>' +
-        '<button type="button" data-eq="' + i + '" data-d="1" aria-label="Un punto para el equipo ' + (i + 1) + '">+</button></div>';
+      h += '<div class="equipo" style="background:' + COLORES_EQ[i] + '"><span class="n">' + tr('Equipo {n}', { n: i + 1 }) + '</span><span class="p" aria-live="polite">' + C.eq[i] + '</span>' +
+        '<button type="button" class="menos" data-eq="' + i + '" data-d="-1" aria-label="' + tr('Quitar un punto al equipo {n}', { n: i + 1 }) + '">−</button>' +
+        '<button type="button" data-eq="' + i + '" data-d="1" aria-label="' + tr('Un punto para el equipo {n}', { n: i + 1 }) + '">+</button></div>';
     }
     $('equipos').innerHTML = h;
   }
@@ -671,31 +678,31 @@
   function finClase() {
     C.fin = true; pararReloj();
     var orden = C.eq.slice(0, C.nEq).map(function (p, i) { return [i + 1, p]; }).sort(function (a, b) { return b[1] - a[1]; });
-    var max = orden[0][1], ganadores = orden.filter(function (o) { return o[1] === max; }).map(function (o) { return 'Equipo ' + o[0]; });
-    $('c-sentido').textContent = 'FIN'; $('c-fam').hidden = true; $('c-contador').textContent = '';
+    var max = orden[0][1], ganadores = orden.filter(function (o) { return o[1] === max; }).map(function (o) { return tr('Equipo {n}', { n: o[0] }); });
+    $('c-sentido').textContent = tr('FIN'); $('c-fam').hidden = true; $('c-contador').textContent = '';
     var pg = $('c-pregunta'); pg.className = 'formula-gigante nombre';
-    pg.textContent = max === 0 ? 'Fin de la ronda' : (ganadores.length > 1 ? 'Empate: ' + ganadores.join(' y ') : '¡Gana el ' + ganadores[0] + '!');
-    $('c-nombres').innerHTML = orden.map(function (o) { return '<div class="nombre-sol" style="background:' + COLORES_EQ[o[0] - 1] + ';color:#0b2236"><small>Equipo ' + o[0] + '</small><span>' + plural(o[1], 'punto', 'puntos') + '</span></div>'; }).join('');
-    $('porque-clase').innerHTML = '<h2>Ronda terminada</h2><p class="espera">Pulsa «Otra ronda» para empezar de cero.</p>';
-    $('c-siguiente').textContent = 'Otra ronda →';
+    pg.textContent = max === 0 ? tr('Fin de la ronda') : (ganadores.length > 1 ? tr('Empate: {x}', { x: ganadores.slice(0, -1).join(', ') + ' ' + tr('y') + ' ' + ganadores[ganadores.length - 1] }) : tr('¡Gana el {x}!', { x: ganadores[0] }));
+    $('c-nombres').innerHTML = orden.map(function (o) { return '<div class="nombre-sol" style="background:' + COLORES_EQ[o[0] - 1] + ';color:#0b2236"><small>' + tr('Equipo {n}', { n: o[0] }) + '</small><span>' + plural(o[1], 'punto', 'puntos') + '</span></div>'; }).join('');
+    $('porque-clase').innerHTML = '<h2>' + tr('Ronda terminada') + '</h2><p class="espera">' + tr('Pulsa «Otra ronda» para empezar de cero.') + '</p>';
+    $('c-siguiente').textContent = tr('Otra ronda →');
   }
   function pararReloj() {
     clearInterval(relojClase); relojClase = null;
     $('c-reloj').classList.remove('fin');
     $('c-arco').setAttribute('stroke-dashoffset', 0); $('c-seg').textContent = '0:30';
-    $('c-reloj-tit').textContent = 'Cuenta atrás'; $('c-reloj-sub').textContent = 'Pulsa para empezar 30 s';
+    $('c-reloj-tit').textContent = tr('Cuenta atrás'); $('c-reloj-sub').textContent = tr('Pulsa para empezar 30 s');
   }
   $('c-reloj').onclick = function () {
     if (relojClase) { pararReloj(); return; }
     var t0 = Date.now(), dur = 30000;
-    $('c-reloj-tit').textContent = 'Pensad…'; $('c-reloj-sub').textContent = 'Pulsa para parar';
+    $('c-reloj-tit').textContent = tr('Pensad…'); $('c-reloj-sub').textContent = tr('Pulsa para parar');
     relojClase = setInterval(function () {
       var r = Math.max(0, dur - (Date.now() - t0));
       $('c-arco').setAttribute('stroke-dashoffset', 238.8 * (1 - r / dur));
       $('c-seg').textContent = '0:' + String(Math.ceil(r / 1000)).padStart(2, '0');
       if (r <= 0) {
         clearInterval(relojClase); relojClase = null;
-        $('c-reloj').classList.add('fin'); $('c-reloj-tit').textContent = '¡Tiempo!'; $('c-reloj-sub').textContent = 'Pulsa para reiniciar';
+        $('c-reloj').classList.add('fin'); $('c-reloj-tit').textContent = tr('¡Tiempo!'); $('c-reloj-sub').textContent = tr('Pulsa para reiniciar');
       }
     }, 200);
   };
@@ -765,8 +772,8 @@
     });
     $('mini-tabla').innerHTML = h;
     var n = G.el ? G.el.length : ELEGIBLES.length;
-    $('el-cuenta').innerHTML = G.el ? '<b>' + n + '</b> de ' + ELEGIBLES.length + ' elegidos' : '<b>Todos</b> (' + ELEGIBLES.length + ')';
-    $('el-tit').textContent = elProfe ? 'Elegidos por tu profe' : 'Elementos que pueden salir';
+    $('el-cuenta').innerHTML = G.el ? tr('<b>{a}</b> de {b} elegidos', { a: n, b: ELEGIBLES.length }) : tr('<b>Todos</b> ({n})', { n: ELEGIBLES.length });
+    $('el-tit').textContent = tr(elProfe ? 'Elegidos por tu profe' : 'Elementos que pueden salir');
   }
   var SEL = null; // selección mientras el panel está abierto
   var PRESETS = [
@@ -791,7 +798,7 @@
       r.forEach(function (x) {
         if (x === '.') { tp += '<span class="c vacio"></span>'; return; }
         var c = claseCelda(x, SEL), dis = c === 'fijo' || c === 'nunca';
-        var est = c === 'fijo' ? ', siempre' : c === 'nunca' ? ', no sale en ningún compuesto' : '';
+        var est = c === 'fijo' ? tr(', siempre') : c === 'nunca' ? tr(', no sale en ningún compuesto') : '';
         tp += '<button type="button" class="c ' + c + '" data-el="' + x + '"' + (dis ? ' disabled' : ' aria-pressed="' + (c === 'm' || c === 'n') + '"') +
           ' aria-label="' + (E[x] ? E[x].n : x) + est + '"><small>' + Z[x] + '</small>' + x + '</button>';
       });
@@ -803,7 +810,7 @@
       var p = PRESETS.filter(function (x) { return x[0] === b.dataset.p; })[0];
       b.classList.toggle('on', !!p && igual(p[1](), SEL));
     });
-    $('preset-todos').textContent = 'Todos (' + ELEGIBLES.length + ')';
+    $('preset-todos').textContent = tr('Todos ({n})', { n: ELEGIBLES.length });
     // Resumen por familia
     var res = '', aviso = '', total = 0, peor = null;
     D.GRUPOS.forEach(function (gr) {
@@ -824,13 +831,13 @@
             if (faltan.length === 1) cuenta[faltan[0]] = (cuenta[faltan[0]] || 0) + 1;
           });
           var mejores = Object.keys(cuenta).sort(function (a, b) { return cuenta[b] - cuenta[a]; }).slice(0, 2);
-          aviso = '<div class="aviso-cero"><b>' + f.n + ': ' + (l.length ? 'solo ' + l.length : 'ninguno') + '.</b> ' +
-            (l.length ? 'Se repetirán mucho en un reto de 10. ' : '') + (mejores.length ? 'Marca ' + mejores.join(' o ') + ', o desmarca la familia.' : 'Desmarca la familia.') + '</div>';
+          aviso = '<div class="aviso-cero"><b>' + f.n + ': ' + (l.length ? tr('solo {n}', { n: l.length }) : tr('ninguno')) + '.</b> ' +
+            (l.length ? tr('Se repetirán mucho en un reto de 10.') + ' ' : '') + (mejores.length ? tr('Marca {x}, o desmarca la familia.', { x: mejores.join(' ' + tr('o') + ' ') }) : tr('Desmarca la familia.')) + '</div>';
         }
       });
     });
     $('resumen-filas').innerHTML = res + aviso;
-    $('resumen-total').innerHTML = '<b>' + total + '</b>' + (total === 1 ? 'compuesto distinto' : 'compuestos distintos') + ' <span>en tus familias</span>';
+    $('resumen-total').innerHTML = '<b>' + total + '</b>' + tr(total === 1 ? 'compuesto distinto' : 'compuestos distintos') + ' <span>' + tr('en tus familias') + '</span>';
     $('el-aplicar').disabled = total === 0;
     // Aniones que salen
     var vistos = {}, an = [];
@@ -869,7 +876,7 @@
   // ---------- Ajustes ----------
   var dlg = $('ajustes');
   function enlaceClase() {
-    var u = location.origin + location.pathname + '?familias=' + G.familias.join(',') + '&sentido=' + G.sentido + (G.antigua ? '&antigua=1' : '') + (G.el ? '&el=' + G.el.join(',') : '');
+    var u = location.origin + location.pathname + '?familias=' + G.familias.join(',') + '&sentido=' + G.sentido + (G.antigua ? '&antigua=1' : '') + (G.el ? '&el=' + G.el.join(',') : '') + (LG.lang !== 'es' ? '&lang=' + LG.lang : '');
     return location.protocol === 'file:' ? 'https://…/?' + u.split('?')[1] : u;
   }
   window.ENLACE_CLASE = enlaceClase;
@@ -881,16 +888,16 @@
   $('aj-antigua').onchange = function () { G.antigua = this.checked; guardar(); $('aj-enlace').value = enlaceClase(); };
   $('aj-copiar').onclick = function () {
     var b = this, v = $('aj-enlace').value;
-    var hecho = function () { b.textContent = '¡Copiado!'; setTimeout(function () { b.textContent = 'Copiar'; }, 1600); };
+    var hecho = function () { b.textContent = tr('¡Copiado!'); setTimeout(function () { b.textContent = tr('Copiar'); }, 1600); };
     if (navigator.clipboard) navigator.clipboard.writeText(v).then(hecho, function () { $('aj-enlace').select(); });
     else { $('aj-enlace').select(); document.execCommand('copy'); hecho(); }
   };
   $('aj-borrar').onclick = function () {
     var b = this;
-    if (b.dataset.seguro !== '1') { b.dataset.seguro = '1'; b.textContent = 'Pulsa otra vez para borrarlo'; return; }
+    if (b.dataset.seguro !== '1') { b.dataset.seguro = '1'; b.textContent = tr('Pulsa otra vez para borrarlo'); return; }
     G.racha = 0; G.mejor = 0; G.dom = {}; G.repaso = []; G.n = 1; G.mejorReto = null;
-    guardar(); pintarLado(); b.dataset.seguro = ''; b.textContent = 'Borrado';
-    setTimeout(function () { b.textContent = 'Borrar mi progreso'; }, 1600);
+    guardar(); pintarLado(); b.dataset.seguro = ''; b.textContent = tr('Borrado');
+    setTimeout(function () { b.textContent = tr('Borrar mi progreso'); }, 1600);
   };
   dlg.addEventListener('close', function () { if (modo === 'practicar' && ej && !ej.resuelto && !entrada.readOnly) entrada.focus({ preventScroll: true }); });
 

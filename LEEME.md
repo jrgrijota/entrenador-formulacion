@@ -47,3 +47,11 @@ Letra Fredoka (SIL Open Font License).
 - `css/simulaciencia.css` y `js/simulaciencia.js`: lo común con SimulaCiencia (cuatro temas en Ajustes, cabecera, ayuda «?», enlace para clase 🔗, sello en vertical). Son iguales en los dos entrenadores (inorgánica y orgánica): si se cambian, se copian a los dos. `js/estadisticas.js`: estadísticas sin cookies (GoatCounter), igual que en las simulaciones.
 
 Tema por enlace: `?tema=oscuro|claro|simulaciencia|contraste`. Licencias: código MIT (`LICENSE`), contenido CC BY-SA 4.0 (`LICENSE-CONTENT.md`).
+
+## Idiomas
+
+Español (por defecto), inglés, catalán, valenciano, euskera, gallego y portugués de Brasil, con `?lang=en|ca|va|eu|gl|pt` (lo mismo que las simulaciones de SimulaCiencia).
+
+- `js/i18n.js`: el de las simulaciones. Los textos de la interfaz se escriben en español y `js/i18n-xx.js` da su traducción (clave = texto en español).
+- `js/lengua.js`: la gramática de cada idioma para los nombres de los compuestos: nombres de elementos, aniones y ácidos, orden de las palabras («óxido de hierro(III)», «iron(III) oxide», «burdina(III) oxidoa»), artículos y contracciones («òxid de plom», «d'alumini»). El motor sigue trabajando por dentro como en español: los nombres que escribe el alumnado se leen en su idioma y también se aceptan las otras grafías válidas.
+- Prueba: `node herramientas/probar-motor.js` y `node herramientas/probar-ternarios.js` (español). Los 482 nombres del banco se generan y se vuelven a leer bien en los siete idiomas.

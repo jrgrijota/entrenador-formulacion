@@ -13,7 +13,8 @@
   var MOVIL = 760;
 
   // ---------- Temas ----------
-  var TEMAS = [['marca', 'SimulaCiencia'], ['dark', 'Oscuro'], ['light', 'Claro'], ['contrast', 'Alto contraste']];
+  var T = function (s) { return window.i18n ? window.i18n.t(s) : s; };
+  var TEMAS = [['marca', 'SimulaCiencia'], ['dark', T('Oscuro')], ['light', T('Claro')], ['contrast', T('Alto contraste')]];
   var COLOR_BARRA = { dark: '#0b2236', light: '#dde9f3', marca: '#f1f5f9', contrast: '#000000' };
   function temaActual() {
     var c = document.body.classList;
@@ -40,8 +41,8 @@
   if (form) {
     var bloque = document.createElement('div');
     bloque.className = 'opcion bloque';
-    bloque.innerHTML = '<b>Tema visual</b><small>Oscuro se ve mejor en el proyector y la pizarra digital; Claro, en pantallas con mucha luz.</small>' +
-      '<div class="temas-aj" role="radiogroup" aria-label="Tema visual">' +
+    bloque.innerHTML = '<b>' + T('Tema visual') + '</b><small>' + T('Oscuro se ve mejor en el proyector y la pizarra digital; Claro, en pantallas con mucha luz.') + '</small>' +
+      '<div class="temas-aj" role="radiogroup" aria-label="' + T('Tema visual') + '">' +
       TEMAS.map(function (x) { return '<button type="button" class="tema-opt" role="radio" data-tema="' + x[0] + '"><i class="t-' + x[0] + '" aria-hidden="true"></i>' + x[1] + '</button>'; }).join('') +
       '</div>';
     var cab = form.querySelector('.cab-tabla');
@@ -49,7 +50,7 @@
     if (document.fullscreenEnabled) {
       var pc = document.createElement('label');
       pc.className = 'opcion';
-      pc.innerHTML = '<input type="checkbox" id="aj-pantalla"> <span><b>Pantalla completa</b><small>Para proyectar en clase sin la barra del navegador.</small></span>';
+      pc.innerHTML = '<input type="checkbox" id="aj-pantalla"> <span><b>' + T('Pantalla completa') + '</b><small>' + T('Para proyectar en clase sin la barra del navegador.') + '</small></span>';
       form.insertBefore(pc, bloque.nextSibling);
       var ch = pc.querySelector('input');
       ch.onchange = function () {
@@ -82,7 +83,7 @@
     var aviso = document.createElement('span');
     aviso.className = 'aviso-copiado'; aviso.setAttribute('role', 'status');
     function hecho(txt) { aviso.textContent = txt; be.parentNode.appendChild(aviso); setTimeout(function () { aviso.remove(); }, 2200); }
-    if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { hecho('Enlace copiado: abre el entrenador tal como está'); }, function () { hecho(url); });
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { hecho(T('Enlace copiado: abre el entrenador tal como está')); }, function () { hecho(url); });
     else hecho(url);
   };
 

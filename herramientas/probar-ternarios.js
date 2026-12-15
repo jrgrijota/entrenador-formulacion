@@ -1,7 +1,7 @@
 // Comprueba el motor de ternarios: cada nombre generado vuelve a su fórmula y cada fórmula se da por buena.
 // Uso: node herramientas/probar-ternarios.js [-v]
 global.window = undefined;
-require('../js/datos.js'); require('../js/motor.js'); require('../js/datos-ternarios.js'); require('../js/motor-ternarios.js');
+require('../js/datos.js'); require('../js/datos-ternarios.js'); require('../js/lengua.js'); require('../js/motor.js'); require('../js/motor-ternarios.js');
 const T = globalThis.MOTOR_T, D = globalThis.DATOS;
 let fallos = 0; const v = process.argv.includes('-v');
 function mal(m) { fallos++; console.log('FALLO', m); }
