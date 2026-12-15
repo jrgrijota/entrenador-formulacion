@@ -41,3 +41,9 @@ Familias: `hidroxidos`, `oxoacidos`, `oxisales`, `salesAcidas`, `oxidos`, `perox
 - `herramientas/capturas.mjs`: prueba en escritorio y móvil con capturas (necesita un servidor local en el puerto 8765).
 
 Letra Fredoka (SIL Open Font License).
+
+## Formato de SimulaCiencia
+
+- `css/simulaciencia.css` y `js/simulaciencia.js`: lo común con SimulaCiencia (cuatro temas en Ajustes, cabecera, ayuda «?», enlace para clase 🔗, sello en vertical). Son iguales en los dos entrenadores (inorgánica y orgánica): si se cambian, se copian a los dos. `js/estadisticas.js`: estadísticas sin cookies (GoatCounter), igual que en las simulaciones.
+
+Tema por enlace: `?tema=oscuro|claro|simulaciencia|contraste`. Licencias: código MIT (`LICENSE`), contenido CC BY-SA 4.0 (`LICENSE-CONTENT.md`).

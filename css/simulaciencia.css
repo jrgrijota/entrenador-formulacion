@@ -1,0 +1,205 @@
+/* =====================================================================
+   SimulaCiencia en los entrenadores de formulación · v1 (15-12-2026)
+
+   Lo que hace que los entrenadores se vean y se comporten como el resto
+   de SimulaCiencia: los cuatro temas (Oscuro = Pizarra, Claro = Día,
+   Alto contraste y SimulaCiencia), la cabecera común (icono en su
+   recuadro, título en Fredoka 700, carril de modos y botones redondos de
+   40 px), el panel de ayuda «?», el tema en Ajustes y el sello en vertical.
+
+   Este archivo es IGUAL en los dos repositorios (entrenador-formulacion y
+   entrenador-formulacion-organica): si se cambia, se copia a los dos.
+   Se carga después de css/entrenador.css (y de css/organica.css).
+   ===================================================================== */
+
+/* ---------- Temas ---------- */
+:root {
+  --panel-2: #1d4a72; --line-suave: #24577f; --muted2: #9dbdd8;
+  --puntos: rgba(255,255,255,.06);
+  --font-fun: 'Fredoka', 'Trebuchet MS', system-ui, sans-serif;
+  --font-txt: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --boton-sombra: #071a2b; --acc-sombra: #007fa3;
+  --sello-bg: rgba(15,23,42,.72);
+}
+body.theme-light:not(.theme-marca) {
+  --bg1: #dde9f3; --bg2: #eef5fb;
+  --panel: #f7fbff; --panel-2: #e4eff8; --hundido: #d3e2ef;
+  --line: #a9c6de; --line-suave: #c6dbec;
+  --text: #13304a; --muted: #3f5f7a; --muted2: #557089; --title: #0b2236;
+  --accent: #035d8f; --accent-ink: #ffffff; --acc-sombra: #023f61;
+  --sombra: #a9c6de; --boton-sombra: #a9c6de;
+  --paper: #ffffff; --paper-line: #d3e2ef;
+  --puntos: rgba(11,34,54,.07);
+}
+body.theme-marca {
+  --bg1: #f1f5f9; --bg2: #f8fafc;
+  --panel: #ffffff; --panel-2: #f1f5f9; --hundido: #e2e8f0;
+  --line: #cbd5e1; --line-suave: #e2e8f0;
+  --text: #1e293b; --muted: #475569; --muted2: #64748b; --title: #0f172a;
+  --accent: #0369a1; --accent-ink: #ffffff; --acc-sombra: #024a73;
+  --sombra: #cbd5e1; --boton-sombra: #cbd5e1;
+  --paper: #ffffff; --paper-line: #e2e8f0;
+  --puntos: transparent;
+  --font-fun: var(--font-txt);
+}
+body.theme-contrast {
+  --bg1: #000; --bg2: #000;
+  --panel: #000; --panel-2: #000; --hundido: #000;
+  --line: #ffff00; --line-suave: #ffff00;
+  --text: #ffffff; --muted: #dddddd; --muted2: #dddddd; --title: #ffffff;
+  --accent: #00ffff; --accent-ink: #000000; --acc-sombra: #000;
+  --sombra: #000; --boton-sombra: #000;
+  --paper: #ffffff; --paper-ink: #000000; --paper-muted: #222222; --paper-line: #000000;
+  --oro: #ffff00;
+  --puntos: transparent;
+  --font-fun: var(--font-txt);
+}
+body { font-family: var(--font-fun); }
+body::before { background-image: radial-gradient(var(--puntos) 1.5px, transparent 1.6px); background-size: 28px 28px; opacity: 1; }
+body.theme-light:not(.theme-marca), body.theme-marca { background: radial-gradient(ellipse at 60% 0%, var(--bg2) 0%, var(--bg1) 75%) fixed; }
+body.theme-contrast { background: #000; }
+body.theme-contrast .tarjeta, body.theme-contrast .pregunta-grande { border: 3px solid #ffff00; box-shadow: none; }
+body.theme-contrast .caja, body.theme-contrast .porque, body.theme-contrast dialog { border-width: 2px; box-shadow: none; }
+body.theme-marca .tarjeta, body.theme-marca .pregunta-grande { border: 1px solid var(--line); box-shadow: 0 6px 0 var(--sombra), 0 12px 28px rgba(15,23,42,.08); }
+body.theme-light:not(.theme-marca) .tarjeta, body.theme-light:not(.theme-marca) .pregunta-grande { box-shadow: 0 6px 0 #a9c6de, 0 14px 30px rgba(11,34,54,.12); }
+
+/* Textos claros pensados para fondo oscuro: en Claro y SimulaCiencia, tinta */
+body.theme-light .familia.off, body.theme-light .rfila.off { color: var(--muted2); }
+body.theme-light .aniones span { color: var(--title); }
+body.theme-light .rfila.cero { color: #b42318; }
+body.theme-light .aviso-cero { color: #7a1d14; background: #fde8e6; }
+body.theme-light .aviso-cero b { color: #5a130d; }
+body.theme-light .hoja-aviso { background: #fff1cc; border-color: #e0a63a; color: #6e4200; }
+body.theme-light .porque .clave, body.theme-light .regla, body.theme-light .paso { background: var(--hundido); }
+body.theme-light .familia, body.theme-light .ctrl, body.theme-light .rfila, body.theme-light .opcion-lado { border-top-color: var(--line-suave); }
+body.theme-light .tp .c.offm { color: #b8541c; }
+body.theme-light .tp .c.offn { color: #1f6fb8; }
+body.theme-light .esc.on .n b { color: #1f6fb8; }
+body.theme-light .suma.bien { color: #11703a; }
+body.theme-light .suma.mal, body.theme-light .montaje .cab b.mal { color: #c0392b; }
+body.theme-light :focus-visible { outline-color: var(--accent); }
+body.theme-light .lee span b, body.theme-light .porque .clave b, body.theme-light .porque-clase .clave b,
+body.theme-light .paso-t, body.theme-light .grupo-nota b, body.theme-light .regla b, body.theme-light .paso b,
+body.theme-light .modelo { color: #8a5300; }
+body.theme-light .modelo { border-color: #c98a1a; }
+body.theme-light .esc .f .h { color: #b8541c; }
+body.theme-light .esc.on .ox { color: #1f6fb8; }
+.mini-tabla i.d { background: var(--panel-2); }
+.tp .c.nunca { background: var(--hundido); color: var(--muted2); }
+.dominio i, .interr.off { background: var(--line-suave); }
+body.theme-contrast .familia.off .check, body.theme-contrast .opcion-lado.off .check { border-color: #fff; }
+
+/* ---------- Cabecera común ---------- */
+header {
+  height: auto; display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px 18px;
+  padding: 12px 18px 8px; align-items: center; z-index: 45;
+}
+.marca { gap: 12px; min-width: 0; }
+.marca .icono-sim {
+  width: 46px; height: 46px; flex: none; display: block;
+  background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 3px;
+  box-shadow: 0 4px 0 var(--boton-sombra);
+}
+.marca b { font: 700 1.75rem/1.1 var(--font-fun); color: var(--title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body:not(.theme-contrast):not(.theme-marca):not(.theme-light) .marca b { text-shadow: 0 3px 0 var(--line); }
+.pestanas {
+  margin: 0; height: 40px; padding: 3px; gap: 2px; align-items: center;
+  border: 1.5px solid var(--line); background: var(--hundido); border-radius: 999px;
+}
+.pestanas button { height: 32px; padding: 0 22px; font: 600 1.02rem var(--font-fun); color: var(--muted); display: inline-flex; align-items: center; }
+.pestanas button:hover { color: var(--title); }
+.pestanas button.on { box-shadow: none; }
+.botones-sup { position: relative; display: flex; justify-content: flex-end; align-items: center; gap: 10px; min-width: 0; }
+.icono-btn, .boton-sup {
+  width: 40px; height: 40px; min-width: 40px; padding: 0; border-radius: 999px;
+  border: 1.5px solid var(--line); background: var(--panel); color: var(--title);
+  font: 600 1.05rem var(--font-fun); display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 3px 0 var(--boton-sombra); cursor: pointer; transition: border-color .15s;
+}
+.icono-btn:hover, .boton-sup:hover { border-color: var(--accent); background: var(--panel); }
+.boton-sup[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+#btn-ayuda { color: var(--accent); font-size: 1.15rem; }
+#btn-ajustes { color: var(--muted); }
+.chip { border-width: 1.5px; height: 40px; box-shadow: 0 3px 0 var(--boton-sombra); }
+
+/* Panel de ayuda «?» y aviso de enlace copiado */
+.panel-ayuda {
+  position: absolute; top: 50px; right: 0; z-index: 60; width: min(440px, calc(100vw - 24px));
+  background: var(--panel); color: var(--text); border: 1.5px solid var(--line); border-radius: 20px;
+  box-shadow: 0 4px 0 var(--boton-sombra), 0 18px 40px rgba(0,0,0,.35); padding: 14px 18px 16px;
+  font: 400 16px/1.42 var(--font-txt); text-align: left;
+}
+.panel-ayuda .cab-ayuda { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.panel-ayuda h2 { margin: 0; font: 600 20px var(--font-fun); color: var(--title); }
+.panel-ayuda .icono-btn { width: 36px; height: 36px; min-width: 36px; box-shadow: none; }
+.panel-ayuda p { margin: 8px 0; }
+.panel-ayuda ul { margin: 6px 0; padding-left: 20px; }
+.panel-ayuda li { margin: 4px 0; }
+.panel-ayuda b { color: var(--title); font-weight: 600; }
+.panel-ayuda .c-ok, .panel-ayuda .c-amb, .panel-ayuda .c-bad { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: 0; border: 1.5px solid var(--boton-sombra); }
+.panel-ayuda .c-ok { background: var(--ok); } .panel-ayuda .c-amb { background: var(--amb); } .panel-ayuda .c-bad { background: var(--bad); }
+.panel-ayuda .teclas-ayuda { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line); padding-top: 8px; margin-top: 10px; }
+.aviso-copiado {
+  position: absolute; top: 50px; right: 0; z-index: 60; white-space: nowrap;
+  background: var(--accent); color: var(--accent-ink); border-radius: 12px; padding: 8px 14px;
+  font: 600 16px var(--font-fun); box-shadow: 0 3px 0 var(--boton-sombra);
+}
+
+/* Tema y pantalla completa dentro de Ajustes */
+.temas-aj { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+.tema-opt {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px;
+  border: 1.5px solid var(--line); border-radius: 14px; background: var(--hundido); color: var(--text);
+  font: 500 15px var(--font-fun); cursor: pointer;
+}
+.tema-opt[aria-checked="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); color: var(--title); font-weight: 600; }
+.tema-opt i { width: 34px; height: 22px; border-radius: 7px; border: 1.5px solid var(--boton-sombra); }
+.tema-opt i.t-dark { background: linear-gradient(135deg, #0b2236 50%, #00c8ff 50%); }
+.tema-opt i.t-light { background: linear-gradient(135deg, #eef5fb 50%, #0369a1 50%); }
+.tema-opt i.t-marca { background: linear-gradient(135deg, #ffffff 50%, #0369a1 50%); }
+.tema-opt i.t-contrast { background: linear-gradient(135deg, #000 50%, #ffff00 50%); }
+dialog#ajustes { max-width: 600px; }
+
+/* Botones con la sombra del acento del tema */
+.btn.pri, .btn.chico { box-shadow: 0 4px 0 var(--acc-sombra); }
+.pestanas button.on { background: var(--accent); color: var(--accent-ink); }
+
+@media (max-width: 760px) { .marca b.corta-movil { display: none; } }
+@media (min-width: 761px) { .marca b.solo-movil { display: none; } }
+
+/* ---------- Letra legible desde el fondo del aula (mín. 15 en escritorio) ---------- */
+.pildora, .contador, .modelo, .nota-teclado, .pie-aj, .grupo-fam, .familia .nombre small, .abrir-grupo,
+.esc .n small, .esc .ox, .flecha-h, .grupo-nota, .aviso-cero, .nota-hoja, .mas-bach, .constructor .rotulo,
+.estructura .rotulo, .estructura .vista-q, .rotulos, .ayuda-cons, .montaje .pie3d, .atajos-fam button,
+.grupo-p > span, .modelo-c { font-size: 15px; }
+.pieza small, .btn .k, .btn .tecla-k { font-size: 15px; }
+
+/* ---------- Sello simulaciencia.es en vertical a la derecha (como en las escenas) ---------- */
+@media (min-width: 761px) {
+  .cuerpo { padding-right: 46px; }
+  .clase { padding-right: 46px; }
+}
+.sc-sello.sc-vertical { transform-origin: 50% 50%; }
+body.en-clase .sc-sello.sc-vertical { right: auto !important; bottom: auto !important; }
+
+@media (min-width: 761px) and (max-width: 1500px) { .marca b { font-size: 1.4rem; } }
+
+/* ---------- Móvil ---------- */
+@media (max-width: 760px) {
+  header { display: flex; height: 56px; padding: 0 10px; gap: 6px; }
+  .marca { gap: 8px; }
+  .marca .icono-sim { width: 36px; height: 36px; border-radius: 11px; padding: 2px; box-shadow: 0 3px 0 var(--boton-sombra); }
+  .marca { flex: 1 1 auto; }
+  .marca b { font-size: 16px; }
+  .botones-sup { flex: none; }
+  .botones-sup { margin-left: auto; gap: 6px; }
+  .icono-btn, .boton-sup { width: 38px; height: 38px; min-width: 38px; }
+  .chip { height: 38px; }
+  #btn-enlace { display: none; }
+  .pestanas { height: 40px; }
+  .pestanas button { padding: 0; justify-content: center; font-size: 16px; }
+  .pestanas button.solo-grande { display: none; }
+  .panel-ayuda { position: fixed; top: 60px; left: 12px; right: 12px; width: auto; max-height: calc(100vh - 80px); overflow: auto; }
+  .temas-aj { grid-template-columns: repeat(2, 1fr); }
+  .pildora, .contador, .nota-teclado, .pie-aj, .ayuda-cons, .modelo-c { font-size: 13px; }
+}

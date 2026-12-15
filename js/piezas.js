@@ -32,8 +32,8 @@
     var g = el('g', { 'class': 'pieza ' + tipo }, svg);
     var col = tipo === 'cat' ? ['#ff9b54', '#4a1d00'] : ['#58b9ff', '#06284d'];
     var w = n * u, partes = ion.partes || [[ion.s, ion.sub || '']];
-    el('path', { d: camino(x, y + 3, n, u, h, tipo), fill: '#0d0f2e' }, g);
-    el('path', { d: camino(x, y, n, u, h, tipo), fill: col[0], stroke: '#0d0f2e', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, g);
+    el('path', { d: camino(x, y + 3, n, u, h, tipo), fill: '#071a2b' }, g);
+    el('path', { d: camino(x, y, n, u, h, tipo), fill: col[0], stroke: '#071a2b', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, g);
     // Ancho aproximado del texto en «letras» para que quepa en la pieza
     var letras = 0, poli = ion.poli && w > 40;
     partes.forEach(function (p) { letras += p[0].length * 0.62 + p[1].length * 0.4; });
