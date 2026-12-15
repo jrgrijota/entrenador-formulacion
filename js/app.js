@@ -426,11 +426,11 @@
       // El grupo hidróxido dibujado: un O y un H unidos, con su carga
       h += '<div class="escalera grupo-oh"><svg viewBox="0 0 220 92" width="220" height="92" role="img" aria-label="Grupo hidróxido: un oxígeno y un hidrógeno unidos, carga menos uno">' +
         '<rect x="20" y="8" width="150" height="76" rx="38" fill="rgba(88,185,255,.12)" stroke="#58b9ff" stroke-width="2" stroke-dasharray="5 4"/>' +
-        '<line x1="78" y1="46" x2="122" y2="46" stroke="#eef0ff" stroke-width="5" stroke-linecap="round"/>' +
-        '<circle cx="70" cy="46" r="26" fill="#ff6b6b" stroke="#0d0f2e" stroke-width="2.5"/><circle cx="62" cy="37" r="7" fill="rgba(255,255,255,.45)"/>' +
+        '<line x1="78" y1="46" x2="122" y2="46" stroke="#eef7ff" stroke-width="5" stroke-linecap="round"/>' +
+        '<circle cx="70" cy="46" r="26" fill="#ff6b6b" stroke="#071a2b" stroke-width="2.5"/><circle cx="62" cy="37" r="7" fill="rgba(255,255,255,.45)"/>' +
         '<text x="70" y="55" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="26" font-weight="600" fill="#3a0d0d">O</text>' +
-        '<circle cx="130" cy="46" r="17" fill="#f4f5ff" stroke="#0d0f2e" stroke-width="2.5"/><circle cx="125" cy="40" r="4.5" fill="#fff"/>' +
-        '<text x="130" y="53" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="19" font-weight="600" fill="#24203f">H</text>' +
+        '<circle cx="130" cy="46" r="17" fill="#eef7ff" stroke="#071a2b" stroke-width="2.5"/><circle cx="125" cy="40" r="4.5" fill="#fff"/>' +
+        '<text x="130" y="53" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="19" font-weight="600" fill="#13304a">H</text>' +
         '<text x="186" y="36" font-family="Fredoka, sans-serif" font-size="26" font-weight="600" fill="#58b9ff">−</text></svg>' +
         '<div class="oh-txt"><b>OH<sup>−</sup></b> hidróxido</div></div>';
     } else {
@@ -675,7 +675,7 @@
     $('c-sentido').textContent = 'FIN'; $('c-fam').hidden = true; $('c-contador').textContent = '';
     var pg = $('c-pregunta'); pg.className = 'formula-gigante nombre';
     pg.textContent = max === 0 ? 'Fin de la ronda' : (ganadores.length > 1 ? 'Empate: ' + ganadores.join(' y ') : '¡Gana el ' + ganadores[0] + '!');
-    $('c-nombres').innerHTML = orden.map(function (o) { return '<div class="nombre-sol" style="background:' + COLORES_EQ[o[0] - 1] + ';color:#1d1838"><small>Equipo ' + o[0] + '</small><span>' + plural(o[1], 'punto', 'puntos') + '</span></div>'; }).join('');
+    $('c-nombres').innerHTML = orden.map(function (o) { return '<div class="nombre-sol" style="background:' + COLORES_EQ[o[0] - 1] + ';color:#0b2236"><small>Equipo ' + o[0] + '</small><span>' + plural(o[1], 'punto', 'puntos') + '</span></div>'; }).join('');
     $('porque-clase').innerHTML = '<h2>Ronda terminada</h2><p class="espera">Pulsa «Otra ronda» para empezar de cero.</p>';
     $('c-siguiente').textContent = 'Otra ronda →';
   }
@@ -872,6 +872,7 @@
     var u = location.origin + location.pathname + '?familias=' + G.familias.join(',') + '&sentido=' + G.sentido + (G.antigua ? '&antigua=1' : '') + (G.el ? '&el=' + G.el.join(',') : '');
     return location.protocol === 'file:' ? 'https://…/?' + u.split('?')[1] : u;
   }
+  window.ENLACE_CLASE = enlaceClase;
   $('btn-ajustes').onclick = function () {
     $('aj-antigua').checked = G.antigua;
     $('aj-enlace').value = enlaceClase();
