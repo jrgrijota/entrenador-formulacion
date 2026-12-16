@@ -566,16 +566,17 @@ window.I18N_EU = {
 "¡Instalado! Ya lo tienes entre tus aplicaciones.": "Instalatuta! Zure aplikazioen artean duzu jada.",
 "Instalar como aplicación: con su icono y también sin conexión": "Instalatu aplikazio gisa: bere ikonoarekin, eta konexiorik gabe ere bai",
 "¿Número de oxidación o carga?": "Oxidazio-zenbakia ala karga?",
-"Con el número de oxidación se usan romanos: <b>hierro(III)</b>. Si quieres poner la carga del ion, va en arábigos y con su signo detrás: <b>hierro(3+)</b>.": "Oxidazio-zenbakiarekin zenbaki erromatarrak erabiltzen dira: <b>burdin(III)</b>. Ioiaren karga jarri nahi baduzu, zenbaki arabiarrez eta zeinua atzean: <b>burdin(3+)</b>.",
+"Con el número de oxidación se usan romanos: <b>{r}</b>. Si quieres poner la carga del ion, va en arábigos y con su signo detrás: <b>{c}</b>.": "Oxidazio-zenbakiarekin zenbaki erromatarrak erabiltzen dira: <b>{r}</b>. Ioiaren karga jarri nahi baduzu, zenbaki arabiarrez eta zeinua atzean: <b>{c}</b>.",
 "El signo va detrás": "Zeinua atzean doa",
-"La carga se escribe con el número y después el signo: <b>hierro(3+)</b>, no «hierro(+3)».": "Karga zenbakiarekin eta gero zeinuarekin idazten da: <b>burdin(3+)</b>, ez «burdin(+3)».",
+"La carga se escribe con el número y después el signo: <b>{c}</b>, no «{m}».": "Karga zenbakiarekin eta gero zeinuarekin idazten da: <b>{c}</b>, ez «{m}».",
 "El metal es el catión": "Metala katioia da",
-"El metal es el ion positivo: su carga lleva el signo +, por ejemplo <b>hierro(3+)</b>.": "Metala ioi positiboa da: haren kargak + zeinua darama, adibidez <b>burdin(3+)</b>.",
+"El metal es el ion positivo: su carga lleva el signo +, por ejemplo <b>{c}</b>.": "Metala ioi positiboa da: haren kargak + zeinua darama, adibidez <b>{c}</b>.",
 "El mercurio(I) va de dos en dos": "Merkurio(I)a binaka doa",
 "El mercurio(I) forma el ion Hg<sub>2</sub><sup>2+</sup>: con la carga se escribe <b>dimercurio(2+)</b>, por ejemplo «cloruro de dimercurio(2+)».": "Merkurio(I)ak Hg<sub>2</sub><sup>2+</sup> ioia osatzen du: kargarekin <b>dimerkurio(2+)</b> idazten da, adibidez «dimerkurio(2+) kloruroa».",
 "La carga va pegada al nombre, sin espacio: {x}.": "Karga izenari itsatsita doa, hutsunerik gabe: {x}.",
 "No hace falta la carga: el {el} solo forma el ion {ion}.": "Ez da karga behar: {el} elementuak {ion} ioia baino ez du osatzen.",
 "Con el número de carga del ion: {a} es lo mismo que {b}.": "Ioiaren karga-zenbakiarekin: {a} eta {b} gauza bera dira.",
 "Aquí no hay iones": "Hemen ez dago ioirik",
-"El número de carga solo se usa con iones, y este compuesto está formado por moléculas. Usa prefijos o el número de oxidación: <b>{n}</b>.": "Karga-zenbakia ioiekin baino ez da erabiltzen, eta konposatu hau molekulaz osatuta dago. Erabili aurrizkiak edo oxidazio-zenbakia: <b>{n}</b>."
+"El número de carga solo se usa con iones, y este compuesto está formado por moléculas. Usa prefijos o el número de oxidación: <b>{n}</b>.": "Karga-zenbakia ioiekin baino ez da erabiltzen, eta konposatu hau molekulaz osatuta dago. Erabili aurrizkiak edo oxidazio-zenbakia: <b>{n}</b>.",
+"El número de oxidación se escribe en números romanos: <b>{r}</b>.": "Oxidazio-zenbakia zenbaki erromatarrez idazten da: <b>{r}</b>."
 };

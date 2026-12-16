@@ -231,8 +231,8 @@
     var limpio = bruto.replace(/\s*\(\s*/g, '(').replace(/\s*\)/g, ')').replace(/\)(?=[a-záéíóú])/g, ') ').replace(/\) de\b/g, ') de');
     limpio = limpio.replace(/(bis|tris|tetrakis)\(/g, '$1(').replace(/\) +/g, ') ');
     var s = sinTildes(limpio);
-    var ea = M.errorArabigo(s);
-    if (ea) return { ok: false, error: ea };
+    var ea = M.errorArabigo(s, limpio);
+    if (ea) return ea;
     // Ácidos con nombre tradicional
     if (LG.esAcido.test(s)) {
       var a = ACIDO_NOM[s];
@@ -350,7 +350,7 @@
     op = op || {};
     var r = leerNombre(txt);
     if (r.vacio) return null;
-    if (!r.ok && ERRORES[r.error]) return { estado: 'bad', tit: t(ERRORES[r.error][0]), linea: t(ERRORES[r.error][1]) };
+    if (!r.ok && ERRORES[r.error]) return { estado: 'bad', tit: t(ERRORES[r.error][0]), linea: t(ERRORES[r.error][1], r.vars) };
     if (!r.ok && r.error === 'palabra') return { estado: 'bad', tit: t('No reconozco «{x}»', { x: r.palabra }), linea: t('La primera parte nombra el anión: hidróxido, nitrato, sulfato, hidrogenocarbonato…') };
     if (!r.ok && r.error === 'elemento') return { estado: 'bad', tit: t('No reconozco «{x}»', { x: r.palabra }), linea: t('Después de «de» va el nombre del metal.') };
     if (!r.ok && r.error === 'ambiguo') {

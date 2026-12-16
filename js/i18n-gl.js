@@ -566,16 +566,17 @@ window.I18N_GL = {
 "¡Instalado! Ya lo tienes entre tus aplicaciones.": "Instalado! Xa o tes entre as túas aplicacións.",
 "Instalar como aplicación: con su icono y también sin conexión": "Instalar como aplicación: coa súa icona e tamén sen conexión",
 "¿Número de oxidación o carga?": "Número de oxidación ou carga?",
-"Con el número de oxidación se usan romanos: <b>hierro(III)</b>. Si quieres poner la carga del ion, va en arábigos y con su signo detrás: <b>hierro(3+)</b>.": "Co número de oxidación úsanse romanos: <b>ferro(III)</b>. Se queres poñer a carga do ion, vai en arábigos e co seu signo detrás: <b>ferro(3+)</b>.",
+"Con el número de oxidación se usan romanos: <b>{r}</b>. Si quieres poner la carga del ion, va en arábigos y con su signo detrás: <b>{c}</b>.": "Co número de oxidación úsanse romanos: <b>{r}</b>. Se queres poñer a carga do ion, vai en arábigos e co seu signo detrás: <b>{c}</b>.",
 "El signo va detrás": "O signo vai detrás",
-"La carga se escribe con el número y después el signo: <b>hierro(3+)</b>, no «hierro(+3)».": "A carga escríbese co número e despois o signo: <b>ferro(3+)</b>, non «ferro(+3)».",
+"La carga se escribe con el número y después el signo: <b>{c}</b>, no «{m}».": "A carga escríbese co número e despois o signo: <b>{c}</b>, non «{m}».",
 "El metal es el catión": "O metal é o catión",
-"El metal es el ion positivo: su carga lleva el signo +, por ejemplo <b>hierro(3+)</b>.": "O metal é o ion positivo: a súa carga leva o signo +, por exemplo <b>ferro(3+)</b>.",
+"El metal es el ion positivo: su carga lleva el signo +, por ejemplo <b>{c}</b>.": "O metal é o ion positivo: a súa carga leva o signo +, por exemplo <b>{c}</b>.",
 "El mercurio(I) va de dos en dos": "O mercurio(I) vai de dous en dous",
 "El mercurio(I) forma el ion Hg<sub>2</sub><sup>2+</sup>: con la carga se escribe <b>dimercurio(2+)</b>, por ejemplo «cloruro de dimercurio(2+)».": "O mercurio(I) forma o ion Hg<sub>2</sub><sup>2+</sup>: coa carga escríbese <b>dimercurio(2+)</b>, por exemplo «cloruro de dimercurio(2+)».",
 "La carga va pegada al nombre, sin espacio: {x}.": "A carga vai pegada ao nome, sen espazo: {x}.",
 "No hace falta la carga: el {el} solo forma el ion {ion}.": "Non fai falta a carga: {lel} só forma o ion {ion}.",
 "Con el número de carga del ion: {a} es lo mismo que {b}.": "Co número de carga do ion: {a} é o mesmo que {b}.",
 "Aquí no hay iones": "Aquí non hai ións",
-"El número de carga solo se usa con iones, y este compuesto está formado por moléculas. Usa prefijos o el número de oxidación: <b>{n}</b>.": "O número de carga só se usa con ións, e este composto está formado por moléculas. Usa prefixos ou o número de oxidación: <b>{n}</b>."
+"El número de carga solo se usa con iones, y este compuesto está formado por moléculas. Usa prefijos o el número de oxidación: <b>{n}</b>.": "O número de carga só se usa con ións, e este composto está formado por moléculas. Usa prefixos ou o número de oxidación: <b>{n}</b>.",
+"El número de oxidación se escribe en números romanos: <b>{r}</b>.": "O número de oxidación escríbese en números romanos: <b>{r}</b>."
 };

@@ -136,12 +136,20 @@
   // «hierro(+3)», «hierro(3 +)», «hierro(3−)» → se normaliza el signo; la forma correcta es «hierro(3+)»
   function normalizarCarga(x) { return x.replace(/[−–]/g, '-').replace(/＋/g, '+').replace(/\((\d)\s+([+\-])\)/g, '($1$2)'); }
   // Arábigos mal puestos: sin signo, con el signo delante o con carga negativa en el catión
-  function errorArabigo(s) {
-    var x = s.replace(/\(\d\+\)/g, '');
-    if (/\([+\-]\s*\d\)/.test(x)) return 'cargaSigno';
-    if (/\(\d-\)/.test(x)) return 'cargaNegativa';
-    if (/\(\s*\d/.test(x)) return 'arabigo';
-    return null;
+  // Devuelve { ok: false, error, vars } con el elemento que escribió el alumno para el ejemplo del aviso.
+  function errorArabigo(s, limpio) {
+    var x = s.replace(/\(\d\+\)/g, ''), err = null;
+    if (/\([+\-]\s*\d\)/.test(x)) err = 'cargaSigno';
+    else if (/\(\d-\)/.test(x)) err = 'cargaNegativa';
+    else if (/\(\s*\d/.test(x)) err = 'arabigo';
+    if (!err) return null;
+    var m = /([^\s(')]+)\(\s*([+\-]?)\s*(\d)\s*([+\-]?)\)/.exec(limpio || s);
+    var w = m ? m[1] : E.Fe.n, n = m ? parseInt(m[3], 10) : 3;
+    var p = m && conPrefijo(sinTildes(w), ELEM_NOM), sim = p ? ELEM_NOM[p.clave] : 'Fe';
+    if (!n || n > 8) n = 3;
+    var vars = { r: w + '(' + ROM[n] + ')', c: w + '(' + n + '+)', m: m ? m[0] : '' };
+    if (!E[sim].metal || sim === 'H') err = 'arabigoNM';
+    return { ok: false, error: err, vars: vars };
   }
   function leerNombre(txt) {
     var bruto = String(txt || '').trim().toLowerCase().replace(/\s+/g, ' ').replace(/[’`´]/g, "'");
@@ -155,8 +163,8 @@
       if (es.bien.indexOf(limpio) < 0) notas.push('tilde:' + es.bien[0]);
       return { ok: true, especial: es.e, atomos: leerFormula(es.e.f).atomos, notas: notas };
     }
-    var ea = errorArabigo(s);
-    if (ea) return { ok: false, error: ea };
+    var ea = errorArabigo(s, limpio);
+    if (ea) return ea;
     var palabras = s.replace(/\(.*\)/, '').split(' ');
     if (palabras.indexOf(sinTildes(LG.anh)) >= 0) return { ok: false, error: 'tradicional' };
     for (var i = 0; i < palabras.length; i++) {
@@ -316,9 +324,10 @@
   }
 
   var ERR_CARGA = {
-    arabigo: ['¿Número de oxidación o carga?', 'Con el número de oxidación se usan romanos: <b>hierro(III)</b>. Si quieres poner la carga del ion, va en arábigos y con su signo detrás: <b>hierro(3+)</b>.'],
-    cargaSigno: ['El signo va detrás', 'La carga se escribe con el número y después el signo: <b>hierro(3+)</b>, no «hierro(+3)».'],
-    cargaNegativa: ['El metal es el catión', 'El metal es el ion positivo: su carga lleva el signo +, por ejemplo <b>hierro(3+)</b>.'],
+    arabigo: ['¿Número de oxidación o carga?', 'Con el número de oxidación se usan romanos: <b>{r}</b>. Si quieres poner la carga del ion, va en arábigos y con su signo detrás: <b>{c}</b>.'],
+    arabigoNM: ['Número de oxidación en romanos', 'El número de oxidación se escribe en números romanos: <b>{r}</b>.'],
+    cargaSigno: ['El signo va detrás', 'La carga se escribe con el número y después el signo: <b>{c}</b>, no «{m}».'],
+    cargaNegativa: ['El metal es el catión', 'El metal es el ion positivo: su carga lleva el signo +, por ejemplo <b>{c}</b>.'],
     hgCarga: ['El mercurio(I) va de dos en dos', 'El mercurio(I) forma el ion Hg<sub>2</sub><sup>2+</sup>: con la carga se escribe <b>dimercurio(2+)</b>, por ejemplo «cloruro de dimercurio(2+)».']
   };
   // Nota en verde: el nombre con carga equivale al de número de oxidación
@@ -338,7 +347,7 @@
       mixto: ['Prefijos o número de oxidación, no los dos', 'Elige una forma: «trióxido de dihierro» u «óxido de hierro(III)».']
     };
     Object.keys(ERR_CARGA).forEach(function (k) { errores[k] = ERR_CARGA[k]; });
-    if (!r.ok && errores[r.error]) return { estado: 'bad', tit: t(errores[r.error][0]), linea: t(errores[r.error][1]) };
+    if (!r.ok && errores[r.error]) return { estado: 'bad', tit: t(errores[r.error][0]), linea: t(errores[r.error][1], r.vars) };
     if (!r.ok && r.error === 'palabra') return { estado: 'bad', tit: t('No reconozco «{x}»', { x: r.palabra }), linea: t('La primera palabra nombra lo que va al final de la fórmula: óxido, peróxido, hidruro, cloruro, sulfuro…') };
     if (!r.ok && r.error === 'elemento') return { estado: 'bad', tit: t('No reconozco «{x}»', { x: r.palabra }), linea: t('Después de «de» va el nombre del elemento que se escribe primero en la fórmula.') };
     if (!r.ok && r.error === 'ambiguo' && r.anEl === 'H' && !E[r.catEl].metal)

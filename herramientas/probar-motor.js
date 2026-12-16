@@ -31,6 +31,7 @@ const casos = [
   ['Fe2O3', 'n', 'trióxido de dihierro(3+)', 'bad'], ['FeCl2', 'n', 'cloruro de hierro(2+)', 'ok'], ['CuO', 'n', 'óxido de cobre(2+)', 'ok'],
   ['NaCl', 'n', 'cloruro de sodio(1+)', 'ok'], ['CO', 'n', 'óxido de carbono(2+)', 'amb'], ['Hg2Cl2', 'n', 'cloruro de dimercurio(2+)', 'ok'],
   ['Hg2Cl2', 'n', 'cloruro de mercurio(1+)', 'bad'], ['HgCl2', 'n', 'cloruro de mercurio(2+)', 'ok'],
+  ['SO2', 'n', 'óxido de azufre(4)', 'bad'], ['SO2', 'n', 'óxido de azufre(+4)', 'bad'],
   ['Fe2O3', 'f', 'FeO3', 'bad'], ['Fe2O3', 'f', 'FeO', 'bad'], ['Fe2O3', 'f', 'O3Fe2', 'bad'], ['Fe2O3', 'f', 'Fe4O6', 'bad'], ['Fe2O3', 'f', 'fe2o3', 'bad'],
   ['O7Cl2', 'f', 'Cl2O7', 'amb'], ['Na2O2', 'f', 'NaO', 'bad'], ['Hg2Cl2', 'f', 'HgCl', 'bad'], ['Na2O', 'f', 'SO', 'bad'], ['Na2O', 'f', 'Na2O1', 'ok'], ['Na2O', 'f', 'Na₂O', 'ok'],
 ];
