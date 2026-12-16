@@ -119,11 +119,12 @@
     },
     eu: {
       // El artículo -a va al final de la palabra, dentro del paréntesis si lo hay: «zilar nitratoa», «kaltzio bis(kloratoa)»
-      sal: function (an, cat) { return cat + ' ' + (/\)$/.test(an) ? an.slice(0, -1) + 'a)' : an + 'a'); },
+      sal: function (an, cat) { return cat + ' ' + an.replace(/([^)\]])([)\]]*)$/, '$1a$2'); },
       partir: function (s) {
         var k = s.indexOf(' '); if (k < 0) return null;
         var pa = s.slice(k + 1);
-        if (/oa\)$/.test(pa)) return { pa: pa.slice(0, -2) + ')', pc: s.slice(0, k) };
+        var mp = /oa([)\]]+)$/.exec(pa);
+        if (mp) return { pa: pa.slice(0, -mp[0].length) + 'o' + mp[1], pc: s.slice(0, k) };
         var sinA = /oa$/.test(pa) || /\)a$/.test(pa);
         return { pa: sinA ? pa.slice(0, -1) : pa, pc: s.slice(0, k), sinArticulo: !sinA };
       },
@@ -134,6 +135,11 @@
   ['gl', 'pt'].forEach(function (l) { R[l].sal = R.es.sal; R[l].partir = R.es.partir; });
 
   var LG = { lang: lang, PREF: PREF, unir: unir, sinTildes: sinTildes };
+  // Ligandos de la nomenclatura de adición: «dihidroxidodioxidoazufre», «dihydroxidodioxidosulfur»
+  LG.hidroxido = lang === 'en' ? 'hydroxido' : 'hidroxido';
+  LG.oxido = 'oxido';
+  // En euskera el nombre de una sustancia lleva el artículo -a al final: «dihidroxidodioxidosufrea»
+  LG.articulo = lang === 'eu' ? 'a' : '';
   var regla = R[lang] || R.es;
   LG.sal = regla.sal || R.es.sal;
   LG.partir = regla.partir || R.es.partir;

@@ -541,3 +541,52 @@ dialog.panel-el { width: 1220px; max-width: calc(100% - 32px); max-height: calc(
 .esc.con-ox { grid-template-columns: 82px 1fr auto; }
 .esc .ox { font-size: 14px; color: #9dbdd8; white-space: nowrap; font-weight: 500; }
 .esc.on .ox { color: var(--ani); font-weight: 600; }
+
+/* ---------- Nomenclaturas seleccionables ---------- */
+.cab-nom { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.enlace-nom { background: none; border: 0; padding: 0; font: inherit; font-size: 15px; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.nom-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.nom-chip { border: 1.5px solid var(--line); background: transparent; color: var(--muted); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 15px; display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.nom-chip:hover { border-color: var(--accent); color: var(--text); }
+.nom-chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.nom-chip.on::before { content: "✓"; font-weight: 700; }
+.nom-una { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 15px; color: var(--muted); cursor: pointer; }
+.nom-una input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; flex: none; }
+.nom-aviso { margin: 9px 0 0; font-size: 15px; line-height: 1.3; color: #ffd84a; }
+.pildora.nom { background: #5b3fa8; color: #fff; letter-spacing: 0; font-weight: 600; font-size: 15px; }
+.etiquetas .pildora.nom[hidden] { display: none; }
+/* Desglose en colores del nombre de adición y dibujo de la molécula */
+.desglose { display: flex; gap: 14px 18px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+.trozos { display: flex; font-size: 21px; font-weight: 600; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1.5px #e0b34a; color: #13304a; }
+.trozos span { padding: 6px 10px; }
+.trozos .t1 { background: #ffe1a8; color: #6e4200; } .trozos .t2 { background: #ffd0d0; color: #7a1f1f; } .trozos .t3 { background: #d4e8ff; color: #13304a; }
+.leyenda-d { font-size: 16px; opacity: .92; }
+.dibujo-adicion { flex: none; }
+/* Tabla «¿Qué es cada una?» */
+dialog.nom-tabla { width: 1180px; max-width: calc(100% - 32px); max-height: calc(100% - 24px); border-radius: 22px; box-shadow: 0 6px 0 var(--sombra), 0 24px 60px rgba(0,0,0,.5); padding: 18px 22px 20px; overflow: auto; }
+.nom-tabla .cab { display: flex; align-items: center; gap: 14px; }
+.nom-tabla .cab h2 { margin: 0; font-size: 22px; font-weight: 600; color: var(--title); }
+.nom-tabla .cab .icono-btn { margin-left: auto; }
+.nom-tabla .sub { margin: 6px 0 12px; font-size: 16px; color: var(--muted); line-height: 1.35; }
+.nom-marco { overflow-x: auto; }
+.tabla-n { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 15.5px; color: var(--text); }
+.tabla-n th, .tabla-n td { padding: 8px 9px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+.tabla-n thead th { border-top: 0; }
+.tabla-n td.no { color: var(--muted); opacity: .55; text-align: center; }
+.tabla-n td.off { opacity: .38; }
+.tabla-n tbody th { font-weight: 600; white-space: nowrap; }
+.tabla-n tbody th small { display: block; font-weight: 400; color: var(--muted); font-size: 15px; }
+.nota-b { margin: 12px 0 0; font-size: 15px; color: var(--muted); line-height: 1.35; }
+body.theme-light .nom-aviso { color: #8a5a00; }
+body.theme-contrast .nom-chip.on { outline: 2px solid #ffff00; }
+@media (max-width: 760px) {
+  dialog.nom-tabla { max-width: 100%; width: 100%; max-height: 100%; height: 100%; margin: 0; border-radius: 0; padding: 14px 12px; }
+  .tabla-n { min-width: 760px; }
+  .trozos { font-size: 18px; } .trozos span { padding: 5px 8px; }
+  .dibujo-adicion { width: 150px; height: 91px; }
+}
+.leyenda-d .nowrap { white-space: nowrap; }
+@media (max-width: 760px) {
+  .tabla-n { min-width: 700px; }
+  .tabla-n tbody th, .tabla-n thead th:first-child { position: sticky; left: 0; background: var(--panel); z-index: 1; }
+}

@@ -26,7 +26,15 @@
   var COLORES_EQ = ['#ff9f8a', '#ffd36b', '#7fe3bd', '#c3b5ff', '#8fd3ff', '#ffb3de'];
 
   // ---------- Estado guardado ----------
-  var G = { racha: 0, mejor: 0, dom: {}, repaso: [], n: 1, sentido: 'formular', familias: ['hidroxidos', 'oxoacidos', 'oxisales', 'salesAcidas'], antigua: false, mejorReto: null, el: null, binAbierto: false };
+  // Nomenclaturas que se pueden elegir; cada nombre del motor dice a cuáles pertenece (n.nom)
+  var NOMS = [['trad', 'Tradicional'], ['ox', 'Nº de oxidación'], ['carga', 'Carga'], ['pref', 'Prefijos'], ['hid', 'Hidrógeno'], ['adic', 'Adición']];
+  var NOM_IDS = NOMS.map(function (n) { return n[0]; });
+  var NOM_TXT = {}; NOMS.forEach(function (n) { NOM_TXT[n[0]] = tr(n[1]); });
+  // «Con la de adición», «te pedían la de adición», «saldrán con la de adición»
+  var NOM_CON = { trad: tr('la tradicional'), ox: tr('el nº de oxidación'), carga: tr('el número de carga'), pref: tr('prefijos'), hid: tr('la de hidrógeno'), adic: tr('la de adición') };
+  var NOM_ADJ = { trad: tr('tradicional'), ox: tr('con nº de oxidación'), carga: tr('con número de carga'), pref: tr('con prefijos'), hid: tr('de hidrógeno'), adic: tr('de adición'), esp: tr('nombre propio') };
+  var NOM_DEF = ['trad', 'ox', 'pref', 'hid'];
+  var G = { racha: 0, mejor: 0, dom: {}, repaso: [], n: 1, sentido: 'formular', familias: ['hidroxidos', 'oxoacidos', 'oxisales', 'salesAcidas'], antigua: false, mejorReto: null, el: null, binAbierto: false, nom: NOM_DEF.slice(), concreta: false };
   try { var g = JSON.parse(localStorage.getItem(CLAVE)); if (g) for (var k in g) G[k] = g[k]; } catch (e) { /* sin almacenamiento */ }
   var q = new URLSearchParams(location.search);
   if (q.get('familias')) {
@@ -35,6 +43,13 @@
   }
   if (/^(formular|nombrar|ambos)$/.test(q.get('sentido') || '')) G.sentido = q.get('sentido');
   if (q.get('antigua')) G.antigua = q.get('antigua') === '1';
+  if (q.get('nom')) {
+    var ns = q.get('nom').split(',').filter(function (x) { return NOM_IDS.indexOf(x) >= 0; });
+    if (ns.length) G.nom = ns;
+  }
+  if (q.get('concreta')) G.concreta = q.get('concreta') === '1';
+  G.nom = (G.nom || []).filter(function (x) { return NOM_IDS.indexOf(x) >= 0; });
+  if (!G.nom.length) G.nom = NOM_DEF.slice();
   var elProfe = false;
   if (q.get('el')) {
     var els = q.get('el').split(',').filter(function (x) { return BANCO[x] && !FIJOS[x]; });
@@ -56,6 +71,20 @@
     if (n.tipo === 'hidrogeno') return tr('nomenclatura de hidrógeno');
     return n.tipo === 'prefijos' ? tr('con prefijos') : n.tipo === 'especial' ? tr(n.t).toLowerCase() : n.t === 'Nombre' ? '' : tr(n.t).replace(' (Stock)', '').toLowerCase();
   }
+
+  // ---------- Nomenclaturas elegidas ----------
+  function nomMarcada(x) { return G.nom.indexOf(x) >= 0; }
+  function nomOn(n) { return (n.nom || []).some(function (x) { return x === 'esp' || nomMarcada(x); }); }
+  function tieneMarcada(info) { return info.nombres.some(function (n) { return (n.nom || []).some(nomMarcada); }); }
+  // Los nombres que se piden y se enseñan: los de las nomenclaturas marcadas (y los nombres propios, como «agua»).
+  // Si ninguna sirve para ese compuesto, el de siempre.
+  function nombresVis(info) {
+    var l = info.nombres.filter(nomOn);
+    return tieneMarcada(info) ? l : [info.nombres[0]].concat(l.filter(function (n) { return n !== info.nombres[0]; }));
+  }
+  function nomDe(n) { var m = (n.nom || []).filter(nomMarcada); return m[0] || (n.nom || [])[0]; }
+  // Nombre de adición de lo que se pregunta, para el desglose en colores
+  function usaAdicion(x, noms) { return x.tipo === 'adicion' || x.pedida === 'adic' || (noms && noms[0] === 'adic'); }
 
   // ---------- Elegir ejercicio ----------
   function permitido(i, sel) {
@@ -92,18 +121,30 @@
     recientes.push(info.f); if (recientes.length > 30) recientes.shift();
     var sentido = G.sentido === 'ambos' ? azar(['formular', 'nombrar']) : G.sentido;
     var x = { info: info, sentido: sentido, fallos: 0, seguidos: 0, resuelto: false, pista: false, verSol: false };
+    var vis = nombresVis(info);
     if (sentido === 'formular') {
       var cand = [];
-      info.nombres.forEach(function (n) {
+      vis.forEach(function (n) {
         cand.push(n);
-        if (n.tipo !== 'especial' && n.tipo !== 'hidrogeno') cand.push(n);
-        if (info.ter && (n.tipo === 'stock' || n.tipo === 'trad')) cand.push(n, n); // en ternarios, sobre todo el nombre de siempre
+        if (n.tipo !== 'especial') cand.push(n);
+        if (info.ter && (n.tipo === 'stock' || n.tipo === 'trad')) cand.push(n); // en ternarios, algo más el nombre de siempre
       });
       var n = azar(cand), tq = q.get('tipo');
-      if (info.ter && info.fam === 'salesAcidas') n = info.nombres[0];
-      if (tq && recientes.length === 1) n = cand.filter(function (c) { return c.tipo === tq; })[0] || n;
+      if (tq && recientes.length === 1) n = info.nombres.filter(function (c) { return c.tipo === tq; })[0] || n;
       x.tipo = n.tipo; x.enunciado = n.n;
-    } else x.tipo = 'formula';
+      x.nomEtiq = n.tipo === 'especial' ? null : nomDe(n);
+    } else {
+      x.tipo = 'formula';
+      // «Pedir una concreta»: se elige una de las marcadas que sirva para este compuesto; las demás valen en ámbar
+      if (G.concreta) {
+        var ops = [];
+        vis.forEach(function (n) { (n.nom || []).forEach(function (k) { if (nomMarcada(k) && ops.indexOf(k) < 0) ops.push(k); }); });
+        if (ops.length) {
+          x.pedida = azar(ops);
+          x.pedidaN = vis.filter(function (n) { return n.nom.indexOf(x.pedida) >= 0; })[0];
+        }
+      }
+    }
     return x;
   }
 
@@ -173,6 +214,129 @@
     });
     $('racha').textContent = G.racha; $('racha-chip-n').textContent = G.racha; $('mejor').textContent = G.mejor;
     pintarMiniTabla();
+    pintarNom();
+  }
+
+  // ---------- Nomenclaturas (tarjeta del lateral y tabla «¿Qué es cada una?») ----------
+  function chipsNom(cls) {
+    return NOMS.map(function (n) {
+      var on = nomMarcada(n[0]);
+      return '<button type="button" class="nom-chip' + (on ? ' on' : '') + (cls ? ' ' + cls : '') + '" data-nom="' + n[0] + '" aria-pressed="' + on + '">' + NOM_TXT[n[0]] + '</button>';
+    }).join('');
+  }
+  function alternarNom(id) {
+    var i = G.nom.indexOf(id);
+    if (i >= 0) { if (G.nom.length === 1) return false; G.nom.splice(i, 1); } else G.nom.push(id);
+    G.nom.sort(function (a, b) { return NOM_IDS.indexOf(a) - NOM_IDS.indexOf(b); });
+    guardar(); pintarNom(); reiniciarModo();
+    return true;
+  }
+  // Familias marcadas a las que no les sirve ninguna nomenclatura marcada: saldrán con la de siempre
+  function avisoNom() {
+    var lista = pool(), grupos = {}, orden = [];
+    D.FAMILIAS.forEach(function (f) {
+      if (G.familias.indexOf(f.id) < 0) return;
+      var l = lista.filter(function (i) { return i.fam === f.id; });
+      if (!l.length || l.some(tieneMarcada)) return;
+      var con = (l[0].nombres[0].nom || ['ox'])[0];
+      if (!grupos[con]) { grupos[con] = []; orden.push(con); }
+      grupos[con].push(f.n);
+    });
+    return orden.map(function (con) {
+      var fs = grupos[con], ft = fs.length > 1 ? fs.slice(0, -1).join(', ') + ' ' + tr('y') + ' ' + fs[fs.length - 1] : fs[0];
+      return tr('{f}: ninguna de las tuyas le sirve; saldrán con {x}.', { f: ft, x: NOM_CON[con] });
+    }).join('<br>');
+  }
+  function pintarNom() {
+    $('nom-chips').innerHTML = chipsNom();
+    $('nom-concreta').checked = !!G.concreta;
+    var av = avisoNom();
+    $('nom-aviso').hidden = !av; $('nom-aviso').innerHTML = av;
+    if ($('nom-tabla').open) pintarTablaNom();
+  }
+  $('nom-chips').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-nom]'); if (!b) return;
+    if (alternarNom(b.dataset.nom)) { var f = $('nom-chips').querySelector('[data-nom="' + b.dataset.nom + '"]'); if (f) f.focus(); }
+  });
+  $('nom-concreta').onchange = function () { G.concreta = this.checked; guardar(); reiniciarModo(); };
+  // Un ejemplo por familia; en cada columna, el nombre que es propio de esa nomenclatura
+  var EJEMPLOS_NOM = [['binarios', 'Fe2O3', 'Binarios'], ['hidroxidos', 'Fe(OH)3'], ['oxoacidos', 'H2SO4'], ['oxisales', 'Fe2(SO4)3'], ['salesAcidas', 'NaHCO3']];
+  function pintarTablaNom() {
+    var cab = '<tr><th scope="col"><span class="sr">' + tr('Familia') + '</span></th>' + NOMS.map(function (n) {
+      var on = nomMarcada(n[0]);
+      return '<th scope="col"><button type="button" class="nom-chip' + (on ? ' on' : '') + '" data-nom="' + n[0] + '" aria-pressed="' + on + '">' + NOM_TXT[n[0]] + '</button></th>';
+    }).join('') + '</tr>';
+    var filas = EJEMPLOS_NOM.map(function (e) {
+      var info = INFO.filter(function (i) { return i.f === e[1]; })[0];
+      if (!info) return '';
+      var nombreFam = e[2] ? tr(e[2]) : FAM[e[0]];
+      return '<tr><th scope="row">' + nombreFam + '<small>' + info.fHTML + '</small></th>' + NOMS.map(function (n) {
+        var x = info.nombres.filter(function (y) { return y.nom && y.nom[0] === n[0]; })[0];
+        if (!x) return '<td class="no" aria-label="' + tr('No se usa') + '">—</td>';
+        return '<td class="' + (nomMarcada(n[0]) ? '' : 'off') + '">' + esc(x.n) + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+    $('nom-t').innerHTML = '<thead>' + cab + '</thead><tbody>' + filas + '</tbody>';
+  }
+  $('nom-t').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-nom]'); if (!b) return;
+    if (alternarNom(b.dataset.nom)) { var f = $('nom-t').querySelector('[data-nom="' + b.dataset.nom + '"]'); if (f) f.focus(); }
+  });
+  $('nom-que').onclick = function () {
+    pintarTablaNom();
+    var d = $('nom-tabla');
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  };
+  $('nom-cerrar').onclick = function () { $('nom-tabla').close(); };
+  $('nom-tabla').addEventListener('click', function (e) { if (e.target === this) this.close(); });
+
+  // ---------- Desglose del nombre de adición, con el dibujo de la molécula o del ion ----------
+  function desglose(info) {
+    if (!info.ter) return '';
+    var d = T.adicion(info);
+    if (!d) return '';
+    var cls = ['t1', 't2', 't3'];
+    var trozos = d.trozos.map(function (x, i) { return x ? '<span class="' + cls[i] + '">' + esc(x) + '</span>' : ''; }).join('');
+    var lig = [], NUMS = { es: ['un', 'dos', 'tres', 'cuatro'], en: ['one', 'two', 'three', 'four'], ca: ['un', 'dos', 'tres', 'quatre'], va: ['un', 'dos', 'tres', 'quatre'], gl: ['un', 'dous', 'tres', 'catro'], pt: ['um', 'dois', 'três', 'quatro'] }[LG.lang];
+    function cuantos(n) { return NUMS && NUMS[n - 1] ? NUMS[n - 1] : String(n); }
+    if (d.h) lig.push(cuantos(d.h) + ' <b>OH</b>');
+    if (d.o) lig.push(cuantos(d.o) + ' <b>O</b>');
+    var cond = (d.h ? (d.h === 1 ? 'HO–' : '(HO)<sub>' + d.h + '</sub>') : '') + d.X + (d.o ? 'O' + (d.o > 1 ? '<sub>' + d.o + '</sub>' : '') : '') + (d.q ? '<sup>' + M.cargaTxt(d.q) + '</sup>' : '');
+    var ley = tr(d.h + d.o === 1 ? '{lig} unido al <b>{x}</b> central: {f}' : '{lig} unidos al <b>{x}</b> central: {f}', { lig: lig.join(' + '), x: d.X, f: '<span class="nowrap">' + cond + '</span>' });
+    var aria = tr('Nombre de adición: {n}', { n: d.nombre }) + '. ' + ley.replace(/<[^>]+>/g, '');
+    return '<div class="desglose"><div class="trozos" role="img" aria-label="' + esc(aria) + '">' + trozos + '</div><span class="leyenda-d">' + ley + '</span>' + dibujoAdicion(d) + '</div>';
+  }
+  // Dibujo: el átomo central, los OH a la izquierda y los O a la derecha. Cargas formales donde hacen falta:
+  // C y N no tienen más de 4 enlaces (HNO₃: N⁺ con un O⁻); en los iones, cada carga negativa en un O.
+  function dibujoAdicion(d) {
+    var cx = 86, cy = 52, R = 44, cosas = [], i;
+    var angOH = [[], [180], [145, 215], [130, 180, 230]][d.h] || [];
+    var angO = d.h ? ([[], [0], [325, 35], [315, 0, 45]][d.o] || []) : ([[], [0], [0, 180], [270, 30, 150], [315, 45, 135, 225]][d.o] || []);
+    var simples = Math.min(d.o, -d.q), mas = 0;
+    var enlaces = d.h + simples + 2 * (d.o - simples);
+    while ((d.X === 'C' || d.X === 'N') && enlaces > 4 && simples < d.o) { simples++; mas++; enlaces--; }
+    var COL = '#6e4200', h = '<svg class="dibujo-adicion" width="172" height="104" viewBox="0 0 172 104" aria-hidden="true"><g font-family="Fredoka, sans-serif" font-weight="600" text-anchor="middle" dominant-baseline="central">';
+    function pto(a, r) { var rad = a * Math.PI / 180; return [cx + r * Math.cos(rad), cy - r * Math.sin(rad)]; }
+    function linea(a, r0, r1, off) {
+      var p0 = pto(a, r0), p1 = pto(a, r1), rad = a * Math.PI / 180, ox = off * Math.sin(rad), oy = off * Math.cos(rad);
+      return '<line x1="' + (p0[0] + ox).toFixed(1) + '" y1="' + (p0[1] + oy).toFixed(1) + '" x2="' + (p1[0] + ox).toFixed(1) + '" y2="' + (p1[1] + oy).toFixed(1) + '" stroke="' + COL + '" stroke-width="2.4" stroke-linecap="round"/>';
+    }
+    angOH.forEach(function (a) {
+      var p = pto(a, R), izq = Math.cos(a * Math.PI / 180) < 0;
+      cosas.push(linea(a, 14, R - 17, 0));
+      cosas.push('<rect x="' + (p[0] - 18).toFixed(1) + '" y="' + (p[1] - 12).toFixed(1) + '" width="36" height="24" rx="8" fill="#ffe1a8"/><text x="' + p[0].toFixed(1) + '" y="' + p[1].toFixed(1) + '" font-size="17" fill="#6e4200">' + (izq ? 'HO' : 'OH') + '</text>');
+    });
+    angO.forEach(function (a, k) {
+      var p = pto(a, R), simple = k < simples;
+      if (simple) cosas.push(linea(a, 14, R - 12, 0));
+      else { cosas.push(linea(a, 14, R - 12, 2.6)); cosas.push(linea(a, 14, R - 12, -2.6)); }
+      cosas.push('<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="12" fill="#ffd0d0"/><text x="' + p[0].toFixed(1) + '" y="' + p[1].toFixed(1) + '" font-size="17" fill="#7a1f1f">O</text>');
+      if (simple) cosas.push('<text x="' + (p[0] + 14).toFixed(1) + '" y="' + (p[1] - 11).toFixed(1) + '" font-size="17" fill="#7a1f1f">−</text>');
+    });
+    for (i = 0; i < cosas.length; i++) h += cosas[i];
+    h += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (d.X.length > 1 ? 15 : 13) + '" fill="#d4e8ff"/><text x="' + cx + '" y="' + cy + '" font-size="' + (d.X.length > 1 ? 16 : 18) + '" fill="#13304a">' + d.X + '</text>';
+    if (mas) h += '<text x="' + cx + '" y="' + (cy - 22) + '" font-size="16" fill="#13304a">+</text>';
+    return h + '</g></svg>';
   }
   function cursoDe(fam) { return CURSO[GRUPO[fam]]; }
   document.querySelectorAll('#carril button').forEach(function (b) {
@@ -229,6 +393,8 @@
     $('p-sentido').className = 'pildora' + (modo === 'reto' ? ' reto' : '');
     $('p-fam').hidden = false;
     $('p-fam').textContent = FAM[x.info.fam];
+    var etq = x.sentido === 'formular' ? (x.nomEtiq && NOM_TXT[x.nomEtiq]) : x.pedida ? tr('Con {x}', { x: NOM_CON[x.pedida] }) : '';
+    $('p-nom').hidden = !etq; $('p-nom').textContent = etq || '';
     contador();
     if (x.sentido === 'formular') { enun.className = 'enunciado'; enun.textContent = x.enunciado; }
     else { enun.className = 'enunciado es-formula'; enun.innerHTML = x.info.fHTML; enun.setAttribute('aria-label', tr('Nombra {f}', { f: x.info.fTxt })); }
@@ -290,7 +456,7 @@
   }
   function otrosNombres(usado) {
     var u = norm(usado || '');
-    return ej.info.nombres.filter(function (n) { return norm(n.n) !== u; }).slice(0, 2)
+    return nombresVis(ej.info).filter(function (n) { return norm(n.n) !== u; }).slice(0, 2)
       .map(function (n) { var e = etiquetaNombre(n); return '<b>' + n.n + '</b>' + (e ? ' (' + e + ')' : ''); }).join(' · ');
   }
 
@@ -300,7 +466,13 @@
     if (!v) { resp.animate && resp.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 220 }); if (!entrada.readOnly) entrada.focus(); return; }
     var op = { antiguaVerde: G.antigua };
     var r = corregir(ej.info, v, op);
+    // «Pedir una concreta»: bien nombrado con otra nomenclatura → ámbar, con el nombre que se pedía
+    if (r && r.estado === 'ok' && ej.sentido === 'nombrar' && ej.pedida && r.noms && r.noms.indexOf(ej.pedida) < 0 && r.noms[0] !== 'esp') {
+      r = { estado: 'amb', tit: tr('Bien nombrado, pero te pedían {x}', { x: NOM_CON[ej.pedida] }),
+        linea: tr(r.noms.length === 1 ? '«{v}» es correcto ({n}). Con {x}: <b>{s}</b>.' : '«{v}» es correcto. Con {x}: <b>{s}</b>.', { v: esc(v.charAt(0).toUpperCase() + v.slice(1)), n: NOM_ADJ[r.noms[0]] || '', x: NOM_CON[ej.pedida], s: ej.pedidaN.n }), noms: r.noms };
+    }
     var primera = ej.fallos === 0 && !ej.verSol;
+    var desg = (r && (r.estado === 'ok' || r.estado === 'amb') && usaAdicion(ej, r.noms)) ? desglose(ej.info) : '';
     var curio = ej.info.c ? linea('◆ ' + tr(ej.info.c), 'curio') : '';
     var notas = (r.notas || []).map(function (n) { return linea(n, 'nota'); }).join('');
     if (r.estado === 'ok' || r.estado === 'amb') {
@@ -312,11 +484,11 @@
       if (r.estado === 'ok') {
         estadoRespuesta('ok', '✓');
         var otros = otrosNombres(ej.sentido === 'formular' ? ej.enunciado : v);
-        banda('ok', '✓', tr('¡Correcto!'), [otros ? linea(tr(ej.sentido === 'formular' ? 'Se llama también: {x}' : 'También vale: {x}', { x: otros })) : '', notas,
+        banda('ok', '✓', tr('¡Correcto!'), [otros ? linea(tr(ej.sentido === 'formular' ? 'Se llama también: {x}' : 'También vale: {x}', { x: otros })) : '', notas, desg,
           primera && ej.pista ? linea(tr('Con pista no suma a la racha.'), 'nota') : '', curio]);
       } else {
         estadoRespuesta('amb', '≈');
-        banda('amb', '≈', r.tit, [linea(r.linea), primera ? linea(tr('Tu racha sigue en {n}, pero esta no suma.', { n: G.racha }), 'curio') : '']);
+        banda('amb', '≈', r.tit, [linea(r.linea), desg, primera ? linea(tr('Tu racha sigue en {n}, pero esta no suma.', { n: G.racha }), 'curio') : '']);
       }
       despuesDeResolver(r.estado === 'ok');
     } else {
@@ -336,7 +508,9 @@
     guardar();
   }
   function solucionTxt() {
-    return ej.sentido === 'formular' ? ej.info.fHTML : ej.info.nombres.map(function (n) { return n.n; }).join('</b> ' + tr('o') + ' <b>');
+    if (ej.sentido === 'formular') return ej.info.fHTML;
+    if (ej.pedidaN) return ej.pedidaN.n;
+    return nombresVis(ej.info).map(function (n) { return n.n; }).join('</b> ' + tr('o') + ' <b>');
   }
   function despuesDeResolver() {
     $('teclado').hidden = true;
@@ -365,11 +539,11 @@
       else usuario = M.leerFormula(entrada.value).atomos;
     }
     if (ej.sentido === 'formular') { entrada.value = ej.info.f; pintarEntrada(); }
-    else entrada.value = ej.info.nombres[0].n;
+    else entrada.value = (ej.pedidaN || nombresVis(ej.info)[0]).n;
     estadoRespuesta('sol', '');
     $('teclado').hidden = true;
-    var l = ej.sentido === 'formular' ? tr('Se escribe <b>{f}</b>.', { f: ej.info.fHTML }) : tr('Vale cualquiera de estos: <b>{x}</b>.', { x: solucionTxt() });
-    banda('sol', 'i', tr('La solución'), [linea(l), linea(tr('Volverá a salir dentro de unos ejercicios.'), 'nota')]);
+    var l = ej.sentido === 'formular' ? tr('Se escribe <b>{f}</b>.', { f: ej.info.fHTML }) : ej.pedidaN ? tr('Con {x}: <b>{s}</b>.', { x: NOM_CON[ej.pedida], s: ej.pedidaN.n }) : tr('Vale cualquiera de estos: <b>{x}</b>.', { x: solucionTxt() });
+    banda('sol', 'i', tr('La solución'), [linea(l), usaAdicion(ej) ? desglose(ej.info) : '', linea(tr('Volverá a salir dentro de unos ejercicios.'), 'nota')]);
     acciones([SIG()]);
     abrirPorque(usuario);
     guardar();
@@ -573,12 +747,12 @@
     var t = Date.now() - R.t0, ms = G.mejorReto;
     var record = R.aciertos > 0 && (!ms || R.aciertos > ms.a || (R.aciertos === ms.a && t < ms.t));
     if (record) { G.mejorReto = { a: R.aciertos, t: t }; guardar(); }
-    $('p-sentido').textContent = tr('RETO'); $('p-fam').hidden = true; $('contador').textContent = '';
+    $('p-sentido').textContent = tr('RETO'); $('p-fam').hidden = true; $('p-nom').hidden = true; $('contador').textContent = '';
     $('enunciado').className = 'enunciado'; $('enunciado').textContent = tr(R.aciertos === 10 ? '¡Reto perfecto!' : 'Fin del reto');
     resp.hidden = true; $('teclado').hidden = true; cerrarPorque();
     var lis = R.fallos.map(function (x) {
       var preg = x.sentido === 'formular' ? esc(x.enunciado) : x.info.fHTML;
-      var sol = x.sentido === 'formular' ? x.info.fHTML : x.info.nombres[0].n;
+      var sol = x.sentido === 'formular' ? x.info.fHTML : (x.pedidaN || nombresVis(x.info)[0]).n;
       return '<li><span>' + preg + '</span><span>' + sol + '</span></li>';
     }).join('');
     $('banda').className = 'banda final-wrap'; $('banda').style.display = 'block';
@@ -602,8 +776,8 @@
     pintarClase();
   }
   function nombresClase(x) {
-    if (x.sentido === 'nombrar') return x.info.nombres.slice(0, 2).map(function (n) { return [rotulo(n), n.n]; });
-    var otro = x.info.nombres.filter(function (n) { return n.n !== x.enunciado; })[0];
+    if (x.sentido === 'nombrar') return (x.pedidaN ? [x.pedidaN] : nombresVis(x.info).slice(0, 2)).map(function (n) { return [rotulo(n), n.n]; });
+    var otro = nombresVis(x.info).filter(function (n) { return n.n !== x.enunciado; })[0];
     var l = [[tr('Fórmula'), x.info.fHTML]];
     if (otro) l.push([tr('También se llama'), otro.n]);
     return l;
@@ -613,6 +787,8 @@
     $('c-sentido').textContent = tr(x.sentido === 'formular' ? 'FORMULA' : 'NOMBRA');
     $('c-fam').hidden = false;
     $('c-fam').textContent = FAM[x.info.fam] + ' · ' + cursoDe(x.info.fam);
+    var etq = x.sentido === 'formular' ? (x.nomEtiq && NOM_TXT[x.nomEtiq]) : x.pedida ? tr('Con {x}', { x: NOM_CON[x.pedida] }) : '';
+    $('c-nom').hidden = !etq; $('c-nom').textContent = etq || '';
     $('c-contador').textContent = tr('Pregunta {a} de {b}', { a: C.n, b: C.total });
     if (x.sentido === 'formular') { pg.className = 'formula-gigante nombre'; pg.textContent = x.enunciado; }
     else { pg.className = 'formula-gigante'; pg.innerHTML = x.info.fHTML; }
@@ -679,7 +855,7 @@
     C.fin = true; pararReloj();
     var orden = C.eq.slice(0, C.nEq).map(function (p, i) { return [i + 1, p]; }).sort(function (a, b) { return b[1] - a[1]; });
     var max = orden[0][1], ganadores = orden.filter(function (o) { return o[1] === max; }).map(function (o) { return tr('Equipo {n}', { n: o[0] }); });
-    $('c-sentido').textContent = tr('FIN'); $('c-fam').hidden = true; $('c-contador').textContent = '';
+    $('c-sentido').textContent = tr('FIN'); $('c-fam').hidden = true; $('c-nom').hidden = true; $('c-contador').textContent = '';
     var pg = $('c-pregunta'); pg.className = 'formula-gigante nombre';
     pg.textContent = max === 0 ? tr('Fin de la ronda') : (ganadores.length > 1 ? tr('Empate: {x}', { x: ganadores.slice(0, -1).join(', ') + ' ' + tr('y') + ' ' + ganadores[ganadores.length - 1] }) : tr('¡Gana el {x}!', { x: ganadores[0] }));
     $('c-nombres').innerHTML = orden.map(function (o) { return '<div class="nombre-sol" style="background:' + COLORES_EQ[o[0] - 1] + ';color:#0b2236"><small>' + tr('Equipo {n}', { n: o[0] }) + '</small><span>' + plural(o[1], 'punto', 'puntos') + '</span></div>'; }).join('');
@@ -876,7 +1052,7 @@
   // ---------- Ajustes ----------
   var dlg = $('ajustes');
   function enlaceClase() {
-    var u = (/\.github\.io$/.test(location.hostname) ? 'https://simulaciencia.es' : location.origin) + location.pathname + '?familias=' + G.familias.join(',') + '&sentido=' + G.sentido + (G.antigua ? '&antigua=1' : '') + (G.el ? '&el=' + G.el.join(',') : '') + (LG.lang !== 'es' ? '&lang=' + LG.lang : '');
+    var u = (/\.github\.io$/.test(location.hostname) ? 'https://simulaciencia.es' : location.origin) + location.pathname + '?familias=' + G.familias.join(',') + '&sentido=' + G.sentido + '&nom=' + G.nom.join(',') + (G.concreta ? '&concreta=1' : '') + (G.antigua ? '&antigua=1' : '') + (G.el ? '&el=' + G.el.join(',') : '') + (LG.lang !== 'es' ? '&lang=' + LG.lang : '');
     return location.protocol === 'file:' ? 'https://…/?' + u.split('?')[1] : u;
   }
   window.ENLACE_CLASE = enlaceClase;
@@ -904,7 +1080,7 @@
   // ---------- Arranque ----------
   pintarLado();
   pintarTeclado();
-  window.__inorg = { G: G, INFO: INFO, FAM: FAM, GRUPO: GRUPO, CURSO: CURSO, pool: pool, esc: esc, q: q, enlaceClase: function () { return enlaceClase(); } };
+  window.__inorg = { G: G, INFO: INFO, FAM: FAM, GRUPO: GRUPO, CURSO: CURSO, pool: pool, esc: esc, q: q, nombresVis: nombresVis, enlaceClase: function () { return enlaceClase(); } };
   var m0 = /^(reto|clase|hoja)$/.test(q.get('modo') || '') ? q.get('modo') : 'practicar';
   if ((m0 === 'clase' || m0 === 'hoja') && window.innerWidth <= 760) m0 = 'practicar';
   window.__inorg.arrancar = function () { cambiarModo(m0); };
