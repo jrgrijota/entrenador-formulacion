@@ -563,5 +563,6 @@ window.I18N_GL = {
 "En el iPhone o el iPad: toca Compartir y luego «Añadir a pantalla de inicio».": "No iPhone ou no iPad: toca Compartir e despois «Engadir á pantalla de inicio».",
 "Desde aquí no se puede instalar: ábrelo solo en una pestaña e instálalo desde allí.": "Desde aquí non se pode instalar: ábreo só nunha lapela e instálao desde alí.",
 "Abrir solo": "Abrilo só",
-"¡Instalado! Ya lo tienes entre tus aplicaciones.": "Instalado! Xa o tes entre as túas aplicacións."
+"¡Instalado! Ya lo tienes entre tus aplicaciones.": "Instalado! Xa o tes entre as túas aplicacións.",
+"Instalar como aplicación: con su icono y también sin conexión": "Instalar como aplicación: coa súa icona e tamén sen conexión"
 };

@@ -563,5 +563,6 @@ window.I18N_EU = {
 "En el iPhone o el iPad: toca Compartir y luego «Añadir a pantalla de inicio».": "iPhone edo iPad gailuan: sakatu Partekatu eta gero «Gehitu hasierako pantailan».",
 "Desde aquí no se puede instalar: ábrelo solo en una pestaña e instálalo desde allí.": "Hemendik ezin da instalatu: ireki bakarrik fitxa batean eta instalatu handik.",
 "Abrir solo": "Ireki bakarrik",
-"¡Instalado! Ya lo tienes entre tus aplicaciones.": "Instalatuta! Zure aplikazioen artean duzu jada."
+"¡Instalado! Ya lo tienes entre tus aplicaciones.": "Instalatuta! Zure aplikazioen artean duzu jada.",
+"Instalar como aplicación: con su icono y también sin conexión": "Instalatu aplikazio gisa: bere ikonoarekin, eta konexiorik gabe ere bai"
 };

@@ -563,5 +563,6 @@ window.I18N_CA = {
 "En el iPhone o el iPad: toca Compartir y luego «Añadir a pantalla de inicio».": "A l'iPhone o l'iPad: toca Comparteix i després «Afegeix a la pantalla d'inici».",
 "Desde aquí no se puede instalar: ábrelo solo en una pestaña e instálalo desde allí.": "Des d'aquí no es pot instal·lar: obre'l sol en una pestanya i instal·la'l des d'allà.",
 "Abrir solo": "Obrir-lo sol",
-"¡Instalado! Ya lo tienes entre tus aplicaciones.": "Instal·lat! Ja el tens entre les teves aplicacions."
+"¡Instalado! Ya lo tienes entre tus aplicaciones.": "Instal·lat! Ja el tens entre les teves aplicacions.",
+"Instalar como aplicación: con su icono y también sin conexión": "Instal·lar com a aplicació: amb la seva icona i també sense connexió"
 };

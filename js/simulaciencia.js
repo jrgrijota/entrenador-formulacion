@@ -106,46 +106,70 @@
   window.addEventListener('resize', colocarSello);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', cuandoHaya); else cuandoHaya();
   // ---------- Instalable (aplicación con icono y sin conexión) ----------
-  // sw.js guarda una copia para usarlo sin conexión. En Ajustes aparece
-  // «Instalar en este dispositivo» solo donde el navegador lo permite:
-  // botón en Chrome/Edge/Android, instrucciones en iPhone/iPad y, dentro de la
-  // web (iframe), un enlace para abrirlo solo e instalarlo desde allí.
+  // sw.js guarda una copia para usarlo sin conexión. Botón «Instalar» en la
+  // cabecera (y explicado en Ajustes) solo donde el navegador lo permite:
+  // aviso del navegador en Chrome/Edge/Android, instrucciones en iPhone/iPad y,
+  // dentro de la web (iframe), abre el entrenador solo para instalarlo allí.
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js').catch(function () { /* sin conexión no pasa nada */ });
   }
   (function () {
     var instalada = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    var botones = document.querySelector('.botones-sup');
     var form = document.querySelector('#ajustes form'), pie = form && form.querySelector('.pie-aj');
-    if (instalada || !form) return;
+    if (instalada || !botones) return;
     var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    var puede = ios || 'BeforeInstallPromptEvent' in window;
-    var caja = null, aviso = null;
+    var enMarco = window.top !== window.self;
+    var aviso = null, caja = null, nota = null;
+    function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt) n.textContent = txt; return n; }
+
+    // Botón de la cabecera, a la vista (antes de 🔗)
+    var bi = el('button', 'boton-sup btn-instalar');
+    bi.type = 'button'; bi.hidden = true;
+    bi.title = T('Instalar como aplicación: con su icono y también sin conexión');
+    bi.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg><span>' + T('Instalar') + '</span>';
+    botones.insertBefore(bi, botones.querySelector('#btn-enlace') || botones.firstChild);
+    function mostrarNota(txt) {
+      if (nota) nota.remove();
+      nota = el('span', 'aviso-copiado aviso-instalar', txt); nota.setAttribute('role', 'status');
+      botones.appendChild(nota);
+      setTimeout(function () { if (nota) { nota.remove(); nota = null; } }, 7000);
+    }
+    var textoIos = T('En el iPhone o el iPad: toca Compartir y luego «Añadir a pantalla de inicio».');
+    function instalar() {
+      if (aviso) { aviso.prompt(); aviso.userChoice && aviso.userChoice.then(function (r) { if (r.outcome === 'accepted') listo(); }); aviso = null; return; }
+      if (enMarco) { window.open(location.href, '_blank', 'noopener'); return; }
+      if (ios) mostrarNota(textoIos);
+    }
+    bi.onclick = instalar;
+
+    // Lo mismo, explicado, al final de Ajustes
     function poner(contenido) {
+      if (!form) return;
       if (!caja) {
-        caja = document.createElement('div');
-        caja.className = 'opcion bloque';
+        caja = el('div', 'opcion bloque');
         caja.innerHTML = '<b>' + T('Instalar en este dispositivo') + '</b><small>' + T('Tenlo como una aplicación más: con su icono y también sin conexión.') + '</small><div class="instalar"></div>';
         form.insertBefore(caja, pie || null);
       }
       var d = caja.querySelector('.instalar'); d.textContent = '';
       contenido.forEach(function (n) { d.appendChild(n); });
     }
-    function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; n.textContent = txt; return n; }
-    if (window.top !== window.self) {
-      if (!puede) return;
+    function listo() { bi.hidden = true; poner([el('small', '', T('¡Instalado! Ya lo tienes entre tus aplicaciones.'))]); }
+
+    if (enMarco) {
+      if (!(ios || 'BeforeInstallPromptEvent' in window)) return;
+      bi.hidden = false;
       var a = el('a', 'btn sec', T('Abrir solo'));
       a.href = location.href; a.target = '_blank'; a.rel = 'noopener';
       poner([el('small', '', T('Desde aquí no se puede instalar: ábrelo solo en una pestaña e instálalo desde allí.')), a]);
       return;
     }
-    if (ios) { poner([el('small', '', T('En el iPhone o el iPad: toca Compartir y luego «Añadir a pantalla de inicio».'))]); return; }
+    if (ios) { bi.hidden = false; poner([el('small', '', textoIos)]); return; }
     window.addEventListener('beforeinstallprompt', function (e) {
-      e.preventDefault(); aviso = e;
-      var b = el('button', 'btn pri', T('Instalar'));
-      b.type = 'button';
-      b.onclick = function () { if (aviso) { aviso.prompt(); aviso = null; } };
+      e.preventDefault(); aviso = e; bi.hidden = false;
+      var b = el('button', 'btn pri', T('Instalar')); b.type = 'button'; b.onclick = instalar;
       poner([b]);
     });
-    window.addEventListener('appinstalled', function () { aviso = null; poner([el('small', '', T('¡Instalado! Ya lo tienes entre tus aplicaciones.'))]); });
+    window.addEventListener('appinstalled', function () { aviso = null; listo(); });
   })();
 })();
