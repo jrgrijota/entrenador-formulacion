@@ -203,3 +203,7 @@ body.en-clase .sc-sello.sc-vertical { right: auto !important; bottom: auto !impo
   .temas-aj { grid-template-columns: repeat(2, 1fr); }
   .pildora, .contador, .nota-teclado, .pie-aj, .ayuda-cons, .modelo-c { font-size: 13px; }
 }
+
+/* Instalar en este dispositivo (Ajustes) */
+.instalar { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.instalar small { margin: 0; }

@@ -11,7 +11,12 @@
 <link rel="stylesheet" href="css/entrenador.css">
 <link rel="stylesheet" href="css/simulaciencia.css">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<script src="js/estadisticas.js" data-sim="entrenador-formulacion"></script>
+<link rel="manifest" href="app/manifiesto-es.webmanifest" id="manifiesto">
+<script>(function(){var l=new URLSearchParams(location.search).get('lang');if(/^(en|ca|va|eu|gl|pt)$/.test(l))document.getElementById('manifiesto').href='app/manifiesto-'+l+'.webmanifest';})();</script>
+<link rel="apple-touch-icon" href="app/icono-apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<script src="https://simulaciencia.es/simulacion-comun/v1/estadisticas.js" data-sim="entrenador-formulacion"></script>
 </head>
 <body>
 <!-- Tema guardado, antes de pintar: Oscuro (Pizarra) por defecto; ?tema=simulaciencia|claro|oscuro|contraste manda -->

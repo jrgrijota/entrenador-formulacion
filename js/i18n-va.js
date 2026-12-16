@@ -556,5 +556,12 @@ window.I18N_VA = {
 "Algunas pastas de dientes lo llevan para pulir.": "Algunes pastes de dents el porten per polir.",
 "Es el nombre antiguo. Ahora se llama <b>{n}</b>.": "És el nom antic. Ara es diu <b>{n}</b>.",
 "Ese es el nombre de su disolución en agua, {f}(aq). El gas es el <b>{n}</b>.": "Este és el nom de la seua dissolució en aigua, {f}(aq). El gas és el <b>{n}</b>.",
-"nuevo": "nou"
+"nuevo": "nou",
+"Instalar en este dispositivo": "Instal·lar en este dispositiu",
+"Tenlo como una aplicación más: con su icono y también sin conexión.": "Tin-lo com una aplicació més: amb la seua icona i també sense connexió.",
+"Instalar": "Instal·lar",
+"En el iPhone o el iPad: toca Compartir y luego «Añadir a pantalla de inicio».": "En l'iPhone o l'iPad: toca Comparteix i després «Afegeix a la pantalla d'inici».",
+"Desde aquí no se puede instalar: ábrelo solo en una pestaña e instálalo desde allí.": "Des d'ací no es pot instal·lar: obri'l a soles en una pestanya i instal·la'l des d'allí.",
+"Abrir solo": "Obrir-lo a soles",
+"¡Instalado! Ya lo tienes entre tus aplicaciones.": "Instal·lat! Ja el tens entre les teues aplicacions."
 };

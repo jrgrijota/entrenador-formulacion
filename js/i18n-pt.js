@@ -556,5 +556,12 @@ window.I18N_PT = {
 "Algunas pastas de dientes lo llevan para pulir.": "Algumas pastas de dente o contêm para polir.",
 "Es el nombre antiguo. Ahora se llama <b>{n}</b>.": "É o nome antigo. Agora se chama <b>{n}</b>.",
 "Ese es el nombre de su disolución en agua, {f}(aq). El gas es el <b>{n}</b>.": "Esse é o nome da sua solução aquosa, {f}(aq). O gás é o <b>{n}</b>.",
-"nuevo": "novo"
+"nuevo": "novo",
+"Instalar en este dispositivo": "Instalar neste dispositivo",
+"Tenlo como una aplicación más: con su icono y también sin conexión.": "Tenha-o como mais um aplicativo: com seu ícone e funcionando também sem conexão.",
+"Instalar": "Instalar",
+"En el iPhone o el iPad: toca Compartir y luego «Añadir a pantalla de inicio».": "No iPhone ou iPad: toque em Compartilhar e depois em “Adicionar à Tela de Início”.",
+"Desde aquí no se puede instalar: ábrelo solo en una pestaña e instálalo desde allí.": "Daqui não dá para instalar: abra-o sozinho em uma aba e instale a partir de lá.",
+"Abrir solo": "Abrir sozinho",
+"¡Instalado! Ya lo tienes entre tus aplicaciones.": "Instalado! Ele já está entre seus aplicativos."
 };

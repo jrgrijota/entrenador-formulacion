@@ -1,7 +1,8 @@
 // SimulaCiencia en los entrenadores de formulación · v1 (15-12-2026)
 // Temas (Oscuro, Claro, Alto contraste, SimulaCiencia) en Ajustes, pantalla
 // completa, botón «Enlace para clase», panel de ayuda «?» y sello
-// simulaciencia.es en vertical a la derecha en escritorio (como en las escenas).
+// simulaciencia.es en vertical a la derecha en escritorio (como en las escenas)
+// e instalación como aplicación (v2, 16-12-2026).
 // IGUAL en los dos repositorios; si se cambia, se copia a los dos.
 // Configuración: <script src="js/simulaciencia.js" data-clave="entrenador-formulacion"></script>
 // El tema guardado se aplica antes de pintar con el script corto del principio de <body>.
@@ -104,4 +105,47 @@
   function cuandoHaya() { if (document.querySelector('.sc-sello')) colocarSello(); else setTimeout(cuandoHaya, 60); }
   window.addEventListener('resize', colocarSello);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', cuandoHaya); else cuandoHaya();
+  // ---------- Instalable (aplicación con icono y sin conexión) ----------
+  // sw.js guarda una copia para usarlo sin conexión. En Ajustes aparece
+  // «Instalar en este dispositivo» solo donde el navegador lo permite:
+  // botón en Chrome/Edge/Android, instrucciones en iPhone/iPad y, dentro de la
+  // web (iframe), un enlace para abrirlo solo e instalarlo desde allí.
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('sw.js').catch(function () { /* sin conexión no pasa nada */ });
+  }
+  (function () {
+    var instalada = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    var form = document.querySelector('#ajustes form'), pie = form && form.querySelector('.pie-aj');
+    if (instalada || !form) return;
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var puede = ios || 'BeforeInstallPromptEvent' in window;
+    var caja = null, aviso = null;
+    function poner(contenido) {
+      if (!caja) {
+        caja = document.createElement('div');
+        caja.className = 'opcion bloque';
+        caja.innerHTML = '<b>' + T('Instalar en este dispositivo') + '</b><small>' + T('Tenlo como una aplicación más: con su icono y también sin conexión.') + '</small><div class="instalar"></div>';
+        form.insertBefore(caja, pie || null);
+      }
+      var d = caja.querySelector('.instalar'); d.textContent = '';
+      contenido.forEach(function (n) { d.appendChild(n); });
+    }
+    function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; n.textContent = txt; return n; }
+    if (window.top !== window.self) {
+      if (!puede) return;
+      var a = el('a', 'btn sec', T('Abrir solo'));
+      a.href = location.href; a.target = '_blank'; a.rel = 'noopener';
+      poner([el('small', '', T('Desde aquí no se puede instalar: ábrelo solo en una pestaña e instálalo desde allí.')), a]);
+      return;
+    }
+    if (ios) { poner([el('small', '', T('En el iPhone o el iPad: toca Compartir y luego «Añadir a pantalla de inicio».'))]); return; }
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault(); aviso = e;
+      var b = el('button', 'btn pri', T('Instalar'));
+      b.type = 'button';
+      b.onclick = function () { if (aviso) { aviso.prompt(); aviso = null; } };
+      poner([b]);
+    });
+    window.addEventListener('appinstalled', function () { aviso = null; poner([el('small', '', T('¡Instalado! Ya lo tienes entre tus aplicaciones.'))]); });
+  })();
 })();
