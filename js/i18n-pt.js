@@ -564,5 +564,18 @@ window.I18N_PT = {
 "Desde aquí no se puede instalar: ábrelo solo en una pestaña e instálalo desde allí.": "Daqui não dá para instalar: abra-o sozinho em uma aba e instale a partir de lá.",
 "Abrir solo": "Abrir sozinho",
 "¡Instalado! Ya lo tienes entre tus aplicaciones.": "Instalado! Ele já está entre seus aplicativos.",
-"Instalar como aplicación: con su icono y también sin conexión": "Instalar como aplicativo: com seu ícone e funcionando também sem conexão"
+"Instalar como aplicación: con su icono y también sin conexión": "Instalar como aplicativo: com seu ícone e funcionando também sem conexão",
+"¿Número de oxidación o carga?": "Número de oxidação ou carga?",
+"Con el número de oxidación se usan romanos: <b>hierro(III)</b>. Si quieres poner la carga del ion, va en arábigos y con su signo detrás: <b>hierro(3+)</b>.": "Com o número de oxidação usam-se algarismos romanos: <b>ferro(III)</b>. Se quiser indicar a carga do íon, ela vai em algarismos arábicos e com o sinal depois: <b>ferro(3+)</b>.",
+"El signo va detrás": "O sinal vai depois",
+"La carga se escribe con el número y después el signo: <b>hierro(3+)</b>, no «hierro(+3)».": "A carga se escreve com o número e depois o sinal: <b>ferro(3+)</b>, não “ferro(+3)”.",
+"El metal es el catión": "O metal é o cátion",
+"El metal es el ion positivo: su carga lleva el signo +, por ejemplo <b>hierro(3+)</b>.": "O metal é o íon positivo: sua carga leva o sinal +, por exemplo <b>ferro(3+)</b>.",
+"El mercurio(I) va de dos en dos": "O mercúrio(I) anda em pares",
+"El mercurio(I) forma el ion Hg<sub>2</sub><sup>2+</sup>: con la carga se escribe <b>dimercurio(2+)</b>, por ejemplo «cloruro de dimercurio(2+)».": "O mercúrio(I) forma o íon Hg<sub>2</sub><sup>2+</sup>: com a carga se escreve <b>dimercúrio(2+)</b>, por exemplo “cloreto de dimercúrio(2+)”.",
+"La carga va pegada al nombre, sin espacio: {x}.": "A carga vai colada ao nome, sem espaço: {x}.",
+"No hace falta la carga: el {el} solo forma el ion {ion}.": "Não é preciso a carga: {lel} só forma o íon {ion}.",
+"Con el número de carga del ion: {a} es lo mismo que {b}.": "Com o número de carga do íon: {a} é o mesmo que {b}.",
+"Aquí no hay iones": "Aqui não há íons",
+"El número de carga solo se usa con iones, y este compuesto está formado por moléculas. Usa prefijos o el número de oxidación: <b>{n}</b>.": "O número de carga só se usa com íons, e este composto é formado por moléculas. Use prefixos ou o número de oxidação: <b>{n}</b>."
 };

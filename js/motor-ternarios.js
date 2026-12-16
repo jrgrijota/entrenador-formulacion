@@ -225,12 +225,14 @@
     var bruto = String(txt || '').trim().toLowerCase().replace(/\s+/g, ' ').replace(/[’`´]/g, "'");
     if (!bruto) return { ok: false, vacio: true };
     var notas = [];
-    if (/\s\((i|ii|iii|iv|v|vi|vii|viii)\)/.test(bruto)) notas.push('espacio');
+    bruto = M.normalizarCarga(bruto);
+    if (/\s\((i|ii|iii|iv|v|vi|vii|viii|\d\+)\)/.test(bruto)) notas.push('espacio');
     else if (new RegExp(sinTildes(HID) + '\\s+\\(').test(sinTildes(bruto))) notas.push('pegado');
     var limpio = bruto.replace(/\s*\(\s*/g, '(').replace(/\s*\)/g, ')').replace(/\)(?=[a-záéíóú])/g, ') ').replace(/\) de\b/g, ') de');
     limpio = limpio.replace(/(bis|tris|tetrakis)\(/g, '$1(').replace(/\) +/g, ') ');
     var s = sinTildes(limpio);
-    if (/\(\s*[+\-]?\d/.test(s)) return { ok: false, error: 'arabigo' };
+    var ea = M.errorArabigo(s);
+    if (ea) return { ok: false, error: ea };
     // Ácidos con nombre tradicional
     if (LG.esAcido.test(s)) {
       var a = ACIDO_NOM[s];
@@ -261,15 +263,20 @@
     }
     if (pt.sinArticulo) notas.push('articulo');
     var pa = pt.pa, pc = pt.pc;
-    var mc = pc.match(/^(\S+?)(?:\(([ivx]+)\))?$/);
+    var mc = pc.match(/^(\S+?)(?:\(([ivx]+|\d\+)\))?$/);
     if (!mc) return { ok: false, error: 'estructura' };
     var p2 = conPrefijo(mc[1], ELEM_NOM);
     if (!p2) {
       if (LG.trad.test(mc[1])) return { ok: false, error: 'tradicional' };
       return { ok: false, error: 'elemento', palabra: mc[1] };
     }
-    var cat = ELEM_NOM[p2.clave], rom = null;
-    if (mc[2]) { rom = ROM_LEE[mc[2]]; if (!rom) return { ok: false, error: 'romano' }; }
+    var cat = ELEM_NOM[p2.clave], rom = null, carga = false;
+    if (mc[2] && /\+$/.test(mc[2])) {
+      // Número de carga (IUPAC 2005): «sulfato de hierro(3+)»
+      carga = true; rom = parseInt(mc[2], 10);
+      if (cat === 'Hg' && rom === 1) return { ok: false, error: 'hgCarga' };
+      if (!rom || cat === 'H') return { ok: false, error: 'arabigo' };
+    } else if (mc[2]) { rom = ROM_LEE[mc[2]]; if (!rom) return { ok: false, error: 'romano' }; }
     var A = leerAnion(pa, notas);
     if (!A) {
       var bin = M.leerNombre(txt);
@@ -278,7 +285,7 @@
       var ptL = LG.partir(limpio);
       return { ok: false, error: 'palabra', palabra: ptL ? ptL.pa : pa };
     }
-    var r = { ok: true, e: A.e, msg: A.msg, tit: A.tit, notas: notas, key: A.key, cat: cat, nA: A.n, nC: p2.n, rom: rom };
+    var r = { ok: true, e: A.e, msg: A.msg, tit: A.tit, notas: notas, key: A.key, cat: cat, nA: A.n, nC: p2.n, rom: rom, carga: carga };
     // «… de hidrógeno»: forma antigua de nombrar los ácidos («tetraoxosulfato(VI) de hidrógeno»)
     if (cat === 'H') {
       if (/H/.test(A.key) || A.key === 'OH') return { ok: false, error: 'estructura' };
@@ -317,14 +324,15 @@
     (r.notas || []).forEach(function (n) {
       if (n.indexOf('tilde:') === 0) out.push(t('Ojo con las tildes: se escribe «{x}».', { x: n.slice(6) }));
       else if (n.indexOf('junto:') === 0) out.push(t('Se escribe en una sola palabra: «{x}».', { x: n.slice(6) }));
-      else if (n === 'espacio') out.push(t('El número de oxidación va pegado al nombre, sin espacio: {x}.', { x: E[r.cat].n + '(' + ROM[r.rom] + ')' }));
+      else if (n === 'espacio') out.push(r.carga ? t('La carga va pegada al nombre, sin espacio: {x}.', { x: E[r.cat].n + '(' + r.rom + '+)' }) : t('El número de oxidación va pegado al nombre, sin espacio: {x}.', { x: E[r.cat].n + '(' + ROM[r.rom] + ')' }));
       else if (n === 'pegado') out.push(t('El paréntesis va pegado: «hidrogeno(…)».', { h: HID }));
       else if (n === 'hidrogenoTilde') out.push(t('En estos nombres se escribe «hidrogeno», sin tilde y pegado a lo que sigue.', { h: HID }));
       else if (n === 'parMult') out.push(t('Con bis-, tris- el grupo va entre paréntesis: «bis(…)».'));
       else if (n === 'monoCat') out.push(t('«mono» delante del segundo elemento sobra.'));
       else if (n === 'articulo') out.push(t('Falta el artículo -a al final del nombre.'));
     });
-    if (r.rom && E[r.cat] && E[r.cat].ox.length === 1) out.push(t('No hace falta el número de oxidación: el {el} solo actúa con +{n}.', V(r.cat, { n: E[r.cat].ox[0] })));
+    if (r.rom && E[r.cat] && E[r.cat].ox.length === 1) out.push(r.carga ? t('No hace falta la carga: el {el} solo forma el ion {ion}.', V(r.cat, { ion: r.cat + '<sup>' + M.cargaTxt(E[r.cat].ox[0]) + '</sup>' })) : t('No hace falta el número de oxidación: el {el} solo actúa con +{n}.', V(r.cat, { n: E[r.cat].ox[0] })));
+    else if (r.carga) out.push(M.cargaComoRomano({ catEl: r.cat, rom: r.rom }));
     return out;
   }
   var ERRORES = {
@@ -337,6 +345,7 @@
     acido: ['No reconozco ese ácido', 'Los oxoácidos de esta lista son el carbónico, nitroso, nítrico, sulfuroso, sulfúrico y fosfórico, y los del cloro, bromo y yodo (hipo…oso, …oso, …ico, per…ico).'],
     sinEstados: ['Este no forma esa sal', 'Revisa el elemento: debería ser un metal.']
   };
+  Object.keys(M.ERR_CARGA).forEach(function (k) { ERRORES[k] = M.ERR_CARGA[k]; });
   function corregirNombre(info, txt, op) {
     op = op || {};
     var r = leerNombre(txt);
