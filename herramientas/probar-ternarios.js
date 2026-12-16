@@ -15,7 +15,7 @@ for (const c of D.TERNARIOS) {
   const r = T.corregirFormula(i, c.f, 'stock'); if (r.estado !== 'ok') mal(c.f + ' fórmula no aceptada');
   for (const n of i.nombres) {
     const k = T.corregirNombre(i, n.n);
-    if (!k || k.estado !== 'ok' || (k.notas && k.notas.length)) mal(c.f + ' nombre «' + n.n + '» → ' + JSON.stringify(k));
+    if (!k || k.estado !== 'ok' || (k.notas && k.notas.length && !/\d\+\)/.test(n.n)) || !n.nom.every(x => (k.noms || []).indexOf(x) >= 0)) mal(c.f + ' nombre «' + n.n + '» → ' + JSON.stringify(k));
   }
   if (v) console.log(c.f.padEnd(11), i.nombres.map(n => n.t + ': ' + n.n).join(' | '));
 }
@@ -91,11 +91,46 @@ const casos = [
   ['Cu(NO3)2', 'n', 'nitrito de cobre(II)', 'bad'],
   ['NaClO', 'n', 'hipoclorito de sodio', 'ok'],
   ['NaClO', 'n', 'clorito de sodio', 'bad'],
+  // nomenclatura de adición y de hidrógeno (seleccionables)
+  ['H2SO4', 'n', 'dihidroxidodioxidoazufre', 'ok'],
+  ['H2SO4', 'n', 'dioxidodihidroxidoazufre', 'bad', 'Primero el hidroxido'],
+  ['H2SO4', 'n', 'dihidroxidotrioxidoazufre', 'bad', 'Ese nombre es de otro compuesto'],
+  ['HNO3', 'n', 'hidroxidodioxidonitrógeno', 'ok'],
+  ['HNO3', 'n', 'hidroxidodioxidonitrogeno', 'ok', null, 'Ojo con las tildes'],
+  ['HNO2', 'n', 'hidroxidooxidonitrógeno', 'ok'],
+  ['HNO3', 'n', 'hidroxidooxidonitrógeno', 'bad'],
+  ['H3PO4', 'n', 'trihidroxidooxidofósforo', 'ok'],
+  ['H2CO3', 'n', 'dihidroxidooxidocarbono', 'ok'],
+  ['HClO', 'n', 'hidroxidocloro', 'ok'],
+  ['HClO4', 'n', 'hidroxidotrioxidocloro', 'ok'],
+  ['HIO3', 'n', 'hidroxidodioxidoyodo', 'ok'],
+  ['Fe2(SO4)3', 'n', 'tetraoxidosulfato(2−) de hierro(3+)', 'ok'],
+  ['Fe2(SO4)3', 'n', 'tetraoxidosulfato(2-) de hierro(3+)', 'ok'],
+  ['Fe2(SO4)3', 'n', 'tetraoxidosulfato(3−) de hierro(3+)', 'bad', 'Revisa la carga del anión'],
+  ['Fe2(SO4)3', 'n', 'tetraoxidosulfato de hierro(3+)', 'ok'],
+  ['Fe2(SO4)3', 'n', 'sulfato(2−) de hierro(3+)', 'ok'],
+  ['Fe2(SO4)3', 'n', 'sulfato de hierro(3−)', 'bad', 'El metal es el catión'],
+  ['FeSO4', 'n', 'tetraoxidosulfato de hierro(2+)', 'ok'],
+  ['NaNO3', 'n', 'trioxidonitrato de sodio', 'ok'],
+  ['Na2SO4', 'n', 'tetraoxidosulfato de disodio', 'ok'],
+  ['Na2SO4', 'n', 'tetraoxidosulfato de sodio', 'ok'],
+  ['NaHCO3', 'n', 'hidroxidodioxidocarbonato de sodio', 'ok'],
+  ['NaHCO3', 'n', 'hidroxidodioxidocarbonato(1−) de sodio', 'ok'],
+  ['Ca(HCO3)2', 'n', 'bis[hidrogeno(trioxidocarbonato)] de calcio', 'ok'],
+  ['Ca(HCO3)2', 'n', 'bis(hidrogeno(trioxidocarbonato)) de calcio', 'ok'],
+  ['Ca(HCO3)2', 'n', 'bis(hidroxidodioxidocarbonato) de calcio', 'ok'],
+  ['NaH2PO4', 'n', 'dihidroxidodioxidofosfato de sodio', 'ok'],
+  ['Na2HPO4', 'n', 'hidrogeno(tetraoxidofosfato) de disodio', 'ok'],
+  ['Na2HPO4', 'n', 'hidroxidotrioxidofosfato de disodio', 'ok'],
+  ['H2SO4', 'f:adicion', 'H2SO3', 'bad', 'Los prefijos dicen cuántos hay'],
+  ['HNO3', 'f:adicion', 'HNO3', 'ok'],
+  ['Fe2(SO4)3', 'f:carga', 'FeSO4', 'bad', 'Esa es de otro número de oxidación'],
 ];
-for (const [f, t, x, esp, tit] of casos) {
+for (const [f, t, x, esp, tit, nota] of casos) {
   if (esp === 'skip') continue;
   const i = T.analizar(D.TERNARIOS.find(c => c.f === f));
-  const r = t === 'n' ? T.corregirNombre(i, x) : T.corregirFormula(i, x, 'stock');
+  const r = t === 'n' ? T.corregirNombre(i, x) : T.corregirFormula(i, x, t.split(':')[1] || 'stock');
+  if (nota && !(r.notas || []).some(n => n.indexOf(nota) === 0)) mal(f + ' «' + x + '» esperaba la nota «' + nota + '» y da ' + JSON.stringify(r.notas));
   if (r.estado !== esp || (tit && r.tit !== tit)) mal(f + ' «' + x + '» esperaba ' + esp + (tit ? ' / ' + tit : '') + ' y da ' + r.estado + ' / ' + r.tit);
   if (v || r.estado !== esp) console.log(' ', f, '«' + x + '»', r.estado, '|', r.tit || '', '|', (r.linea || '').replace(/<[^>]+>/g, ''), (r.notas || []).join(' '));
 }

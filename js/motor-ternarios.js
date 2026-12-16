@@ -115,9 +115,49 @@
     return { f: 'H' + (nH > 1 ? nH : '') + base, base: base, nH: nH };
   }
 
+  // ---------- Nomenclatura de adición ----------
+  // Ligandos en orden alfabético: hidroxido antes que oxido. «dihidroxido» + «dioxido» + «azufre».
+  var HX = LG.hidroxido, OXL = LG.oxido, CENTRALES = { C: 1, N: 1, S: 1, P: 1, Cl: 1, Br: 1, I: 1 };
+  function ligandos(h, o) { return (h ? unir(h > 1 ? PREF[h] : '', HX) : '') + (o ? (o > 1 ? PREF[o] : '') + OXL : ''); }
+  function cuentaHO(key) {
+    var h = /^H(\d?)/.exec(key), o = /O(\d?)$/.exec(key);
+    return { h: h ? +(h[1] || 1) : 0, o: o ? +(o[1] || 1) : 0 };
+  }
+  // Nombre de adición de cada anión: el de los aniones sin H ya es su nombre sistemático;
+  // los que conservan H llevan «hidroxido»: HCO₃⁻ → hidroxidodioxidocarbonato.
+  Object.keys(AN).forEach(function (k) {
+    var a = AN[k];
+    if (!/^H/.test(k)) { if (a.sis) a.adi = a.sis; return; }
+    var base = AN[a.base];
+    if (!base || !base.sis) return;
+    var c = cuentaHO(k);
+    a.adi = ligandos(c.h, c.o - c.h) + base.sis.replace(/^.*oxido/, '');
+  });
+  function nombreAdicionAcido(h, X, m) { return ligandos(h, m - h) + E[X].n + LG.articulo; }
+  // Piezas del nombre de adición, para pintarlas en colores con el dibujo: «hidroxido|dioxido|nitrógeno»
+  function adicion(info) {
+    var acido = info.tipo === 'acido', key = info.an, c = cuentaHO(key);
+    var h = acido ? info.h : c.h, o = (acido ? info.m : c.o) - h, X = acido ? info.X : centralDe(key);
+    if (!X || (!acido && !AN[key].adi)) return null;
+    var fin = acido ? E[X].n + LG.articulo : AN[key].adi.slice(ligandos(h, o).length);
+    return {
+      h: h, o: o, X: X, q: acido ? 0 : AN[key].q, acido: acido,
+      trozos: [h ? ligandos(h, 0) : '', o ? ligandos(0, o) : '', fin],
+      nombre: acido ? nombreAdicionAcido(h, X, h + o) : AN[key].adi
+    };
+  }
+
   // ---------- Análisis de un compuesto del banco ----------
   var cache = {};
   function nombreHidrogeno(h, key) { return unir(h > 1 ? PREF[h] : '', HID) + '(' + AN[key].sis + ')'; }
+  // Nombre de una sal con el anión que se pida, con prefijos («tris(tetraoxidosulfato) de dihierro»);
+  // si no hay prefijos que lo distingan, con el número de carga («tetraoxidosulfato de hierro(2+)»).
+  function salCon(an, info, corchete) {
+    var cat = E[info.cat].n;
+    if (info.variasOx && info.a === 1 && info.b === 1) return LG.sal(an, cat + '(' + info.q + '+)');
+    var anP = info.b === 1 ? an : MULT[info.b] + (corchete ? '[' + an + ']' : '(' + an + ')');
+    return LG.sal(anP, unir(info.a > 1 ? PREF[info.a] : '', cat));
+  }
   function multAn(b, key) {
     if (b === 1) return AN[key].n;
     return key === 'OH' ? unir(PREF[b], HIDOXIDO) : MULT[b] + '(' + AN[key].n + ')';
@@ -132,8 +172,9 @@
         an: an, anQ: -h, cat: 'H', a: h, b: 1, q: 1, els: ['H', X, 'O'], cargas: true, ionico: false, variasOx: false
       };
       info.nombres = [
-        { t: 'Tradicional (admitida)', n: ACIDO_F[comp.f].n, tipo: 'trad' },
-        { t: 'De hidrógeno', n: nombreHidrogeno(h, an), tipo: 'hidrogeno' }
+        { t: 'Tradicional (admitida)', n: ACIDO_F[comp.f].n, tipo: 'trad', nom: ['trad'] },
+        { t: 'De hidrógeno', n: nombreHidrogeno(h, an), tipo: 'hidrogeno', nom: ['hid'] },
+        { t: 'De adición', n: nombreAdicionAcido(h, X, m), tipo: 'adicion', nom: ['adic'] }
       ];
     } else {
       var cat = it[0].s, a = it[0].n, resto = it.slice(1), key, b;
@@ -146,8 +187,14 @@
       };
       var st = LG.sal(AN[key].n, E[cat].n + (info.variasOx ? '(' + ROM[q] + ')' : ''));
       var pr = LG.sal(multAn(b, key), unir(a > 1 ? PREF[a] : '', E[cat].n));
-      info.nombres = st === pr || (a === 1 && b === 1) ? [{ t: 'Nombre', n: st, tipo: 'stock' }] :
-        [{ t: info.variasOx ? 'Con número de oxidación (Stock)' : 'Sin prefijos', n: st, tipo: 'stock' }, { t: 'Con prefijos', n: pr, tipo: 'prefijos' }];
+      // nom: nomenclaturas a las que pertenece cada nombre (las que se eligen en la barra lateral)
+      var sinNum = info.variasOx ? ['ox'] : ['ox', 'carga'];
+      if (key === 'HS') sinNum = sinNum.concat(['hid']); // «hidrogenosulfuro» ya es el nombre de hidrógeno
+      info.nombres = st === pr || (a === 1 && b === 1) ? [{ t: 'Nombre', n: st, tipo: 'stock', nom: info.variasOx ? sinNum : sinNum.concat(['pref']) }] :
+        [{ t: info.variasOx ? 'Con número de oxidación (Stock)' : 'Sin prefijos', n: st, tipo: 'stock', nom: sinNum }, { t: 'Con prefijos', n: pr, tipo: 'prefijos', nom: ['pref'] }];
+      if (info.variasOx) info.nombres.push({ t: 'Con número de carga', n: LG.sal(AN[key].n, E[cat].n + '(' + q + '+)'), tipo: 'carga', nom: ['carga'] });
+      if (AN[key].base && AN[key].sis) info.nombres.push({ t: 'De hidrógeno', n: salCon(AN[key].sis, info, true), tipo: 'hidrogeno', nom: ['hid'] });
+      if (AN[key].adi) info.nombres.push({ t: 'De adición', n: salCon(AN[key].adi, info), tipo: 'adicion', nom: ['adic'] });
     }
     info.fHTML = fHTML(comp.f); info.fTxt = fTxt(comp.f);
     cache[comp.f] = info;
@@ -162,8 +209,9 @@
   var ANION_NOM = {};
   Object.keys(AN).forEach(function (k) {
     var a = AN[k];
-    [a.n].concat(a.alt || []).forEach(function (n) { ANION_NOM[sinTildes(n)] = { key: k, e: 'ok', bien: n }; });
-    if (a.sis) [a.sis].concat(a.sisAlt || []).forEach(function (n) { ANION_NOM[sinTildes(n)] = { key: k, e: 'ok', bien: n }; });
+    [a.n].concat(a.alt || []).forEach(function (n) { ANION_NOM[sinTildes(n)] = { key: k, e: 'ok', bien: n, kind: 'n' }; });
+    if (a.sis) [a.sis].concat(a.sisAlt || []).forEach(function (n) { ANION_NOM[sinTildes(n)] = { key: k, e: 'ok', bien: n, kind: /^H/.test(k) ? 'hid' : 'adic' }; });
+    if (a.adi && /^H/.test(k)) ANION_NOM[sinTildes(a.adi)] = { key: k, e: 'ok', bien: a.adi, kind: 'adic' };
     (a.amb || []).forEach(function (n) { ANION_NOM[sinTildes(n)] = { key: k, e: 'amb', bien: n, msg: t('Es el nombre antiguo. Ahora se dice <b>{n}</b>.', { n: a.n }) }; });
   });
   var ACIDO_NOM = {};
@@ -201,15 +249,15 @@
   // Lee la parte del anión: «sulfato», «tris(sulfato)», «dihidróxido», «tetraoxosulfato(vi)»…
   function leerAnion(pa, notas) {
     var d = dicc(pa, notas), m;
-    if (d) return { key: d.key, n: null, e: d.e, msg: d.msg, bien: d.bien };
+    if (d) return { key: d.key, n: null, e: d.e, msg: d.msg, bien: d.bien, kind: d.kind };
     m = pa.match(/^(bis|tris|tetrakis)\((.+)\)$/);
-    if (m && (d = dicc(m[2], notas))) return { key: d.key, n: MULT.indexOf(m[1]), e: d.e, msg: d.msg, bien: m[1] + '(' + d.bien + ')' };
+    if (m && (d = dicc(m[2], notas))) return { key: d.key, n: MULT.indexOf(m[1]), e: d.e, msg: d.msg, bien: m[1] + (/\(/.test(d.bien) ? '[' + d.bien + ']' : '(' + d.bien + ')'), kind: d.kind };
     m = pa.match(/^(bis|tris|tetrakis) ?(.+)$/);
-    if (m && (d = dicc(m[2], notas))) { notas.push('parMult'); return { key: d.key, n: MULT.indexOf(m[1]), e: d.e, msg: d.msg }; }
+    if (m && (d = dicc(m[2], notas))) { notas.push('parMult'); return { key: d.key, n: MULT.indexOf(m[1]), e: d.e, msg: d.msg, kind: d.kind }; }
     m = pa.match(/^(di|tri|tetra)-?(.+)$/);
     if (m && (d = dicc(m[2], notas))) {
       var n = PREF.indexOf(m[1]);
-      if (d.key === 'OH') return { key: 'OH', n: n, e: 'ok', bien: unir(m[1], d.bien) };
+      if (d.key === 'OH') return { key: 'OH', n: n, e: 'ok', bien: unir(m[1], d.bien), kind: 'n' };
       return { key: d.key, n: n, e: 'amb', tit: t('Mejor con bis-, tris-'), msg: t('Con grupos de varios átomos se cuentan con <b>bis-, tris-, tetrakis-</b> y paréntesis: <b>{a}</b>. «{b}» podría ser otro ion.', { a: MULT[n] + '(' + AN[d.key].n + ')', b: m[1] + AN[d.key].n }) };
     }
     // Sistemática antigua (anterior a 2005): «tetraoxosulfato(VI)»
@@ -221,6 +269,30 @@
     return null;
   }
 
+  // «dihidroxidodioxidoazufre» → H₂SO₄. Devuelve null si no tiene esa forma.
+  var SHX = sinTildes(HX), PRE_N = '(di|tri|tetra)?';
+  var RE_ADI = new RegExp('^(?:(di|tri)-?)?' + SHX + '(?:' + PRE_N + OXL + ')?(\\S+)$');
+  var RE_ADI_INV = new RegExp('^' + PRE_N + OXL + '(?:(di|tri)-?)?' + SHX + '(\\S+)$');
+  function centralAdicion(w) {
+    var X = ELEM_NOM[w] || (LG.articulo && ELEM_NOM[w.replace(/a$/, '')]);
+    return X && CENTRALES[X] ? X : null;
+  }
+  function leerAdicion(s, limpio, notas) {
+    var inv = RE_ADI_INV.exec(s), m = RE_ADI.exec(s);
+    if (inv && centralAdicion(inv[3])) {
+      var Xi = centralAdicion(inv[3]), hi = inv[2] ? PREF.indexOf(inv[2]) : 1, oi = inv[1] ? PREF.indexOf(inv[1]) : 1;
+      return { ok: false, error: 'ordenLigandos', vars: { x: nombreAdicionAcido(hi, Xi, hi + oi) } };
+    }
+    if (!m) return null;
+    var X = centralAdicion(m[3]);
+    if (!X) return null;
+    var h = m[1] ? PREF.indexOf(m[1]) : 1, o = m[2] ? PREF.indexOf(m[2]) : (new RegExp(SHX + '\\S*' + OXL).test(s) && s.indexOf(OXL, s.indexOf(SHX) + SHX.length) >= 0 ? 1 : 0);
+    var bien = (GRAFIAS[sinTildes(E[X].n)] || [E[X].n]).map(function (g) { return ligandos(h, o) + g + LG.articulo; });
+    if (sinTildes(bien[0]) === s && bien.indexOf(limpio) < 0) notas.push('tilde:' + bien[0]);
+    if (LG.articulo && !/a$/.test(s)) notas.push('articulo');
+    return { ok: true, f: 'H' + (h > 1 ? h : '') + X + 'O' + (h + o > 1 ? h + o : ''), e: 'ok', notas: notas, adicion: true };
+  }
+
   function leerNombre(txt) {
     var bruto = String(txt || '').trim().toLowerCase().replace(/\s+/g, ' ').replace(/[’`´]/g, "'");
     if (!bruto) return { ok: false, vacio: true };
@@ -228,17 +300,29 @@
     bruto = M.normalizarCarga(bruto);
     if (/\s\((i|ii|iii|iv|v|vi|vii|viii|\d\+)\)/.test(bruto)) notas.push('espacio');
     else if (new RegExp(sinTildes(HID) + '\\s+\\(').test(sinTildes(bruto))) notas.push('pegado');
+    bruto = bruto.replace(/\[/g, '(').replace(/\]/g, ')'); // «bis[hidrogeno(trioxidocarbonato)]»
     var limpio = bruto.replace(/\s*\(\s*/g, '(').replace(/\s*\)/g, ')').replace(/\)(?=[a-záéíóú])/g, ') ').replace(/\) de\b/g, ') de');
     limpio = limpio.replace(/(bis|tris|tetrakis)\(/g, '$1(').replace(/\) +/g, ') ');
+    // Carga del anión: «tetraoxidosulfato(2−) de hierro(3+)». Se quita y se comprueba al final.
+    var cargaAn = null;
+    limpio = limpio.replace(/(^|\s)([^\s(]+)\((\d)-\)( ?a)?(?=\s|$)/, function (m0, sp, w, n, art) {
+      var w0 = sinTildes(w + (art ? 'a' : ''));
+      if (!leerAnion(w0, []) && !leerAnion(w0.replace(/oa$/, 'o'), [])) return m0;
+      cargaAn = +n;
+      return sp + w + (art ? 'a' : '');
+    });
     var s = sinTildes(limpio);
     var ea = M.errorArabigo(s, limpio);
     if (ea) return ea;
+    // Ácidos con la nomenclatura de adición: «dihidroxidodioxidoazufre»
+    var ad = leerAdicion(s, limpio, notas);
+    if (ad) return ad;
     // Ácidos con nombre tradicional
     if (LG.esAcido.test(s)) {
       var a = ACIDO_NOM[s];
       if (a) {
         if ((a.otras || [a.bien]).indexOf(limpio) < 0 && sinTildes(a.bien) === s) notas.push('tilde:' + a.bien);
-        return { ok: true, f: a.f, e: a.e, msg: a.msg, notas: notas };
+        return { ok: true, f: a.f, e: a.e, msg: a.msg, notas: notas, trad: true };
       }
       var b = M.leerNombre(txt);
       if (b.ok && b.especial) return { ok: true, bin: b };
@@ -285,7 +369,8 @@
       var ptL = LG.partir(limpio);
       return { ok: false, error: 'palabra', palabra: ptL ? ptL.pa : pa };
     }
-    var r = { ok: true, e: A.e, msg: A.msg, tit: A.tit, notas: notas, key: A.key, cat: cat, nA: A.n, nC: p2.n, rom: rom, carga: carga };
+    if (cargaAn != null && cargaAn !== -AN[A.key].q) return { ok: false, error: 'cargaAnion', vars: { an: AN[A.key].n, c: cargaTxt(AN[A.key].q), g: fHTML(A.key) } };
+    var r = { ok: true, e: A.e, msg: A.msg, tit: A.tit, notas: notas, key: A.key, cat: cat, nA: A.n, nC: p2.n, rom: rom, carga: carga, anKind: A.kind };
     // «… de hidrógeno»: forma antigua de nombrar los ácidos («tetraoxosulfato(VI) de hidrógeno»)
     if (cat === 'H') {
       if (/H/.test(A.key) || A.key === 'OH') return { ok: false, error: 'estructura' };
@@ -343,7 +428,9 @@
     romano: ['Revisa el número romano', 'Los números de oxidación se escriben I, II, III, IV, V, VI, VII.'],
     mixto: ['Prefijos o número de oxidación, no los dos', 'Elige una forma: «tris(sulfato) de dihierro» o «sulfato de hierro(III)».'],
     acido: ['No reconozco ese ácido', 'Los oxoácidos de esta lista son el carbónico, nitroso, nítrico, sulfuroso, sulfúrico y fosfórico, y los del cloro, bromo y yodo (hipo…oso, …oso, …ico, per…ico).'],
-    sinEstados: ['Este no forma esa sal', 'Revisa el elemento: debería ser un metal.']
+    sinEstados: ['Este no forma esa sal', 'Revisa el elemento: debería ser un metal.'],
+    ordenLigandos: ['Primero el hidroxido', 'En la nomenclatura de adición los ligandos van por orden alfabético: primero «hidroxido» y después «oxido». Se escribe <b>{x}</b>.'],
+    cargaAnion: ['Revisa la carga del anión', 'El {an}, {g}, tiene carga <b>{c}</b>.']
   };
   Object.keys(M.ERR_CARGA).forEach(function (k) { ERRORES[k] = M.ERR_CARGA[k]; });
   function corregirNombre(info, txt, op) {
@@ -371,9 +458,22 @@
         if (op.antiguaVerde && !r.tit) return { estado: 'ok', notas: [msg].concat(notas) };
         return { estado: 'amb', tit: r.tit || t('Vale con la norma antigua'), linea: msg };
       }
-      return { estado: 'ok', notas: notas };
+      return { estado: 'ok', notas: notas, noms: nomsDe(r, info) };
     }
     return otro(info, r);
+  }
+  // Nomenclatura que ha usado el alumno, para «Pedir una concreta»
+  function nomsDe(r, info) {
+    if (r.adicion || r.anKind === 'adic') return ['adic'];
+    if (r.hidrogeno || r.anKind === 'hid') return ['hid'];
+    if (r.trad) return ['trad'];
+    var l;
+    if (r.carga) l = ['carga'];
+    else if (r.nA != null || r.nC != null) l = ['pref'];
+    else if (r.rom) l = ['ox'];
+    else { l = info.variasOx ? ['ox'] : ['ox', 'carga']; if (info.a === 1 && info.b === 1 && !info.variasOx) l.push('pref'); }
+    if (r.key === 'HS') l.push('hid');
+    return l;
   }
   function otro(info, r) {
     var linea = t('Tu nombre corresponde a <b>{a}</b>, y aquí tienes <b>{b}</b>.', { a: fHTML(r.f), b: fHTML(info.f) }), usuario = null;
@@ -448,7 +548,7 @@
     if (x === info.a && y === info.b) return { estado: 'bad', tit: t('Revisa los paréntesis'), linea: t('Se escribe <b>{f}</b>.', { f: fHTML(info.f) }) };
     if (suma === 0) return { estado: 'bad', tit: t('Casi: falta simplificar'), linea: t('Las cargas suman cero, pero se escribe con los números más pequeños posibles.'), usuario: usuario, montaje: true };
     var q2 = y * qAn / x;
-    if (tipo === 'stock' && info.variasOx && Number.isInteger(q2) && q2 !== info.q && E[info.cat].ox.indexOf(q2) >= 0 && mcd(x, y) === 1)
+    if ((tipo === 'stock' || tipo === 'carga') && info.variasOx && Number.isInteger(q2) && q2 !== info.q && E[info.cat].ox.indexOf(q2) >= 0 && mcd(x, y) === 1)
       return { estado: 'bad', tit: t('Esa es de otro número de oxidación'), linea: t('En <b>{f}</b> cada {s} aporta {q}: sería el {el}({r}). El nombre pide <b>{pide}</b>.', V(info.cat, { f: fHTML(c), q: menos(q2), r: ROM[q2], pide: nombreCat(info) })), usuario: usuario, montaje: true };
     return { estado: 'bad', tit: t('Las cargas no suman cero'), linea: M.noSuman(x, ionCat(info), menos(x * info.q), y, ionAn(key), menos(-y * qAn), suma), usuario: usuario, montaje: true };
   }
@@ -471,6 +571,10 @@
     var ox = 2 * tt.O - tt.H, otroA = ACIDO_F[c];
     if (tipo === 'hidrogeno' && (tt.H !== info.h || tt.O !== info.m))
       return { estado: 'bad', tit: t('Los prefijos dicen cuántos hay'), linea: t('«{a}» son <b>{h} H</b> y «{b}», <b>{m} O</b>.', { a: unir(info.h > 1 ? PREF[info.h] : '', HID), h: info.h, b: (info.m > 1 ? PREF[info.m] : '') + 'oxido', m: info.m }) };
+    if (tipo === 'adicion' && (tt.H !== info.h || tt.O !== info.m)) {
+      var oa = info.m - info.h, la = { a: ligandos(info.h, 0), h: info.h, b: ligandos(0, oa), o: oa, m: info.m, s: X };
+      return { estado: 'bad', tit: t('Los prefijos dicen cuántos hay'), linea: oa ? t('«{a}» = <b>{h} OH</b> y «{b}» = <b>{o} O</b> más, todos unidos al {s}: en total, {h} H y {m} O.', la) : t('«{a}» = <b>1 OH</b> unido al {s}: un H y un O.', la) };
+    }
     if (otroA) return { estado: 'bad', tit: t('Ese es otro ácido'), linea: t('Con esa fórmula el {s} actúa con {q}: es el <b>{n}</b>. El nombre pide el {s} con <b>{p}</b>.', { s: X, q: menos(ox), n: otroA.n, p: menos(info.ox) }) };
     return { estado: 'bad', tit: t('Ese ácido no existe'), linea: t('Con H +1 y O −2, el {el} tendría que actuar con {q}. En el {n} actúa con <b>{p}</b>.', V(X, { q: menos(ox), n: ACIDO_F[info.f].n, p: menos(info.ox) })) };
   }
@@ -482,6 +586,7 @@
     var catTxt = info.variasOx ? t('El {cat} es <b>{ic}</b>.', V(info.cat, { cat: nombreCat(info), ic: ionCat(info) })) : t('El {el} solo actúa con <b>{q}</b>.', V(info.cat, { q: menos(info.q) }));
     if (ej.sentido === 'formular') {
       if (info.tipo === 'acido') {
+        if (ej.tipo === 'adicion') return t('Cada «{hx}» es un grupo <b>OH</b> y cada «{ox}», un <b>O</b>; todos van unidos al {el}. Cuenta unos y otros con los prefijos y escribe H, después {s} y al final todos los O.', V(info.X, { hx: HX, ox: OXL }));
         if (ej.tipo === 'hidrogeno') return t('Los prefijos cuentan: «{a}» = <b>{h} H</b>, «{b}» = <b>{m} O</b>, y el «-ato» es el {el}. Se escribe H, después {s} y al final O.', V(info.X, { a: unir(info.h > 1 ? PREF[info.h] : '', HID), h: info.h, b: (info.m > 1 ? PREF[info.m] : '') + 'oxido', m: info.m }));
         if (info.X === 'P') return t('Con el fósforo, el ácido fosfórico lleva <b>3 H</b> y el P actúa con +5. Añade los O que hacen falta para que todo sume cero.', { n: ACIDO_F.H3PO4.n });
         return t('«{suf}» dice que el {el} actúa con <b>{q}</b>. Pon un {s} y añade O (−2 cada uno) y H (+1 cada uno) hasta que todo sume cero, con los menos H posibles.', V(info.X, { suf: sufijo(info), q: menos(info.ox) }));
@@ -489,11 +594,18 @@
       if (info.tipo === 'hidroxido') return t('El hidróxido es <b>OH<sup>−</sup></b>: un O y un H que van siempre juntos, con carga −1.') + ' ' + catTxt + ' ' + t('Pon tantos OH como cargas tiene el metal; si hay más de uno, entre paréntesis.');
       if (info.fam === 'salesAcidas' && vez === 1) return t('¿De qué ácido sale el {an} y cuántos H le quedan? Cada H que sale del ácido deja una carga negativa en el grupo.', { an: an.n });
       if (ej.tipo === 'prefijos') return t('«bis», «tris» cuentan grupos ({ion}) y «di», «tri», átomos del metal. Cuando hay más de un grupo, va entre paréntesis.', { ion: ionAn(info.an) });
+      if (ej.tipo === 'adicion' && an.adi) return t('«{n}» es el anión <b>{ion}</b>: los prefijos cuentan los O (y los OH) que rodean al {x}.', { n: an.adi, ion: ionAn(info.an), x: centralDe(info.an) }) + ' ' +
+        (info.a > 1 || info.b > 1 ? t('«bis», «tris» cuentan grupos ({ion}) y «di», «tri», átomos del metal. Cuando hay más de un grupo, va entre paréntesis.', { ion: ionAn(info.an) }) : catTxt + ' ' + t('Busca cuántos de cada uno hacen falta para que las cargas sumen cero.'));
       var ac = acidoDe(info.an), acN = ACIDO_F[ac.f] ? ' ' + t('(sale del {n}, {f})', { n: ACIDO_F[ac.f].n, f: fHTML(ac.f) }) : '';
       return t('El {an} es <b>{ion}</b>', { an: an.n, ion: ionAn(info.an) }) + acN + '. ' + catTxt + ' ' + t('Busca cuántos de cada uno hacen falta para que las cargas sumen cero.');
     }
+    if (info.tipo === 'acido' && ej.pedida === 'adic') return t('Cuenta lo que va unido al {el}: un «{hx}» por cada OH y un «{ox}» por cada O que queda, con prefijos y en orden alfabético; al final, el nombre del {el}.', V(info.X, { hx: HX, ox: OXL }));
     if (info.tipo === 'acido') return t('Calcula el número de oxidación del {el}: cada H aporta +1, cada O −2 y todo suma cero. Con él elige la terminación ({term}) o usa la nomenclatura de hidrógeno.', V(info.X, { term: terminaciones(info.X) }));
     if (info.tipo === 'hidroxido') return t('El grupo OH es el <b>hidróxido</b> (carga −1).', { n: HIDOXIDO }) + ' ' + (info.variasOx ? t('Cuenta los OH: te dicen la carga del {el}. Escríbela en romanos, o usa prefijos.', vc) : t('El {el} solo actúa con {q}: no hace falta indicarlo.', V(info.cat, { q: menos(info.q) })));
+    if (ej.pedida === 'adic' && an.adi) return t('Con la de adición, el anión {g} se nombra por lo que rodea al {x}: un «{ox}» por cada O y un «{hx}» por cada OH, y termina en «-ato».', { g: fHTML(info.an), x: centralDe(info.an), ox: OXL, hx: HX }) + ' ' +
+      (info.variasOx ? t('Para el {el}, cuenta los grupos con bis-, tris- o pon su carga, por ejemplo {c}.', V(info.cat, { c: E[info.cat].n + '(' + info.q + '+)' })) : '');
+    if (ej.pedida === 'hid' && an.sis && an.base) return t('Con la de hidrógeno: «{h}» delante y, entre paréntesis, el anión sin H con su nombre sistemático, como en «{h}({e})».', { h: unir(info.an.indexOf('H2') === 0 ? 'di' : '', HID), e: AN[an.base].sis });
+    if (ej.pedida === 'carga' && info.variasOx) return t('El grupo {g} es el <b>{n}</b> (carga {q}).', { g: fHTML(info.an), n: an.n, q: menos(an.q) }) + ' ' + t('Calcula la carga del {el} y escríbela en arábigos, con el signo detrás: {c}.', V(info.cat, { c: E[info.cat].n + '(…+)' }));
     if (info.fam === 'salesAcidas' && vez === 1) return t('¿Cuántos H le quedan al grupo {g}? Se nombran delante: «hidrogeno…», «dihidrogeno…», todo junto.', { g: fHTML(info.an), h: HID, dh: unir('di', HID) });
     return t('El grupo {g} es el <b>{n}</b> (carga {q}).', { g: fHTML(info.an), n: an.n, q: menos(an.q) }) + ' ' +
       (info.variasOx ? t('Con su carga, calcula la del {el} y escríbela en romanos.', vc) : t('El {el} solo actúa con {q}: no hace falta indicarlo.', V(info.cat, { q: menos(info.q) })));
@@ -556,6 +668,7 @@
   G.MOTOR_T = {
     leer: leer, canon: canon, totales: totales, fHTML: fHTML, fTxt: fTxt, partes: partes, analizar: analizar,
     leerNombre: leerNombre, corregirNombre: corregirNombre, corregirFormula: corregirFormula,
-    pista: pista, porQue: porQue, piezas: piezas, ionAn: ionAn, ionCat: ionCat, acidoDe: acidoDe, elementosDe: elementosDe
+    pista: pista, porQue: porQue, piezas: piezas, ionAn: ionAn, ionCat: ionCat, acidoDe: acidoDe, elementosDe: elementosDe,
+    adicion: adicion, nomsDe: nomsDe, centralDe: centralDe
   };
 })(typeof window !== 'undefined' ? window : globalThis);

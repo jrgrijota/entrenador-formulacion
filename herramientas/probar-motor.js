@@ -12,7 +12,7 @@ for (const c of D.COMPUESTOS) {
   const r = M.corregirFormula(i, c.f, 'stock'); if (r.estado !== 'ok') mal(c.f + ' fórmula no aceptada');
   for (const n of i.nombres) {
     const k = M.corregirNombre(i, n.n);
-    if (!k || k.estado !== 'ok' || (k.notas && k.notas.length)) mal(c.f + ' nombre «' + n.n + '» → ' + JSON.stringify(k));
+    if (!k || k.estado !== 'ok' || (k.notas && k.notas.length && n.tipo !== 'carga') || !n.nom.every(x => (k.noms || []).indexOf(x) >= 0)) mal(c.f + ' nombre «' + n.n + '» → ' + JSON.stringify(k));
   }
   if (v) console.log(c.f.padEnd(7), i.nombres.map(n => n.t + ': ' + n.n).join(' | '));
 }

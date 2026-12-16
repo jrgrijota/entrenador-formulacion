@@ -29,7 +29,9 @@
   // Cada hueco tiene una familia; A y B reciben compuestos distintos de esa familia y, si puede ser, con el mismo anión.
   function generar() {
     var fams = D.FAMILIAS.filter(function (f) { return G.familias.indexOf(f.id) >= 0; }).map(function (f) { return f.id; });
-    var r = azarDe(semilla([H.codigo, fams.join(','), (G.el || []).join(','), H.n].join('|')));
+    // Las nomenclaturas entran en la semilla solo si no son las de siempre, para que las hojas ya repartidas no cambien
+    var nomS = G.nom.join(',') === 'trad,ox,pref,hid' ? '' : G.nom.join(',');
+    var r = azarDe(semilla([H.codigo, fams.join(','), (G.el || []).join(','), H.n].join('|') + (nomS ? '|' + nomS : '')));
     var lista = A.pool(), porFam = {}, usados = {}, repetidos = false;
     fams.forEach(function (f) { porFam[f] = barajar(lista.filter(function (i) { return i.fam === f; }), r); });
     fams = fams.filter(function (f) { return porFam[f].length; });
@@ -50,18 +52,26 @@
     }
     return { huecos: huecos, fams: fams, repetidos: repetidos };
   }
-  // Qué nombre se da para formular: el de siempre casi siempre; a veces con prefijos o de hidrógeno.
+  // Qué nombre se da para formular: uno de las nomenclaturas marcadas; algo más el de siempre en los ternarios.
   function tipoNombre(I, r) {
-    var x = r();
-    if (I.tipo === 'acido') return x < 0.4 ? 'hidrogeno' : 'trad';
-    if (I.fam === 'salesAcidas') return 'stock';
-    if (I.ter) return x < 0.25 ? 'prefijos' : 'stock';
-    var tipos = I.nombres.map(function (n) { return n.tipo; });
-    return tipos[Math.floor(x * tipos.length)];
+    var x = r(), cand = [];
+    if (G.nom.join(',') === 'trad,ox,pref,hid') { // las de siempre: como antes, para que una hoja ya repartida salga igual
+      if (I.tipo === 'acido') return x < 0.4 ? 'hidrogeno' : 'trad';
+      if (I.fam === 'salesAcidas') return 'stock';
+      if (I.ter) return x < 0.25 ? 'prefijos' : 'stock';
+      var tipos = I.nombres.filter(function (n) { return n.tipo !== 'carga'; }).map(function (n) { return n.tipo; });
+      return tipos[Math.floor(x * tipos.length)];
+    }
+    A.nombresVis(I).forEach(function (n) {
+      if (n.tipo === 'especial' && I.ter) return;
+      cand.push(n.tipo);
+      if (I.ter && (n.tipo === 'stock' || n.tipo === 'trad')) cand.push(n.tipo);
+    });
+    return cand[Math.floor(x * cand.length)];
   }
   function nombreDe(I, tipo) {
     var n = I.nombres.filter(function (x) { return x.tipo === tipo; })[0];
-    return (n || I.nombres[0]).n;
+    return (n || A.nombresVis(I)[0]).n;
   }
   // Forma antigua que el profe puede aceptar, para el solucionario
   function antigua(I) {
@@ -109,8 +119,8 @@
       var x = h[letra || 'A'], I = x.I;
       if (!h.nombrar) f += '<span><span class="k">' + (i + 1) + '.</span> <b>' + I.fHTML + '</b></span>';
       else {
-        var otras = H.otras ? I.nombres.slice(1).map(function (n) { return n.n; }) : [], an = H.otras ? antigua(I) : '';
-        nmb += '<li><span class="k">' + (i + 1) + '.</span><span class="n f">' + I.fHTML + '</span><span class="s">' + A.esc(I.nombres[0].n) +
+        var vis = A.nombresVis(I), otras = H.otras ? vis.slice(1).map(function (n) { return n.n; }) : [], an = H.otras ? antigua(I) : '';
+        nmb += '<li><span class="k">' + (i + 1) + '.</span><span class="n f">' + I.fHTML + '</span><span class="s">' + A.esc(vis[0].n) +
           (otras.length ? ' <small>· ' + otras.map(A.esc).join(' · ') + '</small>' : '') + (an ? ' <span class="marca-ambar">' + tr('antigua: {x}', { x: A.esc(an) }) + '</span>' : '') + '</span></li>';
       }
     });
@@ -152,7 +162,7 @@
     guardar();
   }
   function enlace() {
-    var u = (/\.github\.io$/.test(location.hostname) ? 'https://simulaciencia.es' : location.origin) + location.pathname + '?modo=hoja&codigo=' + H.codigo + '&familias=' + G.familias.join(',') + (G.el ? '&el=' + G.el.join(',') : '') +
+    var u = (/\.github\.io$/.test(location.hostname) ? 'https://simulaciencia.es' : location.origin) + location.pathname + '?modo=hoja&codigo=' + H.codigo + '&familias=' + G.familias.join(',') + '&nom=' + G.nom.join(',') + (G.el ? '&el=' + G.el.join(',') : '') +
       '&n=' + H.n + (H.ab ? '' : '&ab=0') + (H.sol ? '' : '&sol=0') + (H.otras ? '' : '&otras=0') + (LG.lang !== 'es' ? '&lang=' + LG.lang : '');
     return location.protocol === 'file:' ? 'https://…/?' + u.split('?')[1] : u;
   }

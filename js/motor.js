@@ -93,13 +93,21 @@
   function nombresDe(info) {
     var lista = [], pre = nombrePrefijos(info), st = nombreStock(info);
     var mostrarStock = st && (info.ionico || info.fam === 'oxidos' || (info.cat === 'H' && info.an !== 'O'));
-    if (mostrarStock && st === pre) lista.push({ t: 'Nombre', n: pre, tipo: 'stock' });
+    // nom: nomenclaturas a las que pertenece cada nombre (las que el profe puede elegir en la barra lateral)
+    var sinNum = info.variasOx ? ['ox'] : info.ionico ? ['ox', 'carga'] : ['ox'];
+    if (mostrarStock && st === pre) lista.push({ t: 'Nombre', n: pre, tipo: 'stock', nom: sinNum.concat(['pref']) });
     else {
-      lista.push({ t: 'Con prefijos', n: pre, tipo: 'prefijos' });
-      if (mostrarStock) lista.push({ t: info.variasOx ? 'Con número de oxidación (Stock)' : 'Sin prefijos', n: st, tipo: 'stock' });
+      lista.push({ t: 'Con prefijos', n: pre, tipo: 'prefijos', nom: ['pref'] });
+      if (mostrarStock) lista.push({ t: info.variasOx ? 'Con número de oxidación (Stock)' : 'Sin prefijos', n: st, tipo: 'stock', nom: sinNum });
+    }
+    // Número de carga (IUPAC 2005), solo con iones y si el metal tiene varios: «óxido de hierro(3+)», «cloruro de dimercurio(2+)»
+    if (mostrarStock && info.ionico && info.variasOx) {
+      var anC = info.per ? PEROX : E[info.an].an;
+      var catC = info.hg2 ? unir(PREF[2], E.Hg.n) + '(2+)' : E[info.cat].n + '(' + info.q + '+)';
+      lista.push({ t: 'Con número de carga', n: LG.sal(anC, catC), tipo: 'carga', nom: ['carga'] });
     }
     D.NOMBRES_ESPECIALES.forEach(function (e) {
-      if (e.f === info.f && e.e === 'ok') lista.push({ t: e.tipo === 'común' ? 'Nombre común' : 'Nombre de hidruro progenitor', n: e.nom, tipo: 'especial' });
+      if (e.f === info.f && e.e === 'ok') lista.push({ t: e.tipo === 'común' ? 'Nombre común' : 'Nombre de hidruro progenitor', n: e.nom, tipo: 'especial', nom: ['esp'] });
     });
     return lista;
   }
@@ -293,7 +301,7 @@
     if (info.per && ub % 2 === 1) return { estado: 'bad', tit: t('En los peróxidos el oxígeno va de dos en dos'), linea: t('El ion peróxido es <b>O<sub>2</sub><sup>2−</sup></b>: lleva dos oxígenos y carga −2.'), usuario: u };
     // ¿Es la fórmula de otro número de oxidación del mismo elemento?
     var q2 = ub * -qAt / ua;
-    if (tipoPregunta === 'stock' && info.variasOx && Number.isInteger(q2) && q2 !== info.q && E[info.cat].ox.indexOf(q2) >= 0 && mcd(ua, ub) === 1) {
+    if ((tipoPregunta === 'stock' || tipoPregunta === 'carga') && info.variasOx && Number.isInteger(q2) && q2 !== info.q && E[info.cat].ox.indexOf(q2) >= 0 && mcd(ua, ub) === 1) {
       return { estado: 'bad', tit: t('Esa es de otro número de oxidación'), linea: t('En <b>{f}</b> cada {s} aporta {q}: sería el {el}({r}). El nombre pide <b>{pide}</b>.', V(info.cat, { f: formulaHTML(u), q: menos(q2), r: ROM[q2], pide: nombreCat(info) })), usuario: u, montaje: true };
     }
     var catU = info.hg2 ? ua / 2 : ua, anU = info.per ? ub / 2 : ub;
@@ -368,13 +376,23 @@
     }
     if (iguales(r.atomos, info.atomos)) {
       if (r.carga && !info.ionico && r.catEl !== 'Hg') return { estado: 'amb', tit: t('Aquí no hay iones'), linea: t('El número de carga solo se usa con iones, y este compuesto está formado por moléculas. Usa prefijos o el número de oxidación: <b>{n}</b>.', { n: info.nombres[0].n }) };
-      return { estado: 'ok', notas: notas };
+      return { estado: 'ok', notas: notas, noms: nomsDe(r, info) };
     }
     var inv = r.atomos[0][0] === info.an && r.atomos[1][0] === info.cat && r.atomos[0][1] === info.b && r.atomos[1][1] === info.a;
     if (inv && info.halogenoO) {
       return antigua(op, { tit: t('Vale con la norma antigua'), linea: t('Con la IUPAC 2005 el halógeno se nombra terminado en -uro: <b>{n}</b>.', { n: info.nombres[0].n, uro: LG.uro }) }, r.atomos);
     }
     return otro(info, r.atomos, r);
+  }
+  // Nomenclatura que ha usado el alumno, para «Pedir una concreta»
+  function nomsDe(r, info) {
+    if (r.especial) return ['esp'];
+    if (r.carga) return ['carga'];
+    if (r.nA != null || r.nC != null) return ['pref'];
+    if (r.rom) return ['ox'];
+    var l = info.ionico ? ['ox', 'carga'] : ['ox'];
+    if (info.a === 1 && info.b === 1) l.push('pref');
+    return l;
   }
   function otro(info, at, r) {
     var linea = t('Tu nombre corresponde a <b>{a}</b>, y aquí tienes <b>{b}</b>.', { a: formulaHTML(at), b: formulaHTML(info.atomos) });
@@ -445,7 +463,7 @@
 
   G.MOTOR = {
     leerFormula: leerFormula, formulaHTML: formulaHTML, formulaTxt: formulaTxt, iguales: iguales,
-    analizar: analizar, leerNombre: leerNombre, construir: construir,
+    analizar: analizar, leerNombre: leerNombre, construir: construir, nomsDe: nomsDe,
     corregirFormula: corregirFormula, corregirNombre: corregirNombre,
     pista: pista, porQue: porQue, ionCat: ionCat, ionAn: ionAn, cargaTxt: cargaTxt, sinTildes: sinTildes, PREF: PREF, ROM: ROM, num: num, cap: cap, noSuman: noSuman, menos: menos, nombreCat: nombreCat,
     ERR_CARGA: ERR_CARGA, errorArabigo: errorArabigo, normalizarCarga: normalizarCarga, cargaComoRomano: cargaComoRomano

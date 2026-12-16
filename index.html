@@ -80,6 +80,12 @@
       <h2 class="h3">Familias · lo que dominas</h2>
       <div id="familias"></div>
     </section>
+    <section class="caja caja-nom" aria-labelledby="nom-tit">
+      <h2 class="h3 cab-nom"><span id="nom-tit">Nomenclaturas</span><button type="button" class="enlace-nom" id="nom-que">¿Qué es cada una?</button></h2>
+      <div class="nom-chips" id="nom-chips" role="group" aria-labelledby="nom-tit"></div>
+      <label class="nom-una"><input type="checkbox" id="nom-concreta"> <span>Al nombrar, pedir una concreta</span></label>
+      <p class="nom-aviso" id="nom-aviso" hidden></p>
+    </section>
     <section class="caja caja-el">
       <h2 class="h3" id="el-tit">Elementos que pueden salir</h2>
       <div class="mini-tabla" id="mini-tabla" aria-hidden="true"></div>
@@ -104,7 +110,7 @@
   </section>
   <section class="centro">
     <article class="tarjeta" id="tarjeta">
-      <div class="etiquetas"><span class="pildora" id="p-sentido">FORMULA</span><span class="pildora fam" id="p-fam"></span><span class="contador" id="contador"></span></div>
+      <div class="etiquetas"><span class="pildora" id="p-sentido">FORMULA</span><span class="pildora fam" id="p-fam"></span><span class="pildora nom" id="p-nom" hidden></span><span class="contador" id="contador"></span></div>
       <h1 class="enunciado" id="enunciado" aria-live="polite"></h1>
       <div class="respuesta" id="respuesta">
         <label class="sr" for="entrada" id="entrada-lbl">Tu respuesta</label>
@@ -128,7 +134,7 @@
 <main class="clase" id="vista-clase" hidden>
   <div class="escenario">
     <article class="pregunta-grande">
-      <div class="etiquetas"><span class="pildora" id="c-sentido">NOMBRA</span><span class="pildora fam" id="c-fam"></span><span class="contador" id="c-contador"></span></div>
+      <div class="etiquetas"><span class="pildora" id="c-sentido">NOMBRA</span><span class="pildora fam" id="c-fam"></span><span class="pildora nom" id="c-nom" hidden></span><span class="contador" id="c-contador"></span></div>
       <div class="formula-gigante" id="c-pregunta"></div>
       <div class="nombres" id="c-nombres"></div>
     </article>
@@ -173,7 +179,7 @@
     </div>
     <div class="opcion bloque">
       <b>Enlace para tu clase</b>
-      <small>Abre el entrenador con las familias, los elementos, el sentido y la norma que tienes ahora.</small>
+      <small>Abre el entrenador con las familias, las nomenclaturas, los elementos, el sentido y la norma que tienes ahora.</small>
       <div class="fila-enlace"><input id="aj-enlace" readonly aria-label="Enlace"><button type="button" class="btn pri" id="aj-copiar">Copiar</button></div>
     </div>
     <div class="opcion bloque">
@@ -185,6 +191,13 @@
   </form>
 </dialog>
 
+<!-- ============ ¿QUÉ ES CADA NOMENCLATURA? ============ -->
+<dialog class="nom-tabla" id="nom-tabla" aria-labelledby="nom-h">
+  <div class="cab"><h2 id="nom-h">¿Qué nombre da cada nomenclatura?</h2><button type="button" class="icono-btn" id="nom-cerrar" aria-label="Cerrar">✕</button></div>
+  <p class="sub" data-i18n="nom-sub">Un ejemplo por familia. Marca o quita una nomenclatura tocando su cabecera: las que no marques ni se piden ni se enseñan como solución, pero un nombre bien puesto en otra siempre vale (con «Al nombrar, pedir una concreta», en ámbar).</p>
+  <div class="nom-marco"><table class="tabla-n" id="nom-t"></table></div>
+  <p class="nota-b" data-i18n="nom-nota">En las sales, «sulfato» o «nitrato» son nombres tradicionales admitidos del anión: van con el nº de oxidación, la carga o los prefijos. Los nombres de la norma antigua («férrico», «tetraoxosulfato(VI)») siguen en ámbar, aparte de esta elección.</p>
+</dialog>
 <!-- ============ ELEMENTOS QUE PUEDEN SALIR ============ -->
 <dialog class="panel-el" id="panel-el" aria-labelledby="el-h">
   <div class="cab"><h2 id="el-h">Elementos que pueden salir</h2><span class="migas">Ajustes</span><button type="button" class="icono-btn" id="el-cerrar" aria-label="Cerrar">✕</button></div>
