@@ -133,26 +133,45 @@
     return null;
   }
 
+  // «hierro(+3)», «hierro(3 +)», «hierro(3−)» → se normaliza el signo; la forma correcta es «hierro(3+)»
+  function normalizarCarga(x) { return x.replace(/[−–]/g, '-').replace(/＋/g, '+').replace(/\((\d)\s+([+\-])\)/g, '($1$2)'); }
+  // Arábigos mal puestos: sin signo, con el signo delante o con carga negativa en el catión
+  // Devuelve { ok: false, error, vars } con el elemento que escribió el alumno para el ejemplo del aviso.
+  function errorArabigo(s, limpio) {
+    var x = s.replace(/\(\d\+\)/g, ''), err = null;
+    if (/\([+\-]\s*\d\)/.test(x)) err = 'cargaSigno';
+    else if (/\(\d-\)/.test(x)) err = 'cargaNegativa';
+    else if (/\(\s*\d/.test(x)) err = 'arabigo';
+    if (!err) return null;
+    var m = /([^\s(')]+)\(\s*([+\-]?)\s*(\d)\s*([+\-]?)\)/.exec(limpio || s);
+    var w = m ? m[1] : E.Fe.n, n = m ? parseInt(m[3], 10) : 3;
+    var p = m && conPrefijo(sinTildes(w), ELEM_NOM), sim = p ? ELEM_NOM[p.clave] : 'Fe';
+    if (!n || n > 8) n = 3;
+    var vars = { r: w + '(' + ROM[n] + ')', c: w + '(' + n + '+)', m: m ? m[0] : '' };
+    if (!E[sim].metal || sim === 'H') err = 'arabigoNM';
+    return { ok: false, error: err, vars: vars };
+  }
   function leerNombre(txt) {
     var bruto = String(txt || '').trim().toLowerCase().replace(/\s+/g, ' ').replace(/[’`´]/g, "'");
     if (!bruto) return { ok: false, vacio: true };
     var notas = [];
     if (/\s\(/.test(bruto)) notas.push('espacio');
-    var limpio = bruto.replace(/\s*\(\s*/g, '(').replace(/\s*\)/g, ')');
+    var limpio = normalizarCarga(bruto.replace(/\s*\(\s*/g, '(').replace(/\s*\)/g, ')'));
     var s = sinTildes(limpio);
     if (ESPECIALES[s]) {
       var es = ESPECIALES[s];
       if (es.bien.indexOf(limpio) < 0) notas.push('tilde:' + es.bien[0]);
       return { ok: true, especial: es.e, atomos: leerFormula(es.e.f).atomos, notas: notas };
     }
-    if (/\(\s*[+\-]?\d/.test(s)) return { ok: false, error: 'arabigo' };
+    var ea = errorArabigo(s, limpio);
+    if (ea) return ea;
     var palabras = s.replace(/\(.*\)/, '').split(' ');
     if (palabras.indexOf(sinTildes(LG.anh)) >= 0) return { ok: false, error: 'tradicional' };
     for (var i = 0; i < palabras.length; i++) {
       var w = palabras[i].replace(/^d'/, '');
       if (LG.trad.test(w) && !ELEM_NOM[w] && !conPrefijo(w, ELEM_NOM) && !ANIONES[w] && !conPrefijo(w, ANIONES)) return { ok: false, error: 'tradicional' };
     }
-    var pt = LG.partir(s), pc = pt && /^(\S+?)(?:\(([ivx]+)\))?$/.exec(pt.pc);
+    var pt = LG.partir(s), pc = pt && /^(\S+?)(?:\(([ivx]+|\d\+)\))?$/.exec(pt.pc);
     if (!pt || /\s/.test(pt.pa) || !pc) return { ok: false, error: 'estructura' };
     if (pt.sinArticulo) notas.push('articulo');
     var m = [s, pt.pa, pc[1], pc[2]];
@@ -160,11 +179,17 @@
     if (!p1) return { ok: false, error: 'palabra', palabra: m[1] };
     var p2 = conPrefijo(m[2], ELEM_NOM);
     if (!p2) return { ok: false, error: 'elemento', palabra: m[2] };
-    var rom = null;
-    if (m[3]) { rom = ROM_LEE[m[3]]; if (!rom) return { ok: false, error: 'romano' }; }
+    var rom = null, carga = false, catEl = ELEM_NOM[p2.clave], nC = p2.n;
+    if (m[3] && /\+$/.test(m[3])) {
+      // Número de carga (IUPAC 2005): «hierro(3+)». En los iones de un átomo coincide con el número de oxidación.
+      carga = true; rom = parseInt(m[3], 10);
+      if (catEl === 'Hg' && nC === 2 && rom === 2) { rom = 1; nC = null; } // «dimercurio(2+)» = Hg₂²⁺
+      else if (catEl === 'Hg' && rom === 1) return { ok: false, error: 'hgCarga' };
+      if (!rom) return { ok: false, error: 'arabigo' };
+    } else if (m[3]) { rom = ROM_LEE[m[3]]; if (!rom) return { ok: false, error: 'romano' }; }
     if (p2.n === 1) notas.push('monoCat');
     var r = {
-      ok: true, anEl: ANIONES[p1.clave], nA: p1.n, catEl: ELEM_NOM[p2.clave], nC: p2.n, rom: rom, notas: notas
+      ok: true, anEl: ANIONES[p1.clave], nA: p1.n, catEl: catEl, nC: nC, rom: rom, carga: carga, notas: notas
     };
     // ¿Están bien las tildes? Se reconstruye lo que escribió con su ortografía correcta.
     // (si el elemento tiene dos grafías con la misma letra base, «manganés/manganès», valen las dos)
@@ -289,14 +314,27 @@
     var out = [];
     (r.notas || []).forEach(function (n) {
       if (n.indexOf('tilde:') === 0) out.push(t('Ojo con las tildes: se escribe «{x}».', { x: n.slice(6) }));
-      else if (n === 'espacio') out.push(t('El número de oxidación va pegado al nombre, sin espacio: {x}.', { x: (E[r.catEl] ? E[r.catEl].n : E.Fe.n) + '(' + (ROM[r.rom] || 'III') + ')' }));
+      else if (n === 'espacio') out.push(r.carga ? t('La carga va pegada al nombre, sin espacio: {x}.', { x: E[r.catEl].n + '(' + r.rom + '+)' }) : t('El número de oxidación va pegado al nombre, sin espacio: {x}.', { x: (E[r.catEl] ? E[r.catEl].n : E.Fe.n) + '(' + (ROM[r.rom] || 'III') + ')' }));
       else if (n === 'monoCat') out.push(t('«mono» delante del segundo elemento sobra.'));
       else if (n === 'articulo') out.push(t('Falta el artículo -a al final del nombre.'));
     });
-    if (r.rom && E[r.catEl] && E[r.catEl].ox.length === 1) out.push(t('No hace falta el número de oxidación: el {el} solo actúa con +{n}.', V(r.catEl, { n: E[r.catEl].ox[0] })));
+    if (r.rom && E[r.catEl] && E[r.catEl].ox.length === 1) out.push(r.carga ? t('No hace falta la carga: el {el} solo forma el ion {ion}.', V(r.catEl, { ion: r.catEl + '<sup>' + cargaTxt(E[r.catEl].ox[0]) + '</sup>' })) : t('No hace falta el número de oxidación: el {el} solo actúa con +{n}.', V(r.catEl, { n: E[r.catEl].ox[0] })));
+    else if (r.carga && info && info.ionico) out.push(cargaComoRomano(r));
     return out;
   }
 
+  var ERR_CARGA = {
+    arabigo: ['¿Número de oxidación o carga?', 'Con el número de oxidación se usan romanos: <b>{r}</b>. Si quieres poner la carga del ion, va en arábigos y con su signo detrás: <b>{c}</b>.'],
+    arabigoNM: ['Número de oxidación en romanos', 'El número de oxidación se escribe en números romanos: <b>{r}</b>.'],
+    cargaSigno: ['El signo va detrás', 'La carga se escribe con el número y después el signo: <b>{c}</b>, no «{m}».'],
+    cargaNegativa: ['El metal es el catión', 'El metal es el ion positivo: su carga lleva el signo +, por ejemplo <b>{c}</b>.'],
+    hgCarga: ['El mercurio(I) va de dos en dos', 'El mercurio(I) forma el ion Hg<sub>2</sub><sup>2+</sup>: con la carga se escribe <b>dimercurio(2+)</b>, por ejemplo «cloruro de dimercurio(2+)».']
+  };
+  // Nota en verde: el nombre con carga equivale al de número de oxidación
+  function cargaComoRomano(r) {
+    var el = E[r.catEl].n, hg2 = r.catEl === 'Hg' && r.rom === 1;
+    return t('Con el número de carga del ion: {a} es lo mismo que {b}.', { a: '<b>' + (hg2 ? PREF[2] + el + '(2+)' : el + '(' + r.rom + '+)') + '</b>', b: '<b>' + el + '(' + ROM[r.rom] + ')</b>' });
+  }
   function corregirNombre(info, txt, op) {
     op = op || {};
     var r = leerNombre(txt);
@@ -308,7 +346,8 @@
       romano: ['Revisa el número romano', 'Los números de oxidación se escriben I, II, III, IV, V, VI, VII.'],
       mixto: ['Prefijos o número de oxidación, no los dos', 'Elige una forma: «trióxido de dihierro» u «óxido de hierro(III)».']
     };
-    if (!r.ok && errores[r.error]) return { estado: 'bad', tit: t(errores[r.error][0]), linea: t(errores[r.error][1]) };
+    Object.keys(ERR_CARGA).forEach(function (k) { errores[k] = ERR_CARGA[k]; });
+    if (!r.ok && errores[r.error]) return { estado: 'bad', tit: t(errores[r.error][0]), linea: t(errores[r.error][1], r.vars) };
     if (!r.ok && r.error === 'palabra') return { estado: 'bad', tit: t('No reconozco «{x}»', { x: r.palabra }), linea: t('La primera palabra nombra lo que va al final de la fórmula: óxido, peróxido, hidruro, cloruro, sulfuro…') };
     if (!r.ok && r.error === 'elemento') return { estado: 'bad', tit: t('No reconozco «{x}»', { x: r.palabra }), linea: t('Después de «de» va el nombre del elemento que se escribe primero en la fórmula.') };
     if (!r.ok && r.error === 'ambiguo' && r.anEl === 'H' && !E[r.catEl].metal)
@@ -327,7 +366,10 @@
       if (op.antiguaVerde) return { estado: 'ok', notas: [msg] };
       return { estado: 'amb', tit: r.especial.viejo ? t('Vale con la norma antigua') : t('Vale solo para la disolución'), linea: msg };
     }
-    if (iguales(r.atomos, info.atomos)) return { estado: 'ok', notas: notas };
+    if (iguales(r.atomos, info.atomos)) {
+      if (r.carga && !info.ionico && r.catEl !== 'Hg') return { estado: 'amb', tit: t('Aquí no hay iones'), linea: t('El número de carga solo se usa con iones, y este compuesto está formado por moléculas. Usa prefijos o el número de oxidación: <b>{n}</b>.', { n: info.nombres[0].n }) };
+      return { estado: 'ok', notas: notas };
+    }
     var inv = r.atomos[0][0] === info.an && r.atomos[1][0] === info.cat && r.atomos[0][1] === info.b && r.atomos[1][1] === info.a;
     if (inv && info.halogenoO) {
       return antigua(op, { tit: t('Vale con la norma antigua'), linea: t('Con la IUPAC 2005 el halógeno se nombra terminado en -uro: <b>{n}</b>.', { n: info.nombres[0].n, uro: LG.uro }) }, r.atomos);
@@ -405,6 +447,7 @@
     leerFormula: leerFormula, formulaHTML: formulaHTML, formulaTxt: formulaTxt, iguales: iguales,
     analizar: analizar, leerNombre: leerNombre, construir: construir,
     corregirFormula: corregirFormula, corregirNombre: corregirNombre,
-    pista: pista, porQue: porQue, ionCat: ionCat, ionAn: ionAn, cargaTxt: cargaTxt, sinTildes: sinTildes, PREF: PREF, ROM: ROM, num: num, cap: cap, noSuman: noSuman, menos: menos, nombreCat: nombreCat
+    pista: pista, porQue: porQue, ionCat: ionCat, ionAn: ionAn, cargaTxt: cargaTxt, sinTildes: sinTildes, PREF: PREF, ROM: ROM, num: num, cap: cap, noSuman: noSuman, menos: menos, nombreCat: nombreCat,
+    ERR_CARGA: ERR_CARGA, errorArabigo: errorArabigo, normalizarCarga: normalizarCarga, cargaComoRomano: cargaComoRomano
   };
 })(typeof window !== 'undefined' ? window : globalThis);

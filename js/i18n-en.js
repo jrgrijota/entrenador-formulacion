@@ -564,5 +564,19 @@ window.I18N_EN = {
 "Desde aquí no se puede instalar: ábrelo solo en una pestaña e instálalo desde allí.": "It can't be installed from here: open it on its own in a tab and install it from there.",
 "Abrir solo": "Open on its own",
 "¡Instalado! Ya lo tienes entre tus aplicaciones.": "Installed! You'll find it with your apps.",
-"Instalar como aplicación: con su icono y también sin conexión": "Install as an app: with its own icon, and it also works offline"
+"Instalar como aplicación: con su icono y también sin conexión": "Install as an app: with its own icon, and it also works offline",
+"¿Número de oxidación o carga?": "Oxidation number or charge?",
+"Con el número de oxidación se usan romanos: <b>{r}</b>. Si quieres poner la carga del ion, va en arábigos y con su signo detrás: <b>{c}</b>.": "With the oxidation number you use Roman numerals: <b>{r}</b>. If you want to write the ion's charge, use Arabic numerals with the sign after: <b>{c}</b>.",
+"El signo va detrás": "The sign goes after",
+"La carga se escribe con el número y después el signo: <b>{c}</b>, no «{m}».": "The charge is written as the number followed by the sign: <b>{c}</b>, not “{m}”.",
+"El metal es el catión": "The metal is the cation",
+"El metal es el ion positivo: su carga lleva el signo +, por ejemplo <b>{c}</b>.": "The metal is the positive ion: its charge has a + sign, for example <b>{c}</b>.",
+"El mercurio(I) va de dos en dos": "Mercury(I) comes in pairs",
+"El mercurio(I) forma el ion Hg<sub>2</sub><sup>2+</sup>: con la carga se escribe <b>dimercurio(2+)</b>, por ejemplo «cloruro de dimercurio(2+)».": "Mercury(I) forms the ion Hg<sub>2</sub><sup>2+</sup>: with the charge it is written <b>dimercury(2+)</b>, for example “dimercury(2+) chloride”.",
+"La carga va pegada al nombre, sin espacio: {x}.": "The charge goes right after the name, with no space: {x}.",
+"No hace falta la carga: el {el} solo forma el ion {ion}.": "No need for the charge: {el} only forms the ion {ion}.",
+"Con el número de carga del ion: {a} es lo mismo que {b}.": "With the ion's charge number: {a} is the same as {b}.",
+"Aquí no hay iones": "There are no ions here",
+"El número de carga solo se usa con iones, y este compuesto está formado por moléculas. Usa prefijos o el número de oxidación: <b>{n}</b>.": "The charge number is only used with ions, and this compound is made of molecules. Use prefixes or the oxidation number: <b>{n}</b>.",
+"El número de oxidación se escribe en números romanos: <b>{r}</b>.": "The oxidation number is written in Roman numerals: <b>{r}</b>."
 };
