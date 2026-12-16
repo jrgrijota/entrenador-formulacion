@@ -83,6 +83,12 @@ const casos = [
   ['Cu(NO3)2', 'n', 'nitrito de cobre(II)', 'bad'],
   ['NaClO', 'n', 'hipoclorito de sodio', 'ok'],
   ['NaClO', 'n', 'clorito de sodio', 'bad'],
+  // número de carga (IUPAC 2005)
+  ['Fe(OH)3', 'n', 'hidróxido de hierro(3+)', 'ok'], ['FeSO4', 'n', 'sulfato de hierro(2+)', 'ok'], ['Fe2(SO4)3', 'n', 'sulfato de hierro(3+)', 'ok'],
+  ['FeSO4', 'n', 'sulfato de hierro(3+)', 'bad', 'Ese nombre es de otro compuesto'], ['FeSO4', 'n', 'sulfato de hierro(2)', 'bad', '¿Carga o número de oxidación?'],
+  ['FeSO4', 'n', 'sulfato de hierro(+2)', 'bad', 'El signo va detrás del número'], ['FeSO4', 'n', 'sulfato de hierro(2-)', 'bad', 'Revisa el signo'],
+  ['Hg(NO3)2', 'n', 'nitrato de mercurio(2+)', 'ok'], ['Hg(NO3)2', 'n', 'nitrato de mercurio(1+)', 'bad', 'El mercurio(I) va en pareja'],
+  ['Fe2(SO4)3', 'n', 'tris(sulfato) de dihierro(3+)', 'bad', 'Prefijos o número de oxidación, no los dos'],
 ];
 for (const [f, t, x, esp, tit] of casos) {
   if (esp === 'skip') continue;

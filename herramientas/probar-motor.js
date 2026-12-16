@@ -27,6 +27,10 @@ const casos = [
   ['Na2O2', 'n', 'óxido de sodio', 'bad'], ['BaO2', 'n', 'peróxido de bario', 'ok'], ['ZnS', 'n', 'sulfuro de zinc', 'ok'], ['SnCl4', 'n', 'tetracloruro de estaño', 'ok'],
   ['Fe2O3', 'f', 'FeO3', 'bad'], ['Fe2O3', 'f', 'FeO', 'bad'], ['Fe2O3', 'f', 'O3Fe2', 'bad'], ['Fe2O3', 'f', 'Fe4O6', 'bad'], ['Fe2O3', 'f', 'fe2o3', 'bad'],
   ['O7Cl2', 'f', 'Cl2O7', 'amb'], ['Na2O2', 'f', 'NaO', 'bad'], ['Hg2Cl2', 'f', 'HgCl', 'bad'], ['Na2O', 'f', 'SO', 'bad'], ['Na2O', 'f', 'Na2O1', 'ok'], ['Na2O', 'f', 'Na₂O', 'ok'],
+  // número de carga (IUPAC 2005)
+  ['Fe2O3', 'n', 'óxido de hierro(3+)', 'ok'], ['Fe2O3', 'n', 'óxido de hierro(2+)', 'bad'], ['Fe2O3', 'n', 'óxido de hierro(+3)', 'bad'], ['Fe2O3', 'n', 'óxido de hierro(3-)', 'bad'],
+  ['Na2O', 'n', 'óxido de sodio(1+)', 'ok'], ['Hg2Cl2', 'n', 'cloruro de dimercurio(2+)', 'ok'], ['Hg2Cl2', 'n', 'cloruro de mercurio(1+)', 'bad'], ['HgCl2', 'n', 'cloruro de mercurio(2+)', 'ok'],
+  ['CO2', 'n', 'óxido de carbono(4+)', 'bad'], ['Fe2O3', 'n', 'trióxido de dihierro(3+)', 'bad'],
 ];
 for (const [f, t, x, esp] of casos) {
   const i = M.analizar(D.COMPUESTOS.find(c => c.f === f));

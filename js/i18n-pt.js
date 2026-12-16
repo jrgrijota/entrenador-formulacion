@@ -564,5 +564,16 @@ window.I18N_PT = {
 "Desde aquí no se puede instalar: ábrelo solo en una pestaña e instálalo desde allí.": "Daqui não dá para instalar: abra-o sozinho em uma aba e instale a partir de lá.",
 "Abrir solo": "Abrir sozinho",
 "¡Instalado! Ya lo tienes entre tus aplicaciones.": "Instalado! Ele já está entre seus aplicativos.",
-"Instalar como aplicación: con su icono y también sin conexión": "Instalar como aplicativo: com seu ícone e funcionando também sem conexão"
+"Instalar como aplicación: con su icono y también sin conexión": "Instalar como aplicativo: com seu ícone e funcionando também sem conexão",
+"¿Carga o número de oxidación?": "Carga ou número de oxidação?",
+"Si es la carga del ion, lleva el signo detrás: <b>hierro(3+)</b>. Si es el número de oxidación, va en romanos: <b>hierro(III)</b>.": "Se for a carga do íon, o sinal vem depois: <b>ferro(3+)</b>. Se for o número de oxidação, vai em algarismos romanos: <b>ferro(III)</b>.",
+"El signo va detrás del número": "O sinal vem depois do número",
+"La carga del ion se escribe <b>hierro(3+)</b>, no «hierro(+3)». También vale el número de oxidación en romanos: <b>hierro(III)</b>.": "A carga do íon escreve-se <b>ferro(3+)</b>, não “ferro(+3)”. O número de oxidação em algarismos romanos também vale: <b>ferro(III)</b>.",
+"Revisa el signo": "Revise o sinal",
+"El catión, el metal, tiene carga positiva: <b>hierro(3+)</b>. También vale el número de oxidación en romanos: <b>hierro(III)</b>.": "O cátion, o metal, tem carga positiva: <b>ferro(3+)</b>. O número de oxidação em algarismos romanos também vale: <b>ferro(III)</b>.",
+"El ion mercurio(I) es <b>Hg<sub>2</sub><sup>2+</sup></b>: con su carga se nombra «dimercurio(2+)». También vale <b>mercurio(I)</b>.": "O íon mercúrio(I) é <b>Hg<sub>2</sub><sup>2+</sup></b>: com sua carga, chama-se “dimercúrio(2+)”. <b>Mercúrio(I)</b> também vale.",
+"Aquí no hay iones": "Aqui não há íons",
+"Un número como «({c})» es la carga de un ion, y el {el} no forma iones en estos compuestos. Usa prefijos o el número de oxidación en romanos: <b>{x}</b>.": "Um número como “({c})” é a carga de um íon, e {lel} não forma íons nestes compostos. Use prefixos ou o número de oxidação em algarismos romanos: <b>{x}</b>.",
+"La carga va pegada al nombre, sin espacio: {x}.": "A carga vai colada ao nome, sem espaço: {x}.",
+"No hace falta indicar la carga: el {el} solo forma el ion {ion}.": "Não é preciso indicar a carga: {lel} só forma o íon {ion}.",
 };

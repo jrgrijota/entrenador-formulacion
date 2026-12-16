@@ -564,5 +564,16 @@ window.I18N_VA = {
 "Desde aquí no se puede instalar: ábrelo solo en una pestaña e instálalo desde allí.": "Des d'ací no es pot instal·lar: obri'l a soles en una pestanya i instal·la'l des d'allí.",
 "Abrir solo": "Obrir-lo a soles",
 "¡Instalado! Ya lo tienes entre tus aplicaciones.": "Instal·lat! Ja el tens entre les teues aplicacions.",
-"Instalar como aplicación: con su icono y también sin conexión": "Instal·lar com a aplicació: amb la seua icona i també sense connexió"
+"Instalar como aplicación: con su icono y también sin conexión": "Instal·lar com a aplicació: amb la seua icona i també sense connexió",
+"¿Carga o número de oxidación?": "Càrrega o nombre d'oxidació?",
+"Si es la carga del ion, lleva el signo detrás: <b>hierro(3+)</b>. Si es el número de oxidación, va en romanos: <b>hierro(III)</b>.": "Si és la càrrega de l'ió, porta el signe darrere: <b>ferro(3+)</b>. Si és el nombre d'oxidació, va en romans: <b>ferro(III)</b>.",
+"El signo va detrás del número": "El signe va darrere del nombre",
+"La carga del ion se escribe <b>hierro(3+)</b>, no «hierro(+3)». También vale el número de oxidación en romanos: <b>hierro(III)</b>.": "La càrrega de l'ió s'escriu <b>ferro(3+)</b>, no «ferro(+3)». També val el nombre d'oxidació en romans: <b>ferro(III)</b>.",
+"Revisa el signo": "Revisa el signe",
+"El catión, el metal, tiene carga positiva: <b>hierro(3+)</b>. También vale el número de oxidación en romanos: <b>hierro(III)</b>.": "El catió, el metall, té càrrega positiva: <b>ferro(3+)</b>. També val el nombre d'oxidació en romans: <b>ferro(III)</b>.",
+"El ion mercurio(I) es <b>Hg<sub>2</sub><sup>2+</sup></b>: con su carga se nombra «dimercurio(2+)». También vale <b>mercurio(I)</b>.": "L'ió mercuri(I) és <b>Hg<sub>2</sub><sup>2+</sup></b>: amb la seua càrrega s'anomena «dimercuri(2+)». També val <b>mercuri(I)</b>.",
+"Aquí no hay iones": "Aquí no hi ha ions",
+"Un número como «({c})» es la carga de un ion, y el {el} no forma iones en estos compuestos. Usa prefijos o el número de oxidación en romanos: <b>{x}</b>.": "Un nombre com «({c})» és la càrrega d'un ió, i el {el} no forma ions en aquests compostos. Fes servir prefixos o el nombre d'oxidació en romans: <b>{x}</b>.",
+"La carga va pegada al nombre, sin espacio: {x}.": "La càrrega va enganxada al nom, sense espai: {x}.",
+"No hace falta indicar la carga: el {el} solo forma el ion {ion}.": "No cal indicar la càrrega: el {el} només forma l'ió {ion}.",
 };

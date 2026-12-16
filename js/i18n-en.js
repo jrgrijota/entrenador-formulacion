@@ -564,5 +564,16 @@ window.I18N_EN = {
 "Desde aquí no se puede instalar: ábrelo solo en una pestaña e instálalo desde allí.": "It can't be installed from here: open it on its own in a tab and install it from there.",
 "Abrir solo": "Open on its own",
 "¡Instalado! Ya lo tienes entre tus aplicaciones.": "Installed! You'll find it with your apps.",
-"Instalar como aplicación: con su icono y también sin conexión": "Install as an app: with its own icon, and it also works offline"
+"Instalar como aplicación: con su icono y también sin conexión": "Install as an app: with its own icon, and it also works offline",
+"¿Carga o número de oxidación?": "Charge or oxidation number?",
+"Si es la carga del ion, lleva el signo detrás: <b>hierro(3+)</b>. Si es el número de oxidación, va en romanos: <b>hierro(III)</b>.": "If it is the charge of the ion, the sign goes after the number: <b>iron(3+)</b>. If it is the oxidation number, use Roman numerals: <b>iron(III)</b>.",
+"El signo va detrás del número": "The sign goes after the number",
+"La carga del ion se escribe <b>hierro(3+)</b>, no «hierro(+3)». También vale el número de oxidación en romanos: <b>hierro(III)</b>.": "The charge of the ion is written <b>iron(3+)</b>, not “iron(+3)”. The oxidation number in Roman numerals is also fine: <b>iron(III)</b>.",
+"Revisa el signo": "Check the sign",
+"El catión, el metal, tiene carga positiva: <b>hierro(3+)</b>. También vale el número de oxidación en romanos: <b>hierro(III)</b>.": "The cation, the metal, has a positive charge: <b>iron(3+)</b>. The oxidation number in Roman numerals is also fine: <b>iron(III)</b>.",
+"El ion mercurio(I) es <b>Hg<sub>2</sub><sup>2+</sup></b>: con su carga se nombra «dimercurio(2+)». También vale <b>mercurio(I)</b>.": "The mercury(I) ion is <b>Hg<sub>2</sub><sup>2+</sup></b>: with its charge it is named “dimercury(2+)”. <b>Mercury(I)</b> is also fine.",
+"Aquí no hay iones": "There are no ions here",
+"Un número como «({c})» es la carga de un ion, y el {el} no forma iones en estos compuestos. Usa prefijos o el número de oxidación en romanos: <b>{x}</b>.": "A number like “({c})” is the charge of an ion, and {el} does not form ions in these compounds. Use prefixes or the oxidation number in Roman numerals: <b>{x}</b>.",
+"La carga va pegada al nombre, sin espacio: {x}.": "The charge goes right after the name, with no space: {x}.",
+"No hace falta indicar la carga: el {el} solo forma el ion {ion}.": "No need to give the charge: {el} only forms the ion {ion}.",
 };

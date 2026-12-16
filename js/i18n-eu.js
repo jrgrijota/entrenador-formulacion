@@ -564,5 +564,16 @@ window.I18N_EU = {
 "Desde aquí no se puede instalar: ábrelo solo en una pestaña e instálalo desde allí.": "Hemendik ezin da instalatu: ireki bakarrik fitxa batean eta instalatu handik.",
 "Abrir solo": "Ireki bakarrik",
 "¡Instalado! Ya lo tienes entre tus aplicaciones.": "Instalatuta! Zure aplikazioen artean duzu jada.",
-"Instalar como aplicación: con su icono y también sin conexión": "Instalatu aplikazio gisa: bere ikonoarekin, eta konexiorik gabe ere bai"
+"Instalar como aplicación: con su icono y también sin conexión": "Instalatu aplikazio gisa: bere ikonoarekin, eta konexiorik gabe ere bai",
+"¿Carga o número de oxidación?": "Karga ala oxidazio-zenbakia?",
+"Si es la carga del ion, lleva el signo detrás: <b>hierro(3+)</b>. Si es el número de oxidación, va en romanos: <b>hierro(III)</b>.": "Ioiaren karga bada, zeinua zenbakiaren atzean doa: <b>burdin(3+)</b>. Oxidazio-zenbakia bada, zenbaki erromatarrez: <b>burdin(III)</b>.",
+"El signo va detrás del número": "Zeinua zenbakiaren atzean doa",
+"La carga del ion se escribe <b>hierro(3+)</b>, no «hierro(+3)». También vale el número de oxidación en romanos: <b>hierro(III)</b>.": "Ioiaren karga <b>burdin(3+)</b> idazten da, ez «burdin(+3)». Oxidazio-zenbakia zenbaki erromatarrez ere balio du: <b>burdin(III)</b>.",
+"Revisa el signo": "Berrikusi zeinua",
+"El catión, el metal, tiene carga positiva: <b>hierro(3+)</b>. También vale el número de oxidación en romanos: <b>hierro(III)</b>.": "Katioiak, metalak, karga positiboa du: <b>burdin(3+)</b>. Oxidazio-zenbakia zenbaki erromatarrez ere balio du: <b>burdin(III)</b>.",
+"El ion mercurio(I) es <b>Hg<sub>2</sub><sup>2+</sup></b>: con su carga se nombra «dimercurio(2+)». También vale <b>mercurio(I)</b>.": "Merkurio(I) ioia <b>Hg<sub>2</sub><sup>2+</sup></b> da: bere kargarekin «dimerkurio(2+)» izendatzen da. <b>Merkurio(I)</b> ere balio du.",
+"Aquí no hay iones": "Hemen ez dago ioirik",
+"Un número como «({c})» es la carga de un ion, y el {el} no forma iones en estos compuestos. Usa prefijos o el número de oxidación en romanos: <b>{x}</b>.": "«({c})» bezalako zenbaki bat ioi baten karga da, eta {el} elementuak ez du ioirik eratzen konposatu hauetan. Erabili aurrizkiak edo oxidazio-zenbakia zenbaki erromatarrez: <b>{x}</b>.",
+"La carga va pegada al nombre, sin espacio: {x}.": "Karga izenari itsatsita doa, hutsunerik gabe: {x}.",
+"No hace falta indicar la carga: el {el} solo forma el ion {ion}.": "Ez da karga adierazi behar: {el} elementuak {ion} ioia baino ez du eratzen.",
 };

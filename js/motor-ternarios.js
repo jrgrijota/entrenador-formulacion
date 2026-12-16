@@ -230,7 +230,10 @@
     var limpio = bruto.replace(/\s*\(\s*/g, '(').replace(/\s*\)/g, ')').replace(/\)(?=[a-záéíóú])/g, ') ').replace(/\) de\b/g, ') de');
     limpio = limpio.replace(/(bis|tris|tetrakis)\(/g, '$1(').replace(/\) +/g, ') ');
     var s = sinTildes(limpio);
-    if (/\(\s*[+\-]?\d/.test(s)) return { ok: false, error: 'arabigo' };
+    // Número de carga (IUPAC 2005): «hierro(3+)» se lee como «hierro(III)»
+    var qc = M.leerCarga(s);
+    if (qc.error) return { ok: false, error: qc.error };
+    if (qc.n) { s = s.replace(qc.txt, '(' + ROM[qc.n].toLowerCase() + ')'); limpio = limpio.replace(qc.txt, '(' + ROM[qc.n].toLowerCase() + ')'); }
     // Ácidos con nombre tradicional
     if (LG.esAcido.test(s)) {
       var a = ACIDO_NOM[s];
@@ -270,6 +273,8 @@
     }
     var cat = ELEM_NOM[p2.clave], rom = null;
     if (mc[2]) { rom = ROM_LEE[mc[2]]; if (!rom) return { ok: false, error: 'romano' }; }
+    if (qc.n && cat === 'Hg' && qc.n === 1) return { ok: false, error: 'hgCarga' };
+    if (qc.n && cat === 'H') return { ok: false, error: 'estructura' };
     var A = leerAnion(pa, notas);
     if (!A) {
       var bin = M.leerNombre(txt);
@@ -278,7 +283,7 @@
       var ptL = LG.partir(limpio);
       return { ok: false, error: 'palabra', palabra: ptL ? ptL.pa : pa };
     }
-    var r = { ok: true, e: A.e, msg: A.msg, tit: A.tit, notas: notas, key: A.key, cat: cat, nA: A.n, nC: p2.n, rom: rom };
+    var r = { ok: true, e: A.e, msg: A.msg, tit: A.tit, notas: notas, key: A.key, cat: cat, nA: A.n, nC: p2.n, rom: rom, carga: qc.n };
     // «… de hidrógeno»: forma antigua de nombrar los ácidos («tetraoxosulfato(VI) de hidrógeno»)
     if (cat === 'H') {
       if (/H/.test(A.key) || A.key === 'OH') return { ok: false, error: 'estructura' };
@@ -306,7 +311,7 @@
         return pt.sinArticulo ? b.replace(/a(\)?)$/, '$1') : b;
       });
       var bien = biens[0];
-      if (sinTildes(bien) === s && biens.every(function (b) { return b.toLowerCase() !== limpio; })) notas.push('tilde:' + bien);
+      if (sinTildes(bien) === s && biens.every(function (b) { return b.toLowerCase() !== limpio; })) notas.push('tilde:' + (qc.n ? bien.replace('(' + mc[2].toUpperCase() + ')', qc.txt) : bien));
     }
     return r;
   }
@@ -317,18 +322,23 @@
     (r.notas || []).forEach(function (n) {
       if (n.indexOf('tilde:') === 0) out.push(t('Ojo con las tildes: se escribe «{x}».', { x: n.slice(6) }));
       else if (n.indexOf('junto:') === 0) out.push(t('Se escribe en una sola palabra: «{x}».', { x: n.slice(6) }));
-      else if (n === 'espacio') out.push(t('El número de oxidación va pegado al nombre, sin espacio: {x}.', { x: E[r.cat].n + '(' + ROM[r.rom] + ')' }));
+      else if (n === 'espacio') out.push(r.carga ? t('La carga va pegada al nombre, sin espacio: {x}.', { x: E[r.cat].n + '(' + r.carga + '+)' })
+        : t('El número de oxidación va pegado al nombre, sin espacio: {x}.', { x: E[r.cat].n + '(' + ROM[r.rom] + ')' }));
       else if (n === 'pegado') out.push(t('El paréntesis va pegado: «hidrogeno(…)».', { h: HID }));
       else if (n === 'hidrogenoTilde') out.push(t('En estos nombres se escribe «hidrogeno», sin tilde y pegado a lo que sigue.', { h: HID }));
       else if (n === 'parMult') out.push(t('Con bis-, tris- el grupo va entre paréntesis: «bis(…)».'));
       else if (n === 'monoCat') out.push(t('«mono» delante del segundo elemento sobra.'));
       else if (n === 'articulo') out.push(t('Falta el artículo -a al final del nombre.'));
     });
-    if (r.rom && E[r.cat] && E[r.cat].ox.length === 1) out.push(t('No hace falta el número de oxidación: el {el} solo actúa con +{n}.', V(r.cat, { n: E[r.cat].ox[0] })));
+    if (r.rom && E[r.cat] && E[r.cat].ox.length === 1) out.push(r.carga ? t('No hace falta indicar la carga: el {el} solo forma el ion {ion}.', V(r.cat, { ion: r.cat + '<sup>' + cargaTxt(E[r.cat].ox[0]) + '</sup>' }))
+      : t('No hace falta el número de oxidación: el {el} solo actúa con +{n}.', V(r.cat, { n: E[r.cat].ox[0] })));
     return out;
   }
   var ERRORES = {
-    arabigo: ['Número de oxidación en romanos', 'Se escribe en números romanos y pegado al nombre: hierro(III).'],
+    cargaSinSigno: ['¿Carga o número de oxidación?', 'Si es la carga del ion, lleva el signo detrás: <b>hierro(3+)</b>. Si es el número de oxidación, va en romanos: <b>hierro(III)</b>.'],
+    cargaSigno: ['El signo va detrás del número', 'La carga del ion se escribe <b>hierro(3+)</b>, no «hierro(+3)». También vale el número de oxidación en romanos: <b>hierro(III)</b>.'],
+    cargaNegativa: ['Revisa el signo', 'El catión, el metal, tiene carga positiva: <b>hierro(3+)</b>. También vale el número de oxidación en romanos: <b>hierro(III)</b>.'],
+    hgCarga: ['El mercurio(I) va en pareja', 'El ion mercurio(I) es <b>Hg<sub>2</sub><sup>2+</sup></b>: con su carga se nombra «dimercurio(2+)». También vale <b>mercurio(I)</b>.'],
     tradicional: ['Esa nomenclatura ya no se usa', 'Para el metal ya no se usan -oso ni -ico: se escribe su número de oxidación en romanos, por ejemplo <b>hierro(II)</b> en lugar de «ferroso».'],
     estructura: ['No reconozco el nombre', 'Las sales se nombran «anión de metal»: «nitrato de plata», «sulfato de hierro(III)». Los ácidos, «ácido…» o con la nomenclatura de hidrógeno.'],
     falta: ['Falta el metal', 'Después del anión va «de» y el nombre del metal: «nitrato <b>de plata</b>».'],

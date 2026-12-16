@@ -564,5 +564,16 @@ window.I18N_GL = {
 "Desde aquí no se puede instalar: ábrelo solo en una pestaña e instálalo desde allí.": "Desde aquí non se pode instalar: ábreo só nunha lapela e instálao desde alí.",
 "Abrir solo": "Abrilo só",
 "¡Instalado! Ya lo tienes entre tus aplicaciones.": "Instalado! Xa o tes entre as túas aplicacións.",
-"Instalar como aplicación: con su icono y también sin conexión": "Instalar como aplicación: coa súa icona e tamén sen conexión"
+"Instalar como aplicación: con su icono y también sin conexión": "Instalar como aplicación: coa súa icona e tamén sen conexión",
+"¿Carga o número de oxidación?": "Carga ou número de oxidación?",
+"Si es la carga del ion, lleva el signo detrás: <b>hierro(3+)</b>. Si es el número de oxidación, va en romanos: <b>hierro(III)</b>.": "Se é a carga do ión, leva o signo detrás: <b>ferro(3+)</b>. Se é o número de oxidación, vai en romanos: <b>ferro(III)</b>.",
+"El signo va detrás del número": "O signo vai detrás do número",
+"La carga del ion se escribe <b>hierro(3+)</b>, no «hierro(+3)». También vale el número de oxidación en romanos: <b>hierro(III)</b>.": "A carga do ión escríbese <b>ferro(3+)</b>, non «ferro(+3)». Tamén vale o número de oxidación en romanos: <b>ferro(III)</b>.",
+"Revisa el signo": "Revisa o signo",
+"El catión, el metal, tiene carga positiva: <b>hierro(3+)</b>. También vale el número de oxidación en romanos: <b>hierro(III)</b>.": "O catión, o metal, ten carga positiva: <b>ferro(3+)</b>. Tamén vale o número de oxidación en romanos: <b>ferro(III)</b>.",
+"El ion mercurio(I) es <b>Hg<sub>2</sub><sup>2+</sup></b>: con su carga se nombra «dimercurio(2+)». También vale <b>mercurio(I)</b>.": "O ión mercurio(I) é <b>Hg<sub>2</sub><sup>2+</sup></b>: coa súa carga nómease «dimercurio(2+)». Tamén vale <b>mercurio(I)</b>.",
+"Aquí no hay iones": "Aquí non hai ións",
+"Un número como «({c})» es la carga de un ion, y el {el} no forma iones en estos compuestos. Usa prefijos o el número de oxidación en romanos: <b>{x}</b>.": "Un número como «({c})» é a carga dun ión, e {lel} non forma ións nestes compostos. Usa prefixos ou o número de oxidación en romanos: <b>{x}</b>.",
+"La carga va pegada al nombre, sin espacio: {x}.": "A carga vai pegada ao nome, sen espazo: {x}.",
+"No hace falta indicar la carga: el {el} solo forma el ion {ion}.": "Non fai falta indicar a carga: {lel} só forma o ión {ion}.",
 };
