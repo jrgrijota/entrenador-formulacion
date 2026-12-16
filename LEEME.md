@@ -44,7 +44,8 @@ Letra Fredoka (SIL Open Font License).
 
 ## Formato de SimulaCiencia
 
-- `css/simulaciencia.css` y `js/simulaciencia.js`: lo común con SimulaCiencia (cuatro temas en Ajustes, cabecera, ayuda «?», enlace para clase 🔗, sello en vertical). Son iguales en los dos entrenadores (inorgánica y orgánica): si se cambian, se copian a los dos. `js/estadisticas.js`: estadísticas sin cookies (GoatCounter), igual que en las simulaciones.
+- `css/simulaciencia.css` y `js/simulaciencia.js`: lo común con SimulaCiencia (cuatro temas en Ajustes, cabecera, ayuda «?», enlace para clase 🔗, sello en vertical). Son iguales en los dos entrenadores (inorgánica y orgánica): si se cambian, se copian a los dos. Estadísticas sin cookies (GoatCounter) cargadas del almacén común (`simulacion-comun/v1/estadisticas.js`), igual que en las simulaciones.
+- `app/` y `sw.js`: el entrenador se puede instalar como aplicación. Un manifiesto por idioma (`app/manifiesto-<lang>.webmanifest`, el `index.html` elige el de `?lang=`) y los iconos. `sw.js` guarda una copia para usarlo sin conexión (primero la red, luego la copia): si se añade o se quita un archivo, se cambia su lista `ARCHIVOS` y se sube la versión de `CACHE`. «Instalar en este dispositivo» aparece en Ajustes (código en `js/simulaciencia.js`).
 
 Tema por enlace: `?tema=oscuro|claro|simulaciencia|contraste`. Licencias: código MIT (`LICENSE`), contenido CC BY-SA 4.0 (`LICENSE-CONTENT.md`).
 
