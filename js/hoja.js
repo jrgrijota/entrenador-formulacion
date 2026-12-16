@@ -152,7 +152,7 @@
     guardar();
   }
   function enlace() {
-    var u = location.origin + location.pathname + '?modo=hoja&codigo=' + H.codigo + '&familias=' + G.familias.join(',') + (G.el ? '&el=' + G.el.join(',') : '') +
+    var u = (/\.github\.io$/.test(location.hostname) ? 'https://simulaciencia.es' : location.origin) + location.pathname + '?modo=hoja&codigo=' + H.codigo + '&familias=' + G.familias.join(',') + (G.el ? '&el=' + G.el.join(',') : '') +
       '&n=' + H.n + (H.ab ? '' : '&ab=0') + (H.sol ? '' : '&sol=0') + (H.otras ? '' : '&otras=0') + (LG.lang !== 'es' ? '&lang=' + LG.lang : '');
     return location.protocol === 'file:' ? 'https://…/?' + u.split('?')[1] : u;
   }

@@ -203,3 +203,12 @@ body.en-clase .sc-sello.sc-vertical { right: auto !important; bottom: auto !impo
   .temas-aj { grid-template-columns: repeat(2, 1fr); }
   .pildora, .contador, .nota-teclado, .pie-aj, .ayuda-cons, .modelo-c { font-size: 13px; }
 }
+
+/* Instalar en este dispositivo (Ajustes) */
+.instalar { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.instalar small { margin: 0; }
+.btn-instalar { width: auto; padding: 0 14px 0 11px; gap: 6px; color: var(--accent); border-color: var(--accent); }
+.btn-instalar[hidden] { display: none; }
+.btn-instalar span { font: 600 1rem var(--font-fun); }
+.aviso-instalar { white-space: normal; width: min(320px, calc(100vw - 24px)); line-height: 1.35; }
+@media (max-width: 760px) { .btn-instalar { width: 38px; padding: 0; } .btn-instalar span { display: none; } }

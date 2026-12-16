@@ -1,0 +1,32 @@
+{
+  "id": "/entrenador-formulacion/",
+  "name": "Formulació inorgànica · SimulaCiencia",
+  "short_name": "Inorgànica",
+  "description": "Practica la formulació i nomenclatura inorgànica (IUPAC 2005).",
+  "lang": "ca",
+  "start_url": "../?lang=ca",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#0b2236",
+  "theme_color": "#0b2236",
+  "icons": [
+    {
+      "src": "icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icono-mascara-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
