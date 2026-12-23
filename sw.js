@@ -3,7 +3,7 @@
 // conexión o tarda más de 4 s, la copia guardada. Las estadísticas (GoatCounter)
 // no se guardan: sin conexión simplemente no se cuentan.
 // Al cambiar la lista de archivos, sube la versión de CACHE.
-var CACHE = 'entrenador-formulacion-v3';
+var CACHE = 'entrenador-formulacion-v4';
 var ARCHIVOS = [
   './',
   'app/icono-192.png',
@@ -24,7 +24,7 @@ var ARCHIVOS = [
   'js/i18n-gl.js',
   'js/i18n-pt.js',
   'js/i18n-va.js',
-  'js/i18n.js',
+  '/simulacion-comun/v1/i18n.js',
   'js/lengua.js',
   'js/motor-ternarios.js',
   'js/motor.js',
