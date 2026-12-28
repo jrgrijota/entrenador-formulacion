@@ -544,7 +544,7 @@ window.I18N_VA = {
 "Se forma en las placas de las baterías de los coches al descargarse.": "Es forma a les plaques de les bateries dels cotxes quan es descarreguen.",
 "Se parece mucho al mineral de los huesos y los dientes.": "S'assembla molt al mineral dels ossos i les dents.",
 "Es el pigmento «violeta de cobalto».": "És el pigment «violeta de cobalt».",
-"Es un precipitado amarillo: sirve para reconocer los fosfatos.": "És un precipitat groc: servix per reconèixer els fosfats.",
+"Es un precipitado amarillo: sirve para reconocer los fosfatos.": "És un precipitat groc: servix per reconéixer els fosfats.",
 "Disuelto en agua es la lejía.": "Dissolt en aigua és el lleixiu.",
 "Se usa para desinfectar el agua de las piscinas.": "Es fa servir per desinfectar l'aigua de les piscines.",
 "Está en la cabeza de las cerillas.": "És al cap dels llumins.",
