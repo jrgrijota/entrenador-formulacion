@@ -629,5 +629,6 @@ window.I18N_EU = {
 "¿Qué nombre da cada nomenclatura?": "Zer izen ematen du nomenklatura bakoitzak?",
 "nom-sub": "Adibide bat familia bakoitzeko. Markatu edo kendu nomenklatura bat bere goiburua sakatuta: markatzen ez dituzunak ez dira eskatzen ezta soluzio gisa erakusten ere, baina beste batean ondo jarritako izen batek beti balio du («Izendatzean, zehatz bat eskatu» aukerarekin, anbarrean).",
 "nom-nota": "Gatzetan, «sulfato» edo «nitrato» anioiaren izen tradizional onartuak dira: oxidazio-zenbakiarekin, kargarekin edo aurrizkiekin doaz. Arau zaharreko izenak («ferriko», «tetraoxosulfato(VI)») anbarrean jarraitzen dute, aukera honetatik aparte.",
-"Abre el entrenador con las familias, las nomenclaturas, los elementos, el sentido y la norma que tienes ahora.": "Entrenatzailea irekitzen du orain dituzun familiekin, nomenklaturekin, elementuekin, norabidearekin eta arauarekin."
+"Abre el entrenador con las familias, las nomenclaturas, los elementos, el sentido y la norma que tienes ahora.": "Entrenatzailea irekitzen du orain dituzun familiekin, nomenklaturekin, elementuekin, norabidearekin eta arauarekin.",
+  "Más simulaciones en simulaciencia.es": "Simulazio gehiago simulaciencia.es webgunean"
 };

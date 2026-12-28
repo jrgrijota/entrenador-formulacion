@@ -544,7 +544,7 @@ window.I18N_VA = {
 "Se forma en las placas de las baterías de los coches al descargarse.": "Es forma a les plaques de les bateries dels cotxes quan es descarreguen.",
 "Se parece mucho al mineral de los huesos y los dientes.": "S'assembla molt al mineral dels ossos i les dents.",
 "Es el pigmento «violeta de cobalto».": "És el pigment «violeta de cobalt».",
-"Es un precipitado amarillo: sirve para reconocer los fosfatos.": "És un precipitat groc: servix per reconèixer els fosfats.",
+"Es un precipitado amarillo: sirve para reconocer los fosfatos.": "És un precipitat groc: servix per reconéixer els fosfats.",
 "Disuelto en agua es la lejía.": "Dissolt en aigua és el lleixiu.",
 "Se usa para desinfectar el agua de las piscinas.": "Es fa servir per desinfectar l'aigua de les piscines.",
 "Está en la cabeza de las cerillas.": "És al cap dels llumins.",
@@ -629,5 +629,6 @@ window.I18N_VA = {
 "¿Qué nombre da cada nomenclatura?": "Quin nom dona cada nomenclatura?",
 "nom-sub": "Un exemple per família. Marca o desmarca una nomenclatura tocant-ne la capçalera: les que no marques ni es demanen ni s'ensenyen com a solució, però un nom ben posat en una altra sempre val (amb «En anomenar, demanar-ne una de concreta», en ambre).",
 "nom-nota": "En les sals, «sulfat» o «nitrat» són noms tradicionals admesos de l'anió: van amb el nombre d'oxidació, la càrrega o els prefixos. Els noms de la norma antiga («fèrric», «tetraoxosulfat(VI)») continuen en ambre, a banda d'aquesta tria.",
-"Abre el entrenador con las familias, las nomenclaturas, los elementos, el sentido y la norma que tienes ahora.": "Obre l'entrenador amb les famílies, les nomenclatures, els elements, el sentit i la norma que tens ara."
+"Abre el entrenador con las familias, las nomenclaturas, los elementos, el sentido y la norma que tienes ahora.": "Obre l'entrenador amb les famílies, les nomenclatures, els elements, el sentit i la norma que tens ara.",
+  "Más simulaciones en simulaciencia.es": "Més simulacions a simulaciencia.es"
 };

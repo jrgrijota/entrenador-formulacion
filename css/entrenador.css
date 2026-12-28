@@ -77,7 +77,7 @@ header { position: relative; z-index: 3; height: 64px; display: flex; align-item
 .pildora.fam { background: #d1e1ef; color: var(--paper-ink); letter-spacing: 0; font-weight: 500; font-size: 15px; }
 .pildora.reto { background: var(--oro); color: #3d2a00; }
 .contador { margin-left: auto; color: var(--paper-muted); font-size: 15px; font-variant-numeric: tabular-nums; }
-.enunciado { font-size: 44px; font-weight: 600; margin: 12px 0 14px; letter-spacing: -.3px; line-height: 1.1; min-height: 1.1em; }
+.enunciado { font-size: 44px; font-weight: 600; margin: 12px 0 14px; letter-spacing: -.3px; line-height: 1.1; min-height: 1.1em; overflow-wrap: anywhere; }
 .enunciado.es-formula { font-size: 60px; letter-spacing: .5px; }
 .respuesta { position: relative; display: flex; align-items: center; gap: 16px; background: #fff; border: 3px solid #b9cfe2; border-radius: 18px; padding: 8px 20px; min-height: 92px; cursor: text; }
 .respuesta:focus-within { border-color: #4aa8ff; }
@@ -92,7 +92,7 @@ header { position: relative; z-index: 3; height: 64px; display: flex; align-item
 .respuesta.texto #entrada { position: static; color: var(--paper-ink); caret-color: var(--paper-ink); font-size: 40px; font-weight: 500; padding: 0; flex: 1; min-width: 0; }
 .respuesta.texto .formula { display: none; }
 .respuesta.texto #entrada::placeholder { color: #97adc0; font-size: 26px; }
-.respuesta .ayuda { margin-left: auto; color: var(--paper-muted); font-size: 15px; text-align: right; line-height: 1.3; pointer-events: none; flex: none; }
+.respuesta .ayuda { margin-left: auto; color: var(--paper-muted); font-size: 15px; text-align: right; line-height: 1.3; pointer-events: none; flex: 0 1 auto; min-width: 0; max-width: 50%; }
 .respuesta.ok { border-color: var(--ok); background: #f3fffa; }
 .respuesta.bad { border-color: var(--bad); background: #fff6f5; }
 .respuesta.amb { border-color: var(--amb); background: #fffaf0; }
@@ -320,7 +320,7 @@ body.en-clase .racha-chip { display: none !important; }
 #familias .grupo-fam:first-child { margin-top: 0; }
 .familia .nombre small { color: #9dbdd8; font-size: 14px; }
 .familia[aria-checked="mixed"] .check { background: transparent; color: var(--accent); }
-.abrir-grupo { border: 0; background: none; color: var(--accent); font-size: 14.5px; padding: 2px 0 0 29px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(0,200,255,.4); }
+.abrir-grupo { border: 0; background: none; color: var(--accent); font-size: 14.5px; padding: 2px 0 0 29px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(0,200,255,.4); min-height: 24px; }
 .lado .familia { padding-top: 5px; padding-bottom: 5px; }
 
 /* Caja «Elementos» con la tabla en miniatura */

@@ -629,5 +629,6 @@ window.I18N_PT = {
 "¿Qué nombre da cada nomenclatura?": "Que nome dá cada nomenclatura?",
 "nom-sub": "Um exemplo por família. Marque ou desmarque uma nomenclatura tocando no seu cabeçalho: as que não marcar não são pedidas nem mostradas como solução, mas um nome correto em outra sempre vale (com «Ao nomear, pedir uma específica», em âmbar).",
 "nom-nota": "Nos sais, «sulfato» ou «nitrato» são nomes tradicionais aceitos do ânion: vão com o número de oxidação, a carga ou os prefixos. Os nomes da regra antiga («férrico», «tetraoxossulfato(VI)») continuam em âmbar, independentemente desta escolha.",
-"Abre el entrenador con las familias, las nomenclaturas, los elementos, el sentido y la norma que tienes ahora.": "Abre o treinador com as famílias, as nomenclaturas, os elementos, o sentido e a regra que você tem agora."
+"Abre el entrenador con las familias, las nomenclaturas, los elementos, el sentido y la norma que tienes ahora.": "Abre o treinador com as famílias, as nomenclaturas, os elementos, o sentido e a regra que você tem agora.",
+  "Más simulaciones en simulaciencia.es": "Mais simulações em simulaciencia.es"
 };
