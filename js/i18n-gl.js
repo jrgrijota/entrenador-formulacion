@@ -629,5 +629,6 @@ window.I18N_GL = {
 "¿Qué nombre da cada nomenclatura?": "Que nome dá cada nomenclatura?",
 "nom-sub": "Un exemplo por familia. Marca ou quita unha nomenclatura tocando a súa cabeceira: as que non marques nin se piden nin se ensinan como solución, pero un nome ben posto noutra sempre vale (con «Ao nomear, pedir unha concreta», en ámbar).",
 "nom-nota": "Nos sales, «sulfato» ou «nitrato» son nomes tradicionais admitidos do anión: van co número de oxidación, a carga ou os prefixos. Os nomes da norma antiga («férrico», «tetraoxosulfato(VI)») seguen en ámbar, á parte desta escolla.",
-"Abre el entrenador con las familias, las nomenclaturas, los elementos, el sentido y la norma que tienes ahora.": "Abre o adestrador coas familias, as nomenclaturas, os elementos, o sentido e a norma que tes agora."
+"Abre el entrenador con las familias, las nomenclaturas, los elementos, el sentido y la norma que tienes ahora.": "Abre o adestrador coas familias, as nomenclaturas, os elementos, o sentido e a norma que tes agora.",
+  "Más simulaciones en simulaciencia.es": "Máis simulacións en simulaciencia.es"
 };
