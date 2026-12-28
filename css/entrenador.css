@@ -77,7 +77,7 @@ header { position: relative; z-index: 3; height: 64px; display: flex; align-item
 .pildora.fam { background: #d1e1ef; color: var(--paper-ink); letter-spacing: 0; font-weight: 500; font-size: 15px; }
 .pildora.reto { background: var(--oro); color: #3d2a00; }
 .contador { margin-left: auto; color: var(--paper-muted); font-size: 15px; font-variant-numeric: tabular-nums; }
-.enunciado { font-size: 44px; font-weight: 600; margin: 12px 0 14px; letter-spacing: -.3px; line-height: 1.1; min-height: 1.1em; }
+.enunciado { font-size: 44px; font-weight: 600; margin: 12px 0 14px; letter-spacing: -.3px; line-height: 1.1; min-height: 1.1em; overflow-wrap: anywhere; }
 .enunciado.es-formula { font-size: 60px; letter-spacing: .5px; }
 .respuesta { position: relative; display: flex; align-items: center; gap: 16px; background: #fff; border: 3px solid #b9cfe2; border-radius: 18px; padding: 8px 20px; min-height: 92px; cursor: text; }
 .respuesta:focus-within { border-color: #4aa8ff; }
