@@ -629,5 +629,6 @@ window.I18N_EN = {
 "¿Qué nombre da cada nomenclatura?": "What name does each nomenclature give?",
 "nom-sub": "One example per family. Tick or untick a nomenclature by tapping its heading: the ones you leave unticked are neither asked for nor shown as the solution, but a correct name in another one is always accepted (with “When naming, ask for a specific one”, in amber).",
 "nom-nota": "In salts, “sulfate” or “nitrate” are accepted traditional names of the anion: they go with the oxidation number, the charge or prefixes. Names under the old rules (“ferric”, “tetraoxosulfate(VI)”) are still amber, whatever you choose here.",
-"Abre el entrenador con las familias, las nomenclaturas, los elementos, el sentido y la norma que tienes ahora.": "Opens the trainer with the families, nomenclatures, elements, direction and rules you have now."
+"Abre el entrenador con las familias, las nomenclaturas, los elementos, el sentido y la norma que tienes ahora.": "Opens the trainer with the families, nomenclatures, elements, direction and rules you have now.",
+  "Más simulaciones en simulaciencia.es": "More simulations at simulaciencia.es"
 };

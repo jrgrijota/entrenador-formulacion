@@ -629,5 +629,6 @@ window.I18N_CA = {
 "¿Qué nombre da cada nomenclatura?": "Quin nom dona cada nomenclatura?",
 "nom-sub": "Un exemple per família. Marca o desmarca una nomenclatura tocant-ne la capçalera: les que no marquis ni es demanen ni s'ensenyen com a solució, però un nom ben posat en una altra sempre val (amb «En anomenar, demanar-ne una de concreta», en ambre).",
 "nom-nota": "En les sals, «sulfat» o «nitrat» són noms tradicionals admesos de l'anió: van amb el nombre d'oxidació, la càrrega o els prefixos. Els noms de la norma antiga («fèrric», «tetraoxosulfat(VI)») continuen en ambre, a banda d'aquesta tria.",
-"Abre el entrenador con las familias, las nomenclaturas, los elementos, el sentido y la norma que tienes ahora.": "Obre l'entrenador amb les famílies, les nomenclatures, els elements, el sentit i la norma que tens ara."
+"Abre el entrenador con las familias, las nomenclaturas, los elementos, el sentido y la norma que tienes ahora.": "Obre l'entrenador amb les famílies, les nomenclatures, els elements, el sentit i la norma que tens ara.",
+  "Más simulaciones en simulaciencia.es": "Més simulacions a simulaciencia.es"
 };
