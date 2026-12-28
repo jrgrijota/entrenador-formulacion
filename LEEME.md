@@ -53,6 +53,6 @@ Tema por enlace: `?tema=oscuro|claro|simulaciencia|contraste`. Licencias: códig
 
 Español (por defecto), inglés, catalán, valenciano, euskera, gallego y portugués de Brasil, con `?lang=en|ca|va|eu|gl|pt` (lo mismo que las simulaciones de SimulaCiencia).
 
-- `js/i18n.js`: el de las simulaciones. Los textos de la interfaz se escriben en español y `js/i18n-xx.js` da su traducción (clave = texto en español).
+- `i18n.js`: el de las simulaciones, cargado del almacén común (`https://simulaciencia.es/simulacion-comun/v1/i18n.js`). Los textos de la interfaz se escriben en español y `js/i18n-xx.js` da su traducción (clave = texto en español).
 - `js/lengua.js`: la gramática de cada idioma para los nombres de los compuestos: nombres de elementos, aniones y ácidos, orden de las palabras («óxido de hierro(III)», «iron(III) oxide», «burdina(III) oxidoa»), artículos y contracciones («òxid de plom», «d'alumini»). El motor sigue trabajando por dentro como en español: los nombres que escribe el alumnado se leen en su idioma y también se aceptan las otras grafías válidas.
 - Prueba: `node herramientas/probar-motor.js` y `node herramientas/probar-ternarios.js` (español). Los 482 nombres del banco se generan y se vuelven a leer bien en los siete idiomas.
